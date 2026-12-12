@@ -40,7 +40,7 @@ POM 中的 explicit-test-timezone profile 负责将指定的时区作为启动�
 
 ## 当前状态
 
-基础工程及 EXP-01 的 A01～A07 测试代码已实现，实际结果待验证。LabEnvironmentTest 保留为环境校验。
+基础工程及 EXP-01 的 A01～A07 测试代码已实现，五种指定 JVM 时区测试矩阵全部通过（70/70）。实际环境为 JDK 25.0.2，编译目标 Java 21，详见 [RPT-01](../docs/reports/RPT-01-java-native-time.md)。LabEnvironmentTest 保留为环境校验。
 
 ## EXP-01 测试类
 
@@ -56,6 +56,6 @@ POM 中的 explicit-test-timezone profile 负责将指定的时区作为启动�
 
 TimeFixtures 提供共享固定输入及五种时区的预期值。测试输出以 A01～A07 为前缀。A02 区分固定时钟与真实时钟；A07 包含负面对照，预期差异是正常通过条件。
 
-先执行 `mvn clean test "-Duser.timezone=UTC"`，再分别运行其余四种时区。可以使用 `-Dtest=ExplicitTimeZoneTest` 单独观察 A07。保存每轮控制台输出，后续编写 RPT-01 报告。
+先执行 `mvn clean test "-Duser.timezone=UTC"`，再分别运行其余四种时区。可以使用 `-Dtest=ExplicitTimeZoneTest` 单独观察 A07。保存每轮控制台输出，供实验报告复核。
 
 未指定时区或使用矩阵外时区时，可以进行观察性测试；固定矩阵的独立预期值仅覆盖方案定义的五种时区。

@@ -9,7 +9,8 @@
 | 关联目标 | [OBJ-01-A：Java 应用级时区无关性](../objectives/OBJ-01-A-java-application.md) |
 | 覆盖实验项 | A01～A07 |
 | 实验工程 | java-lab |
-| 状态 | 待实施 |
+| 状态 | 五种指定 JVM 时区矩阵通过（70/70） |
+| 实验报告 | [RPT-01](../reports/RPT-01-java-native-time.md) |
 
 ## 2. 实验目的
 
