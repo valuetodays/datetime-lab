@@ -59,3 +59,16 @@ TimeFixtures 提供共享固定输入及五种时区的预期值。测试输出�
 先执行 `mvn clean test "-Duser.timezone=UTC"`，再分别运行其余四种时区。可以使用 `-Dtest=ExplicitTimeZoneTest` 单独观察 A07。保存每轮控制台输出，供实验报告复核。
 
 未指定时区或使用矩阵外时区时，可以进行观察性测试；固定矩阵的独立预期值仅覆盖方案定义的五种时区。
+
+## EXP-02 业务时间计算（A08～A16）
+
+[实验方案](../docs/experiments/EXP-02-java-business-time.md)。业务实现位于 src/main/java 的 business 包，单元测试位于对应 test 包。保留 EXP-01 回归测试。
+
+- Order / OrderTimeService：创建、过期、支付时间与结算日。
+- BusinessCalendar / TimeRange：业务日期及左闭右开统计区间。
+- ElapsedTimeService：事件时间差和单调时钟耗时。
+- AppointmentTimeService：明确时区的预约时间转换。
+
+测试输出使用 [A08]～[A16] RESULT 标记确定性业务字段，CONTROL 标记负面对照及真实耗时（不参与相等比较）。五个时区应分别保存完整日志和 RESULT 摘要，按行排序后比较。实际通过情况待验收。
+
+实验模型额外约束：订单支付时间须落在 [createdAt, expiredAt) 内；重复支付拒绝；逆序事件时间拒绝；预约时间若没有唯一有效偏移量则拒绝。夏令时专项处理仍留待 A27～A28。
