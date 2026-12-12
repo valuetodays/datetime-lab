@@ -1,2 +1,32 @@
 # datetime-lab
-A monorepo for exploring and verifying date-time handling, time zone independence, persistence, and cross-system temporal consistency through reproducible experiments.
+
+日期与时间处理实验室（Date-Time Laboratory）。
+
+本项目通过可重复、可自动化验证的实验，研究不同编程语言、应用框架、数据库及运行环境中的日期与时间处理机制，并基于实验结果形成工程实践规范。
+
+## 研究原则
+
+- 以研究目标驱动工程建设。
+- 以实际实验验证技术假设。
+- 以自动化测试保证实验可重复。
+- 不预先认定某种技术方案是唯一正确的方案。
+- 基于实验结论制定工程规范。
+
+## 当前研究目标
+
+| 编号 | 研究目标 | 状态 |
+|---|---|---|
+| OBJ-01 | 运行环境时区无关性 | 待验证 |
+| OBJ-01-A | Java 应用级时区无关性 | 待开始 |
+| OBJ-01-B | MySQL 持久化级时区无关性 | 待开始 |
+
+## 仓库结构
+
+本仓库采用 Monorepo 模式管理多个独立实验工程，各工程可以使用不同的编程语言、框架及构建工具。
+
+根据研究进度逐步创建实验工程，不提前创建无实际用途的模块。
+
+## 文档
+
+- [研究文档](docs/README.md)
+- [研究目标](docs/objectives/README.md)
