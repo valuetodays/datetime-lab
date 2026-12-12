@@ -21,7 +21,7 @@
 | [EXP-02](experiments/EXP-02-java-business-time.md) | A08～A16 | java-lab | 已验收 | [RPT-02](reports/RPT-02-java-business-time.md)：150/150（含回归），39 个 RESULT 一致 |
 | [EXP-03](experiments/EXP-03-spring-boot-time.md) | A17～A22 | spring-boot-lab | 已验收 | [RPT-03](reports/RPT-03-spring-boot-time.md)：75/75，45 个 RESULT 一致 |
 | [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 已验收 | [RPT-04](reports/RPT-04-java-time-boundaries.md)：225/225（含回归），114 个新增 RESULT 一致 |
-| EXP-05（拟） | A30～A34 | 待设计 | 待开始 | 多 JVM 自动化及综合验收 |
+| [EXP-05](experiments/EXP-05-java-timezone-automation.md) | A30～A34 | 两工程及独立工具 | 方案已编写，待确认及实现 | 尚无实际运行证据 |
 
 OBJ-01-A 已正式验收 29/34 项；A30～A34 尚待验证。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -37,7 +37,7 @@ OBJ-01-A 已正式验收 29/34 项；A30～A34 尚待验证。EXP-01 的 70 次�
 - 原始 ZIP、日志、XML 由用户本地留存，RPT-04 记录 SHA-256 和结果。Guice Unsafe、Surefire 重复时区及 Windows Manifest-JAR dumpstream 警告保留，未导致本次失败。
 - EXP-03 框架实验亦已验收，详见 [RPT-03](reports/RPT-03-spring-boot-time.md)；本轮未回归 Spring Boot，未验证 Spring Cron DST 切换行为。
 
-## 4. 当前阶段：EXP-05（待设计）
+## 4. 当前阶段：EXP-05（方案已编写，待确认及实现）
 
 覆盖 OBJ-01-A 剩余的 A30～A34：
 
@@ -49,11 +49,11 @@ OBJ-01-A 已正式验收 29/34 项；A30～A34 尚待验证。EXP-01 的 70 次�
 | A33 | 不同时区下业务结果比较 |
 | A34 | 自动化实验报告生成 |
 
-下一步由 AI 设计 EXP-05（建议文件 docs/experiments/EXP-05-java-timezone-automation.md，暂定）。重点：两个独立工程的参数差异，固定五组独立 JVM，保留日志和 XML，自动检查环境、完整测试方法与输出清单、独立预期、正/反面对照和失败行为，生成可追溯报告；综合回归 A01～A29。EXP-05 的方案需明确验收标准及范围，不因自动化成功就跳过业务正确性验证。
+[EXP-05 实验方案](experiments/EXP-05-java-timezone-automation.md) 已编写。建议独立 Python 3.11+ 标准库工具，保持两工程代码、断言、POM 与参数差异不变。十组 Maven 调用预计 300 次 Java 测试执行（60 个独立方法）、130 份 XML、990 行正式 RESULT。固定独立预期清单、完整证据归档、正/反面验证、差异比较、故障注入、离线复验及 JSON/Markdown 报告均已定义；当前尚未实现和执行。下一步经用户确认后由 AI 实现。
 
 ## 5. 协作交接
 
-EXP-04 已正式验收，用户暂时无需执行命令。下一步由 AI 编写 EXP-05 方案，经阶段确认再实现自动化工具及必要测试，再由用户实际运行。AI 验收后才可判定 OBJ-01-A 整体是否通过，之后进入 OBJ-01-B。
+EXP-04 已正式验收，用户暂时无需执行命令。EXP-05 方案已提交，待用户阶段确认后由 AI 实现自动化工具及必要测试，再由用户实际运行。AI 验收后才可判定 OBJ-01-A 整体是否通过，之后进入 OBJ-01-B。
 
 原始实验证据继续本地保留。新对话先读本文件、AGENTS.md、OBJ-01-A 及四份报告，不重做已验收实验。
 
@@ -71,6 +71,7 @@ EXP-04 已正式验收，用户暂时无需执行命令。下一步由 AI 编写
 | [ed4b406](https://github.com/valuetodays/datetime-lab/commit/ed4b406e3817a1adbb1b8bc70ad4056cc7d8c7d0) | RPT-03 正式验收及交接 |
 | [387346a](https://github.com/valuetodays/datetime-lab/commit/387346aafc3e48acc054bce42483e726bdddb2eb) | EXP-04 方案 |
 | [e2276ff](https://github.com/valuetodays/datetime-lab/commit/e2276ffc98acb070a2c9bc145076878961941e49) | EXP-04 正式矩阵被测代码 |
+| [8b5ab0e](https://github.com/valuetodays/datetime-lab/commit/8b5ab0ef86e61763302c5a3ab3ddd36b2121a6e3) | RPT-04 正式验收及交接 |
 
 最新仓库 HEAD 以 Git 为准；后续纯文档提交不等于实验代码发生变化。
 
@@ -78,6 +79,6 @@ EXP-04 已正式验收，用户暂时无需执行命令。下一步由 AI 编写
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。请先从 EXP-05 多 JVM 自动化及综合验收方案设计继续。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。请先确认 EXP-05 方案，接续自动化工具、独立预期清单及自测实现。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
