@@ -40,4 +40,22 @@ POM 中的 explicit-test-timezone profile 负责将指定的时区作为启动�
 
 ## 当前状态
 
-基础工程已初始化。LabEnvironmentTest 仅用于验证测试环境及显式时区是否生效，不代表 A01～A07 已完成。正式实验用例及实验结果报告后续按 EXP-01 实施。
+基础工程及 EXP-01 的 A01～A07 测试代码已实现，实际结果待验证。LabEnvironmentTest 保留为环境校验。
+
+## EXP-01 测试类
+
+| 实验 | 测试类 |
+|---|---|
+| A01 | JvmDefaultTimeZoneTest |
+| A02 | CurrentTimeTest |
+| A03 | TimeTypeCreationTest |
+| A04 | TimeTypeConversionTest |
+| A05 | TimeFormattingTest |
+| A06 | UnixTimestampTest |
+| A07 | ExplicitTimeZoneTest |
+
+TimeFixtures 提供共享固定输入及五种时区的预期值。测试输出以 A01～A07 为前缀。A02 区分固定时钟与真实时钟；A07 包含负面对照，预期差异是正常通过条件。
+
+先执行 `mvn clean test "-Duser.timezone=UTC"`，再分别运行其余四种时区。可以使用 `-Dtest=ExplicitTimeZoneTest` 单独观察 A07。保存每轮控制台输出，后续编写 RPT-01 报告。
+
+未指定时区或使用矩阵外时区时，可以进行观察性测试；固定矩阵的独立预期值仅覆盖方案定义的五种时区。
