@@ -10,7 +10,7 @@
 | 覆盖实验项 | A23～A29 |
 | 实验工程 | java-lab |
 | 设计基线 | ed4b406e3817a1adbb1b8bc70ad4056cc7d8c7d0 |
-| 状态 | 方案已编写，待阶段确认及实现 |
+| 状态 | 方案已确认，代码已实现，待用户执行 |
 | 实验报告 | RPT-04-java-time-boundaries.md（待实际执行及验收后创建） |
 
 以下数值均为独立定义的实验预期，不是已观测结果。
@@ -218,6 +218,71 @@ CONTROL：把 Kathmandu 的 +05:45 错误截断为 +05:00，同一真实时间�
 
 边界、连续性及原生 API 对照均必须断言，即使不单独输出全部断言字段。结果必须来源于被测实现，不能直接输出固定期望值。实现阶段记录每组预期新增测试数、原有 30 个方法、各实验 RESULT/CONTROL 数量和确切输出键，避免测试未执行或输出缺失仍被误判通过。
 
+## 6.1 实施清单（代码交付）
+
+本轮只新增测试辅助类 BoundaryFixtures 和以下四个 JUnit 测试类，不修改现有生产代码、POM 或旧测试。以下清单由实际新增代码的输出调用及共享辅助方法展开得到，是**待执行的预期数量**，不是运行结果。
+
+| 实验 | 新增测试方法数 | RESULT 行 | CONTROL 行 |
+|---|---:|---:|---:|
+| A23 | 2 | 19 | 2 |
+| A24 | 2 | 13 | 5 |
+| A25 | 1 | 12 | 1 |
+| A26 | 2 | 12 | 11 |
+| A27 | 3 | 20 | 14 |
+| A28 | 3 | 21 | 14 |
+| A29 | 2 | 17 | 4 |
+| 合计 | 15 | 114 | 51 |
+
+每组预期 45 个测试方法（新增 15、原有 30）；五组预期 225 次执行（新增 75、回归 150）。每组新增 114 个 RESULT，连同旧 A08～A16 的 39 个 RESULT 共 153 行；新增 51 个 CONTROL。每组新增 5 行 [EXP-04] ENV（JVM/JDK/Locale/预期时区及四个业务地区 tzdb）。
+
+精确方法及输出键（各键每组恰好出现一次；顺序不要求相同）：
+
+### A23 实施清单
+
+- 方法：`a23_midnightAndAdjacentDays`、`a23_orderDeadlineAndSettlementAcrossMidnight`
+- RESULT：`afterDeadline`、`atDate`、`atDeadline`、`beforeDate`、`beforeDeadline`、`createdAt`、`createdLocal`、`createdOffset`、`expiredAt`、`expiredLocal`、`expiredOffset`、`firstDayDuration`、`firstDayEndExclusive`、`firstDayStart`、`secondDayDuration`、`secondDayEndExclusive`、`secondDayStart`、`settlementDate`、`validity`
+- CONTROL：`defaultDate`、`defaultDateMatchesBusiness`
+
+### A24 实施清单
+
+- 方法：`a24_monthBoundaryAndCalendarRanges`、`a24_monthEndArithmeticControls`
+- RESULT：`aprDuration`、`aprEndExclusive`、`aprStart`、`atDate`、`atMonth`、`beforeDate`、`beforeMonth`、`febDuration`、`febEndExclusive`、`febStart`、`janDuration`、`janEndExclusive`、`janStart`
+- CONTROL：`fixed30DayEnd`、`plus30Days`、`plusOneMonth`、`plusTwoMonths`、`twoSequentialMonths`
+
+### A25 实施清单
+
+- 方法：`a25_yearBoundaryAndCalendarRanges`
+- RESULT：`atDate`、`atYear`、`baselineDate`、`baselineYear`、`beforeDate`、`beforeYear`、`year2026Duration`、`year2026EndExclusive`、`year2026Start`、`year2027Duration`、`year2027EndExclusive`、`year2027Start`
+- CONTROL：`utcYear`
+
+### A26 实施清单
+
+- 方法：`a26_februaryLeapDayAndYearRanges`、`a26_nativeLeapRulesAndInvalidDates`
+- RESULT：`commonFebDuration`、`commonFebEndExclusive`、`commonFebStart`、`leapDayDuration`、`leapDayEndExclusive`、`leapDayStart`、`leapFebDuration`、`leapFebEndExclusive`、`leapFebStart`、`leapYearDuration`、`leapYearEndExclusive`、`leapYearStart`
+- CONTROL：`commonFeb28PlusDay`、`fixed365DayEnd`、`invalid2023`、`invalid2100`、`leap2000`、`leap2023`、`leap2024`、`leap2100`、`leapDayPlusYear`、`leapFeb28PlusDay`、`leapFeb29PlusDay`
+
+### A27 实施清单
+
+- 方法：`a27_gapNaturalDayAndTransition`、`a27_gapAppointmentAndNativePolicies`、`a27_fixedOrderValidityAcrossGap`
+- RESULT：`afterAppointment`、`afterDeadline`、`afterLocal`、`afterOffset`、`atDeadline`、`beforeAppointment`、`beforeDeadline`、`beforeLocal`、`beforeOffset`、`createdAt`、`createdLocal`、`createdOffset`、`dayDuration`、`dayEndExclusive`、`dayStart`、`expiredAt`、`expiredLocal`、`expiredOffset`、`gapRejected`、`validity`
+- CONTROL：`autoAdjustedInstant`、`autoAdjustedLocal`、`autoAdjustedOffset`、`durationElapsed`、`fixed24HourEnd`、`localElapsed`、`periodElapsed`、`plusDurationInstant`、`plusDurationLocal`、`plusPeriodInstant`、`plusPeriodLocal`、`strictNewOffsetRejected`、`strictOldOffsetRejected`、`validOffsets`
+
+### A28 实施清单
+
+- 方法：`a28_overlapNaturalDayAndDistinctEvents`、`a28_ambiguousAppointmentAndExplicitOffsets`、`a28_fixedOrderValidityAcrossOverlap`
+- RESULT：`afterDeadline`、`atDeadline`、`beforeDeadline`、`createdAt`、`createdLocal`、`createdOffset`、`dayDuration`、`dayEndExclusive`、`dayStart`、`eventInterval`、`expiredAt`、`expiredLocal`、`expiredOffset`、`firstIncluded`、`firstLocal`、`firstOffset`、`overlapRejected`、`secondIncluded`、`secondLocal`、`secondOffset`、`validity`
+- CONTROL：`automaticInstant`、`automaticOffset`、`durationElapsed`、`fixed24HourEnd`、`invalidOffsetRejected`、`localElapsed`、`periodElapsed`、`plusDurationInstant`、`plusDurationLocal`、`plusPeriodInstant`、`plusPeriodLocal`、`strictEarlyInstant`、`strictLateInstant`、`validOffsets`
+
+### A29 实施清单
+
+- 方法：`a29_businessDatesAndDayRanges`、`a29_appointmentRoundTripsAndDifference`
+- RESULT：`appointmentDifference`、`kathmanduAppointment`、`kathmanduDate`、`kathmanduDayDuration`、`kathmanduDayEndExclusive`、`kathmanduDayStart`、`kathmanduLocal`、`kathmanduOffset`、`kathmanduRoundTrip`、`kolkataAppointment`、`kolkataDate`、`kolkataDayDuration`、`kolkataDayEndExclusive`、`kolkataDayStart`、`kolkataLocal`、`kolkataOffset`、`kolkataRoundTrip`
+- CONTROL：`defaultDate`、`defaultDateMatchesBusiness`、`truncatedOffsetDate`、`truncatedOffsetLocal`
+
+A23/A29 的 defaultDate、defaultDateMatchesBusiness 是随 JVM 变化的反面对照：仅上海匹配正确业务日期，其余四组不匹配。其他新增 CONTROL 按第 5 节的预期验证。额外对照：A27 localElapsed=PT1H30M，A28 localElapsed=PT-30M；两组 periodElapsed 分别为 PT23H、PT25H，durationElapsed 均为 PT24H。拒绝异常打印实际捕获类型。订单辅助断言同时验证截止前 1ns 可支付、截止时拒绝支付、已支付订单不被判定过期；不改变既有业务规则。
+
+AI 环境无 Maven 且不能直接访问 GitHub 拉取工程，因此本次未执行编译、JUnit 或 Maven 测试；代码及清单经过静态核对，实际运行结果由用户提供。若出现失败，依照第 7 节保留并修复。
+
 ## 7. 执行与证据
 
 继续使用 java-lab 已验证的 Maven 参数 -Duser.timezone（不改 POM，不用 spring-boot-lab 的 lab.timezone 参数）。已知旧 Surefire 重复属性警告记录但不在本轮单独修复。先单组 UTC 完整测试，成功后再执行其余四组；若发生代码修复，五组正式矩阵必须基于同一最终提交重新执行。
@@ -279,6 +344,6 @@ git rev-parse HEAD > "$out/commit-after.txt" || exit 1
 
 ## 9. 后续交付
 
-方案确认后，由 AI 实现测试、更新 java-lab README、补齐精确清单及 PROGRESS，提交代码；由用户执行真实矩阵；由 AI 验收并创建 RPT-04，记录实际结果、日志哈希、限制及未解决问题。
+方案已确认，AI 已实现测试、更新 java-lab README、补齐精确清单及 PROGRESS；下一步由用户执行真实矩阵；由 AI 验收并创建 RPT-04，记录实际结果、日志哈希、限制及未解决问题。
 
 A23～A29 通过后，OBJ-01-A 可达到 29/34 项验收，但尚未整体通过。下一步 EXP-05 完成 A30～A34（多 JVM 自动执行、正/反面验证、结果比较、自动报告及两工程回归），之后才进入 OBJ-01-B。研究结论不提前推广到其他平台、版本及全部时区。

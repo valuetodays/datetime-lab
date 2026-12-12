@@ -72,3 +72,16 @@ TimeFixtures 提供共享固定输入及五种时区的预期值。测试输出�
 测试输出使用 [A08]～[A16] RESULT 标记确定性业务字段，CONTROL 标记负面对照及真实耗时（不参与相等比较）。五个时区应分别保存完整日志和 RESULT 摘要，按行排序后比较。五种指定 JVM 时区全部通过：新增业务测试 80/80、原有测试回归 70/70；每组 39 个 RESULT 输出一致。详见 [RPT-02](../docs/reports/RPT-02-java-business-time.md)。
 
 实验模型额外约束：订单支付时间须落在 [createdAt, expiredAt) 内；重复支付拒绝；逆序事件时间拒绝；预约时间若没有唯一有效偏移量则拒绝。夏令时专项处理仍留待 A27～A28。
+
+## EXP-04 时间边界条件（A23～A29）
+
+[实验方案](../docs/experiments/EXP-04-java-time-boundaries.md)，状态：代码已实现，待用户执行。沿用原业务类及预约拒绝契约，不改 POM、生产代码和既有测试。
+
+| 新增测试类 | 覆盖 |
+|---|---|
+| DateBoundaryTest | A23～A25 |
+| LeapYearBoundaryTest | A26 |
+| DaylightSavingBoundaryTest | A27～A28 |
+| FractionalOffsetBoundaryTest | A29（含业务地区 tzdb 诊断） |
+
+BoundaryFixtures 仅为共享测试辅助类。每组预期 45 个测试方法（15 新增、30 回归），新增 114 个 RESULT、51 个 CONTROL。仍使用 `-Duser.timezone`，完整五时区 Git Bash 归档脚本见实验方案第 7 节。AI 未在自身环境执行 Maven；实际结果以用户运行日志及 Surefire 报告为准。
