@@ -10,7 +10,7 @@
 | 前置依赖 | [RPT-05](../reports/RPT-05-java-timezone-automation.md)、[FND-01](../findings/FND-01-java-timezone-independence.md) |
 | 设计基线 | a4e95a0b2680a03be24b4a06df01f1c76f26ef9f |
 | 状态 | 方案已确认，待实现、执行及验收 |
-| 被测版本 | MySQL 8.4 LTS；具体补丁版本、平台及镜像 digest 待实现阶段锁定 |
+| 被测版本 | MySQL 8.4.11；平台及镜像 digest 待正式运行前锁定 |
 | 部署 | Docker Compose；三种 System × 四种 Global；固定偏移及命名时区均覆盖 |
 | 正式报告 | RPT-06（待真实运行后编写） |
 
@@ -35,9 +35,9 @@
 
 ## 3. 技术环境、安全及控制变量
 
-建议独立 mysql-lab 工程，Docker Compose 启动三套隔离实例，使用同一官方 mysql 镜像。可串行启动以节省资源；每种 System 必须是真实独立启动的 mysqld，不通过修改 Session 假冒 System 变化。实现阶段选择可拉取的具体 8.4.x 补丁版本，锁定平台、镜像 digest 与客户端版本，提交固定基线；未锁定或实际版本不符不得正式 PASS。不使用浮动 latest 或仅凭 8.4 标签验收。
+已提供 [mysql-lab 独立部署配置](../../mysql-lab/README.md)：M01～M12 及 N01/N02 各有完整 Compose 文件。正式自动化仍可使用 M01/M05/M09 三套 SYSTEM 启动基线并动态切换 Global；固定 Global 的其余配置供单独启动及后续复用。B02 重启和 B04 继承专项必须在同一实例内执行。所有实例使用同一官方 mysql 镜像。可串行启动以节省资源；每种 System 必须是真实独立启动的 mysqld，不通过修改 Session 假冒 System 变化。用户已选定并安装 8.4.11；实现阶段核对并锁定平台、镜像 digest 与客户端版本，提交固定基线；未锁定或实际版本不符不得正式 PASS。不使用浮动 latest 或仅凭 8.4 标签验收。
 
-实例拥有独立数据目录、容器、网络和项目标识；优先通过 docker compose exec -T 运行镜像中的 mysql CLI，无需公开宿主机端口。仅操作本实验自建实例及数据卷，不连接共享/生产数据库，不清理非本项目资源。使用本地实验凭证，不把密码、完整带秘密环境变量或连接串写入 Git、报告或日志；原始证据采集采用不含秘密的命令和选择性环境字段。
+实例拥有独立数据目录、容器、网络和项目标识；优先通过 docker compose exec -T 运行镜像中的 mysql CLI，无需向外部网络公开宿主机端口；独立 Compose 默认绑定本机 127.0.0.1，端口 13301～13314。仅操作本实验自建实例及数据卷，不连接共享/生产数据库，不清理非本项目资源。使用本地实验凭证，不把密码、完整带秘密环境变量或连接串写入 Git、报告或日志；原始证据采集采用不含秘密的命令和选择性环境字段。
 
 | 变量 | 受控方式 |
 |---|---|
@@ -48,7 +48,7 @@
 | 时间来源 | 固定 epoch 与真实时钟分开 |
 | 命名时区表 | 主矩阵已加载；独立无表实例作对照 |
 
-固定条件：镜像与平台、SQL mode（严格模式，具体字符串实现前锁定）、explicit_defaults_for_timestamp=ON、init_connect 为空、启动默认时区 SYSTEM、sysdate-is-now 关闭、字符集及客户端选项、表定义、账号权限、SQL、样本、初始数据和预期清单。记录 Docker/Compose/Python/Git 版本、宿主机及容器 OS、架构、MySQL server/client 实际版本、镜像 ID/digest、zoneinfo 来源/版本或可核对的文件哈希、时区表加载来源和状态；不假定宿主时区等于容器时区。禁用 mysql 客户端自动重连及可能注入时区配置的选项文件（受控认证文件除外），保证同一连接内多步操作及标记顺序。记录连接 ID、服务端 UUID/容器标识；重启后连接 ID 可复用，不能仅凭数字区分跨实例连接。
+固定条件：镜像与平台、SQL mode（ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION，已在部署配置固定，实际生效待核对）、explicit_defaults_for_timestamp=ON、init_connect 为空、正式动态矩阵及重启专项启动默认时区 SYSTEM（M01/M05/M09；独立固定 Global 配置除外）、sysdate-is-now 关闭、字符集及客户端选项、表定义、账号权限、SQL、样本、初始数据和预期清单。记录 Docker/Compose/Python/Git 版本、宿主机及容器 OS、架构、MySQL server/client 实际版本、镜像 ID/digest、zoneinfo 来源/版本或可核对的文件哈希、时区表加载来源和状态；不假定宿主时区等于容器时区。禁用 mysql 客户端自动重连及可能注入时区配置的选项文件（受控认证文件除外），保证同一连接内多步操作及标记顺序。记录连接 ID、服务端 UUID/容器标识；重启后连接 ID 可复用，不能仅凭数字区分跨实例连接。
 
 ## 4. 基础环境矩阵
 
@@ -217,4 +217,4 @@ ENV：实际环境、配置、账号/授权和连接身份。RESULT：固定样�
 - [DATE, DATETIME, and TIMESTAMP Types](https://dev.mysql.com/doc/refman/8.4/en/datetime.html)
 - [Automatic Initialization and Updating](https://dev.mysql.com/doc/refman/8.4/en/timestamp-initialization.html)
 
-当前交付仅为方案。下一阶段经用户确认后，AI 锁定具体镜像版本/digest、配置与时区规则基线，编写固定预期及实现、工具自测，提交并更新 PROGRESS；用户实际执行并提供完整归档；AI 验收、分析、必要时修复及重跑，最后编写 RPT-06 并更新目标状态。尚未发生任何 MySQL 实际运行，不创建空报告或最终存储规范。
+方案及独立 Compose 部署配置已交付，尚未实测。下一阶段 AI 核对并锁定镜像 digest、平台、配置与时区规则基线，编写固定预期及 SQL/自动化实现、工具自测，提交并更新 PROGRESS；用户实际执行并提供完整归档；AI 验收、分析、必要时修复及重跑，最后编写 RPT-06 并更新目标状态。尚未发生任何 MySQL 实际运行，不创建空报告或最终存储规范。

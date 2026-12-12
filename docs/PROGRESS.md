@@ -22,7 +22,7 @@
 | [EXP-03](experiments/EXP-03-spring-boot-time.md) | A17～A22 | spring-boot-lab | 已验收 | [RPT-03](reports/RPT-03-spring-boot-time.md)：75/75，45 个 RESULT 一致 |
 | [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 已验收 | [RPT-04](reports/RPT-04-java-time-boundaries.md)：225/225（含回归），114 个新增 RESULT 一致 |
 | [EXP-05](experiments/EXP-05-java-timezone-automation.md) | A30～A34 | 两工程及独立工具 | 已验收 | [RPT-05](reports/RPT-05-java-timezone-automation.md)：300/300 Java、38/38 Python、990 RESULT 一致 |
-| [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab（拟建） | 方案已确认，待实现 | 无 MySQL 实际运行证据 |
+| [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 部署配置已交付，待完整实现 | 无 MySQL 实际运行证据 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -37,19 +37,19 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 - 所有 EXP-05 验收项与 OBJ-01-A 的 A01～A34、AC-A01～AC-A11 均通过（指定范围）。初步研究发现已汇总，最终工程规范尚待后续研究和共同确认。
 - 正式环境为 Windows 11、Temurin 25.0.2+10-LTS（编译目标 21）、Maven 3.9.11、Python 3.12.7、tzdb 2025b；Spring Boot 3.5.16、Spring 6.2.19、Jackson 2.21.4。警告和限制见报告。未验证 MySQL/JDBC、Docker、Java 21 运行时、Spring Cron DST 实际触发或全部时间规则。
 
-## 4. 当前阶段：EXP-06 方案已确认，待实现
+## 4. 当前阶段：EXP-06 部署配置已交付，待完整实现
 
 [正式实验方案](experiments/EXP-06-mysql-native-time.md)，设计基线 a4e95a0b2680a03be24b4a06df01f1c76f26ef9f。用户已确认 MySQL 8.4 LTS、Docker Compose、3 System × 4 Global 共 12 组、固定偏移及命名时区有表/无表专项均纳入。B01～B08 暂无真实运行证据，OBJ-01-B 尚无验收项完成。
 
 - 使用原生 SQL、mysql CLI、Python 标准库编排；无 Java/JDBC/ORM。
 - 固定 T1/T2 epoch，分别验证冬夏季、默认继承、权限、会话隔离、函数与默认值；独立真实时钟范围验证。
-- 待实现阶段锁定具体 8.4.x 镜像及 digest、平台、SQL mode、时区规则来源和固定预期清单，再实现独立工具及自测；当前没有创建 mysql-lab 或任何实验代码。
+- 用户已安装 MySQL 8.4.11，并要求每种环境独立 Compose。已新增 [mysql-lab 部署配置](../mysql-lab/README.md)：M01～M12、N01/N02 共 14 份独立文件、端口 13301～13314、独立容器/卷、本地凭证模板。SQL mode 已在配置中固定，镜像 digest、平台、实际时区规则及正式预期仍待核对；尚无真实启动验收、SQL 实验或自动化工具。
 - 12 组为原生机制矩阵，最终五 JVM × 三 MySQL Global 的 15 组业务组合仍待后续研究。
 - 不提前确定时间存储规范，不重跑已验收 Java 矩阵。
 
 ## 5. 协作交接
 
-本次方案提交后，下一步由用户确认进入实现阶段；AI 按 EXP-06 锁定基线、实现 SQL/Compose/自动化工具并提交，用户在本地真实运行后提供完整归档，AI 验收并编写 RPT-06。此前 Java 成功及失败 ZIP 继续由用户本地保存。当前用户不需要执行实验；OBJ-01 总体仍未完成。
+部署配置已交付，用户可选择环境预启动并提供 MySQL 8.4.11 镜像 digest、平台及查询结果；这不代替正式实验。下一步 AI 按 EXP-06 锁定基线、实现 SQL 初始化/实验与自动化工具并提交，用户在本地真实运行后提供完整归档，AI 验收并编写 RPT-06。此前 Java 成功及失败 ZIP 继续由用户本地保存。OBJ-01 总体仍未完成。
 
 ## 6. 重要历史代码及报告提交
 

@@ -1,0 +1,30 @@
+# EXP-06 M07: System=Asia/Shanghai, startup Global=+08:00, named-zone tables=loaded
+name: datetime-lab-m07
+
+services:
+  mysql:
+    image: "${MYSQL_LAB_IMAGE:-mysql:8.4.11}"
+    container_name: datetime-lab-m07
+    restart: "no"
+    ports:
+      - "${MYSQL_LAB_BIND_ADDRESS:-127.0.0.1}:13307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_LAB_ROOT_PASSWORD:?Set MYSQL_LAB_ROOT_PASSWORD in the local env file}"
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_DATABASE: datetime_lab
+      TZ: "Asia/Shanghai"
+      MYSQL_INITDB_SKIP_TZINFO: ""
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+      - --explicit-defaults-for-timestamp=ON
+      - --init-connect=
+      - --sysdate-is-now=OFF
+      - --sql-mode=ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:
+    name: datetime-lab-m07-data
