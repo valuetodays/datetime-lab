@@ -7,7 +7,7 @@ python -B -m unittest discover -s tools/timezone-matrix/tests -v
 python tools/timezone-matrix/run.py
 ```
 
-第二条命令自动运行工具自测、两工程五时区矩阵、双来源校验、独立预期与跨时区比较、归档副本故障注入以及报告生成；失败即停止后续 Maven 调用，保留证据。预期 34 个独立 Python 自测（含子测试），Java 300 次执行、130 XML、990 个 RESULT。返回 0=PASS、1=验收失败、2=执行/报告错误。运行前确认工作树干净；不要修改固定清单迎合实际输出。
+第二条命令自动运行工具自测、两工程五时区矩阵、双来源校验、独立预期与跨时区比较、归档副本故障注入以及报告生成；失败即停止后续 Maven 调用，保留证据。预期 38 个独立 Python 自测（含子测试），Java 300 次执行、130 XML、990 个 RESULT。返回 0=PASS、1=验收失败、2=执行/报告错误。运行前确认工作树干净；不要修改固定清单迎合实际输出。
 
 归档位于 local-reports/EXP-05/<run-id>/。执行器自动创建唯一目录；旧 target/surefire-reports 先移动到该组的 preexisting-surefire，仅当前运行新生成的 surefire-reports 参与验收。原始日志/XML 不提交仓库，分享前检查敏感本地路径与属性。工具默认不打印完整日志，失败时查各组 console.log 与 validation.json。
 
@@ -19,4 +19,4 @@ python tools/timezone-matrix/run.py verify local-reports/EXP-05/<run-id>
 
 将 <run-id> 替换为实际目录名。复验重新校验归档哈希、固定清单、环境、覆盖及实际输出；不信任首次日志为正确基准。故障注入只操作临时副本并自动清理，记录在 fault-tests.json。
 
-[实验方案](../../docs/experiments/EXP-05-java-timezone-automation.md)。当前交付是代码实现，未在 AI 环境执行 Python 自测（连接器提交内容无法直接拉入容器，网络不可用）或 Maven 矩阵；以用户正式运行证据为准。
+[实验方案](../../docs/experiments/EXP-05-java-timezone-automation.md)。首次用户运行 34/34 自测、240/240 Java 测试通过，但 Spring UTC 因 A21 注册诊断字段漏列而被工具拒绝。已修复清单及次数验证并新增四个自测。保留首次归档，修复版 38 个自测及十组矩阵待用户重新执行。

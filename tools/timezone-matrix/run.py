@@ -203,7 +203,7 @@ def run_matrix(manifest):
         match = re.search(r"Ran (\d+) tests?", test_log)
         write_json(archive / "selftest.json", {"command": test_cmd, "returncode": p.returncode,
                                               "tests": int(match[1]) if match else 0})
-        if p.returncode or not match or int(match[1]) != 34:
+        if p.returncode or not match or int(match[1]) != 38:
             raise RuntimeError("tool self-test failed")
         for item in meta["matrix"]:
             module, zone = item["module"], item["zone"]
@@ -215,6 +215,9 @@ def run_matrix(manifest):
             from core import validate_group
             group = validate_group(archive, module, zone, manifest["modules"][module], manifest["baseline"])
             if group["issues"]:
+                for item in group["issues"]:
+                    print(f"  {item['code']}: {item['message']}; expected={item.get('expected')!r}; actual={item.get('actual')!r}",
+                          file=sys.stderr)
                 raise RuntimeError("group validation failed: " + module + "/" + zone)
     except (OSError, ValueError, RuntimeError, KeyboardInterrupt) as e:
         meta["error"] = type(e).__name__ + ": " + str(e)

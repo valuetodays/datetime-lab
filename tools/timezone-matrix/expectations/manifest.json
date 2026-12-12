@@ -1775,6 +1775,22 @@
         },
         "A22 CONTROL explicitUtcNext": {
           "value": "2027-01-01T09:00:00Z"
+        },
+        "A21 CONTROL registration.businessZoneTask.expression": {
+          "value": "0 0 9 * * *",
+          "count": 6
+        },
+        "A21 CONTROL registration.businessZoneTask.runnableType": {
+          "value": "org.springframework.scheduling.config.Task$OutcomeTrackingRunnable",
+          "count": 6
+        },
+        "A21 CONTROL registration.defaultZoneTask.expression": {
+          "value": "0 0 9 * * *",
+          "count": 6
+        },
+        "A21 CONTROL registration.defaultZoneTask.runnableType": {
+          "value": "org.springframework.scheduling.config.Task$OutcomeTrackingRunnable",
+          "count": 6
         }
       }
     }

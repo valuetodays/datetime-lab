@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core import (parse, read_json, write_json, seal, validate_matrix, validate_group, group_name)
 from run import execute_group, write_report, verify
+from core import validate_fields
 
 ZONES = ["UTC", "Asia/Shanghai", "America/New_York", "Europe/London", "Asia/Kolkata"]
 BASELINE = {"java": "25.0.2+10-LTS", "maven": "3.9.11", "os": "Windows 11"}
@@ -178,6 +179,41 @@ class ValidationTests(unittest.TestCase):
     def test_n06_duplicate_key(self):
         self.replace("[A25] RESULT atYear=2027", "[A25] RESULT atYear=2027\n[A25] RESULT atYear=2027")
         self.reject("FIELD_COUNT")
+
+    def test_n06_declared_control_multiplicity(self):
+        spec = {"fields": {"A21 CONTROL registration.expression":
+                            {"value": "0 0 9 * * *", "count": 6}}}
+        records = [("A21 CONTROL registration.expression", "0 0 9 * * *")] * 6
+        errors = []
+        validate_fields(records, spec, ZONE, lambda *a, **kw: errors.append((a, kw)))
+        self.assertEqual([], errors)
+
+    def test_n06_declared_control_missing_occurrence(self):
+        spec = {"fields": {"A21 CONTROL registration.expression":
+                            {"value": "0 0 9 * * *", "count": 6}}}
+        records = [("A21 CONTROL registration.expression", "0 0 9 * * *")] * 5
+        errors = []
+        validate_fields(records, spec, ZONE, lambda *a, **kw: errors.append((a, kw)))
+        self.assertEqual("FIELD_COUNT", errors[0][0][1])
+        self.assertEqual(6, errors[0][1]["expected"])
+
+    def test_n06_declared_control_extra_occurrence(self):
+        spec = {"fields": {"A21 CONTROL registration.expression":
+                            {"value": "0 0 9 * * *", "count": 6}}}
+        records = [("A21 CONTROL registration.expression", "0 0 9 * * *")] * 7
+        errors = []
+        validate_fields(records, spec, ZONE, lambda *a, **kw: errors.append((a, kw)))
+        self.assertEqual("FIELD_COUNT", errors[0][0][1])
+
+    def test_n09_declared_control_wrong_value(self):
+        spec = {"fields": {"A21 CONTROL registration.expression":
+                            {"value": "0 0 9 * * *", "count": 6}}}
+        records = [("A21 CONTROL registration.expression", "0 0 9 * * *")] * 5
+        records.append(("A21 CONTROL registration.expression", "0 0 8 * * *"))
+        errors = []
+        validate_fields(records, spec, ZONE, lambda *a, **kw: errors.append((a, kw)))
+        self.assertEqual("FIELD_VALUE", errors[0][0][1])
+        self.assertEqual("controlsValid", errors[0][0][0])
 
     def test_n07_one_wrong(self):
         self.replace("[A25] RESULT atYear=2027", "[A25] RESULT atYear=2026")

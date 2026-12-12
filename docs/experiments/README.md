@@ -6,4 +6,4 @@
 | EXP-02 | [Java 业务时间计算](EXP-02-java-business-time.md) | OBJ-01-A / A08～A16 | 五种指定时区矩阵通过，详见 [RPT-02](../reports/RPT-02-java-business-time.md) |
 | EXP-03 | [Spring Boot 框架时间处理](EXP-03-spring-boot-time.md) | OBJ-01-A / A17～A22 | 五种指定时区矩阵通过，详见 [RPT-03](../reports/RPT-03-spring-boot-time.md) |
 | EXP-04 | [Java 时间边界条件](EXP-04-java-time-boundaries.md) | OBJ-01-A / A23～A29 | 五种指定时区矩阵通过，详见 [RPT-04](../reports/RPT-04-java-time-boundaries.md) |
-| EXP-05 | [Java 多 JVM 时区自动化及综合验收](EXP-05-java-timezone-automation.md) | OBJ-01-A / A30～A34 | 代码已实现，待用户执行 |
+| EXP-05 | [Java 多 JVM 时区自动化及综合验收](EXP-05-java-timezone-automation.md) | OBJ-01-A / A30～A34 | 首次执行后修复，待完整复验 |

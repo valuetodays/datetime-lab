@@ -219,17 +219,22 @@ def validate_fields(records, spec, zone, fail):
         check = "controlsValid" if tag == "CONTROL" or key.startswith("A07 OBSERVE") else "expectedValuesValid"
         if key.startswith("A01 OBSERVE"):
             check = "environmentValid"
-        if rule is None or len(actual) != 1:
-            fail(check, "FIELD_COUNT", key, expected=0 if rule is None else 1, actual=actual)
+        # Explicit multiplicity is part of the fixed expectation, not a tolerance.
+        # Ordinary fields remain exactly-once; registered task observations are
+        # intentionally repeated by each independent registration capture.
+        count = 0 if rule is None else rule.get("count", 1)
+        if rule is None or len(actual) != count:
+            fail(check, "FIELD_COUNT", key, expected=count, actual=actual)
             continue
         wanted = rule.get("byZone", {}).get(zone, rule.get("value"))
         if "pattern" in rule:
-            ok = re.fullmatch(rule["pattern"], actual[0]) is not None
             wanted = rule["pattern"]
+            ok = all(re.fullmatch(wanted, val) is not None for val in actual)
         else:
-            ok = actual[0] == wanted
+            ok = all(val == wanted for val in actual)
         if not ok:
-            fail(check, "FIELD_VALUE", key, expected=wanted, actual=actual[0])
+            fail(check, "FIELD_VALUE", key, expected=wanted, actual=actual)
+
 
 
 def validate_matrix(root, manifest, *, auxiliary=True):
@@ -295,8 +300,8 @@ def validate_matrix(root, manifest, *, auxiliary=True):
             faults = read_json(root / "fault-tests.json")
             test_log = (root / "selftest.log").read_text(encoding="utf-8")
             observed = re.search(r"Ran (\d+) tests?", test_log)
-            if (selftest.get("returncode") != 0 or selftest.get("tests") != 34
-                    or not observed or int(observed[1]) != 34
+            if (selftest.get("returncode") != 0 or selftest.get("tests") != 38
+                    or not observed or int(observed[1]) != 38
                     or not re.search(r"^OK\s*$", test_log, re.MULTILINE)):
                 fail("toolTestsValid", "SELFTEST", "tool unit tests failed/incomplete")
             required = {"N07", "N08", "N09", "N11", "N13"}
