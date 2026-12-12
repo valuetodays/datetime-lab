@@ -251,7 +251,7 @@ def validate_matrix(root, manifest, *, auxiliary=True):
         wanted = [(m, z) for m in manifest["modules"] for z in manifest["zones"]]
         if collections.Counter(pairs) != collections.Counter(wanted):
             fail("executionComplete", "MATRIX", "missing/extra/duplicate group metadata")
-        if meta.get("schema") != 1 or not meta.get("started") or not meta.get("ended"):
+        if meta.get("schema") != 1 or not meta.get("started") or not meta.get("ended") or meta.get("error") or meta.get("afterError"):
             fail("evidenceValid", "METADATA", "invalid or incomplete run metadata")
         before = read_json(root / "environment" / "before.json")
         after = read_json(root / "environment" / "after.json")
@@ -266,6 +266,13 @@ def validate_matrix(root, manifest, *, auxiliary=True):
     except (OSError, ValueError, KeyError, TypeError) as e:
         fail("evidenceValid", "METADATA", str(e))
     for module, spec in manifest["modules"].items():
+        directory = root / module
+        if directory.is_dir():
+            actual_dirs = {p.name for p in directory.iterdir() if p.is_dir()}
+            expected_dirs = {group_name(z) for z in manifest["zones"]}
+            if actual_dirs - expected_dirs:
+                fail("executionComplete", "EXTRA_GROUP", "unexpected group directory",
+                     module=module, actual=sorted(actual_dirs - expected_dirs))
         for zone in manifest["zones"]:
             group = validate_group(root, module, zone, spec, manifest["baseline"])
             groups.append(group)
@@ -286,10 +293,14 @@ def validate_matrix(root, manifest, *, auxiliary=True):
         try:
             selftest = read_json(root / "selftest.json")
             faults = read_json(root / "fault-tests.json")
-            if selftest.get("returncode") != 0 or selftest.get("tests", 0) < 15:
+            test_log = (root / "selftest.log").read_text(encoding="utf-8")
+            observed = re.search(r"Ran (\d+) tests?", test_log)
+            if (selftest.get("returncode") != 0 or selftest.get("tests") != 34
+                    or not observed or int(observed[1]) != 34
+                    or not re.search(r"^OK\s*$", test_log, re.MULTILINE)):
                 fail("toolTestsValid", "SELFTEST", "tool unit tests failed/incomplete")
             required = {"N07", "N08", "N09", "N11", "N13"}
-            if set(faults) != required or not all(v.get("passed") is True for v in faults.values()):
+            if set(faults) != required or not all(v.get("passed") is True and v.get("actualStatus") == "FAIL" for v in faults.values()):
                 fail("toolTestsValid", "FAULT_TESTS", "real archive fault tests failed/incomplete")
         except (OSError, ValueError, KeyError, TypeError) as e:
             fail("toolTestsValid", "SELFTEST", str(e))

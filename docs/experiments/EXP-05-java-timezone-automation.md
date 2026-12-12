@@ -9,7 +9,7 @@
 | 覆盖范围 | A30～A34；综合回归 A01～A29 |
 | 前置报告 | [RPT-01](../reports/RPT-01-java-native-time.md)、[RPT-02](../reports/RPT-02-java-business-time.md)、[RPT-03](../reports/RPT-03-spring-boot-time.md)、[RPT-04](../reports/RPT-04-java-time-boundaries.md) |
 | 设计基线 | 8b5ab0ef86e61763302c5a3ab3ddd36b2121a6e3 |
-| 状态 | 方案已编写，待阶段确认及实现 |
+| 状态 | 方案已确认，代码已实现，待用户执行 |
 | 正式报告 | RPT-05-java-timezone-automation.md（待实际执行及验收） |
 
 本方案中的数量和结论条件为预期，不是 EXP-05 已运行的结果。
@@ -237,3 +237,11 @@ A01～A07 不要求历史输出全部相等。保留 observe 形式；按原方�
 5. OBJ-01-A 正式通过后进入 OBJ-01-B，不提前启动 MySQL 持久化实验。
 
 当前验收进度仍为 29/34。本次是方案提交，不是代码实现或实验结果。
+
+## 11. 代码交付记录
+
+实际实现位于 tools/timezone-matrix：run.py（执行、归档、故障副本、报告及复验入口）、core.py（解析、独立预期与验收）、expectations/manifest.json（固定清单）、tests/test_matrix.py（工具自测）。未改 Java 工程或 POM。清单包含 19+7 类、45+15 个测试方法，153+45 个 RESULT、58+133 个 CONTROL、77 个旧 OBSERVE。每组证据必须与固定值、逐区值或动态形状约束一致；原 JUnit 断言仍必须通过。
+
+工具自测共 34 个独立方法（包括 failure/error/skip 子测试）；N01～N15 的具体用例名称及注入方式见 tests/test_matrix.py。真实归档副本 N07/N08/N09/N11/N13 自动执行，使用独立临时目录，仅保存判定记录。已有归档可 verify，不改原始文件。用户运行方式见工具 README。
+
+当前仅完成实现与静态数量核对。AI 容器无法直接拉取 GitHub 且没有 Maven，尚未执行 Python 自测、Java 正式矩阵及真实归档故障注入；不将本次交付标记为已通过。正式运行基线仍为 29/34 已验收，待 A30～A34 证据。

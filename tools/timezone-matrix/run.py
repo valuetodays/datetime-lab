@@ -84,7 +84,10 @@ def write_report(root, result, *, writer=write_json):
     # Only publish the machine PASS after Markdown was written successfully.
     result["checks"]["reportGenerated"] = True
     result["status"] = "PASS" if all(v is True for v in result["checks"].values()) else "FAIL"
+    meta = result.get("run", {})
     lines = ["# EXP-05 自动化验收报告", "", f"结论：**{result['status']}**", "",
+             f"提交：{meta.get('head', '未知')}；开始：{meta.get('started', '未知')}；结束：{meta.get('ended', '未知')}", "",
+             "环境、命令和基线见 environment/、run.json 与 expectations.json。", "",
              "此为工具生成的结果，正式研究验收仍由 AI 复核。", "",
              "| 工程 | JVM 时区 | 执行 | 测试 | 失败 | 错误 | 跳过 | XML | RESULT | CONTROL | OBSERVE |",
              "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -200,7 +203,7 @@ def run_matrix(manifest):
         match = re.search(r"Ran (\d+) tests?", test_log)
         write_json(archive / "selftest.json", {"command": test_cmd, "returncode": p.returncode,
                                               "tests": int(match[1]) if match else 0})
-        if p.returncode or not match or int(match[1]) < 15:
+        if p.returncode or not match or int(match[1]) != 34:
             raise RuntimeError("tool self-test failed")
         for item in meta["matrix"]:
             module, zone = item["module"], item["zone"]
@@ -237,6 +240,8 @@ def run_matrix(manifest):
         result["checks"]["executionComplete"] = False
         result["issues"].append({"code": "RUN_ERROR", "message": meta.get("error", meta.get("afterError","unknown")), "check": "executionComplete"})
     result["run"] = meta
+    result["baseline"] = manifest["baseline"]
+    result["toolTests"] = {name: read_json(archive / name) for name in ("selftest.json", "fault-tests.json") if (archive / name).is_file()}
     rc = write_report(archive, result)
     print(f"archive: {archive}\nstatus: {result['status']}")
     return 2 if exit_error or rc == 2 else rc
@@ -249,7 +254,9 @@ def verify(archive, manifest):
     try:
         prior = read_json(archive / "validation.json")
         result["checks"]["reportGenerated"] = ((archive / "report.md").is_file()
-             and prior.get("status") == "PASS" and prior.get("checks", {}).get("reportGenerated") is True)
+             and prior.get("status") == "PASS" and prior.get("checks", {}).get("reportGenerated") is True
+             and prior.get("counts") == result["counts"]
+             and all(prior.get("checks", {}).get(k) == v for k, v in result["checks"].items() if k != "reportGenerated"))
     except (OSError, ValueError):
         result["checks"]["reportGenerated"] = False
     result["status"] = "PASS" if all(v is True for v in result["checks"].values()) else "FAIL"

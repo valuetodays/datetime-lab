@@ -12,7 +12,7 @@
 | 当前状态 | 部分通过（A01～A29 指定时区矩阵） |
 | 建议实验工程 | java-lab、spring-boot-lab |
 
-已完成 [EXP-01 / RPT-01](../reports/RPT-01-java-native-time.md) 、[EXP-02 / RPT-02](../reports/RPT-02-java-business-time.md) 与 [EXP-03 / RPT-03](../reports/RPT-03-spring-boot-time.md)及 [EXP-04 / RPT-04](../reports/RPT-04-java-time-boundaries.md)。A30～A34 尚待验证；[EXP-05 综合自动化验收方案](../experiments/EXP-05-java-timezone-automation.md) 已编写，待确认及实现。
+已完成 [EXP-01 / RPT-01](../reports/RPT-01-java-native-time.md) 、[EXP-02 / RPT-02](../reports/RPT-02-java-business-time.md) 与 [EXP-03 / RPT-03](../reports/RPT-03-spring-boot-time.md)及 [EXP-04 / RPT-04](../reports/RPT-04-java-time-boundaries.md)。A30～A34 尚待验证；[EXP-05 综合自动化验收方案](../experiments/EXP-05-java-timezone-automation.md) 已确认并实现工具，待用户执行。
 
 ## 2. 研究目标
 
