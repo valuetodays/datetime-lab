@@ -10,7 +10,7 @@
 | 前置实验 | [EXP-01 / RPT-01](../reports/RPT-01-java-native-time.md)、[EXP-02 / RPT-02](../reports/RPT-02-java-business-time.md) |
 | 覆盖实验项 | A17～A22 |
 | 实验工程 | spring-boot-lab |
-| 状态 | 待实施 |
+| 状态 | 代码已实现，待实际执行和验收 |
 
 ## 2. 实验目的
 
@@ -104,7 +104,7 @@ UTC、Asia/Shanghai、America/New_York、Europe/London、Asia/Kolkata。
 
 事件输入允许明确偏移量（例如 +08:00 或 Z），输出统一为 UTC 时间点。纳秒样本要求精度保持；不要求秒字段的无意义尾零保持原字符串。预约当地时间与地区时区作为两个独立字段，不能把 JVM 默认时区当作缺失值。无偏移量事件输入、无时区预约、非法时间格式及非法时区须明确拒绝并返回 HTTP 400。
 
-必要时在 HTTP 边界使用字符串 DTO 加显式解析器，以实现严格契约；不能仅假定 Jackson 或 MVC 的默认宽松解析等价于业务输入校验。A18 另外测试框架的原生强类型绑定。
+本次在 HTTP 边界使用字符串 DTO 加显式解析器，以实现严格契约；不能仅假定 Jackson 或 MVC 的默认宽松解析等价于业务输入校验。A18 另外测试框架的原生强类型绑定。
 
 固定业务 Clock 提供 T0，订单有效期 PT30M；业务日期及预约计算沿用 EXP-02 契约。
 
@@ -286,7 +286,7 @@ spring-boot-lab/
 
 建议 Surefire 使用单独的 lab.timezone 用户属性控制 argLine 中的 user.timezone，并设置 lab.expectedTimeZone，避免 EXP-01/02 中已知的重复属性警告；不修改旧工程。无参数时不强制测试 JVM 的默认时区。
 
-计划执行命令（工程创建后方可使用）：
+执行命令：
 
 ```bash
 cd spring-boot-lab
