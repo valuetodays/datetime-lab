@@ -30,3 +30,5 @@
 
 - [研究文档](docs/README.md)
 - [研究目标](docs/objectives/README.md)
+- [当前研究进度与交接](docs/PROGRESS.md)
+- [人机协作指南](AGENTS.md)

@@ -4,4 +4,4 @@
 |---|---|---|---|
 | EXP-01 | [Java 原生时间机制](EXP-01-java-native-time.md) | OBJ-01-A / A01～A07 | 五种指定时区矩阵通过，详见 [RPT-01](../reports/RPT-01-java-native-time.md) |
 | EXP-02 | [Java 业务时间计算](EXP-02-java-business-time.md) | OBJ-01-A / A08～A16 | 五种指定时区矩阵通过，详见 [RPT-02](../reports/RPT-02-java-business-time.md) |
-| EXP-03 | [Spring Boot 框架时间处理](EXP-03-spring-boot-time.md) | OBJ-01-A / A17～A22 | 代码已实现，待验收 |
+| EXP-03 | [Spring Boot 框架时间处理](EXP-03-spring-boot-time.md) | OBJ-01-A / A17～A22 | UTC 完整复验通过，正式五时区矩阵待验收 |

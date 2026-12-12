@@ -10,7 +10,7 @@
 | 前置实验 | [EXP-01 / RPT-01](../reports/RPT-01-java-native-time.md)、[EXP-02 / RPT-02](../reports/RPT-02-java-business-time.md) |
 | 覆盖实验项 | A17～A22 |
 | 实验工程 | spring-boot-lab |
-| 状态 | UTC 首次运行 13/15 通过；调度测试辅助类已修复，待复验 |
+| 状态 | UTC 修复后完整复验 15/15 通过；正式五时区矩阵待验收 |
 
 ## 2. 实验目的
 
@@ -351,4 +351,4 @@ done
 - 两个错误均来自 RecordingScheduler.schedule 中对 ScheduledMethodRunnable 的直接类型假设。Spring Framework 6.2.19 的 Task 将原始 Runnable 包装为 OutcomeTrackingRunnable 以跟踪执行结果；其 toString() 委托给原任务，而 ScheduledMethodRunnable 的 toString() 返回完整声明类名与方法名。
 - 修复：按完整方法标识严格匹配两个实验任务，并检查实际注册的 CronTrigger 类型和表达式；保留未知任务、重复任务、缺失任务以及计划执行时间的断言。记录实际 Runnable 类型及 Cron 表达式。未修改业务代码、注解、时区配置或原有时间预期，不执行真实任务。
 - 该识别方式依赖已固定版本的 Spring 实现；升级框架需重新验证。源码参考：[Task.java](https://github.com/spring-projects/spring-framework/blob/v6.2.19/spring-context/src/main/java/org/springframework/scheduling/config/Task.java)、[ScheduledMethodRunnable.java](https://github.com/spring-projects/spring-framework/blob/v6.2.19/spring-context/src/main/java/org/springframework/scheduling/support/ScheduledMethodRunnable.java)。
-- 修复后尚未实际运行。先复验 DefaultCronTest、ExplicitCronTest，再运行完整 UTC 及五时区矩阵，最终验收以新日志为准。
+- 用户修复后直接重新执行全部测试，日志 a(2).log 确认 UTC 15/15 通过，0 failures、0 errors、0 skipped，BUILD SUCCESS，耗时 5.020s。实际捕获 OutcomeTrackingRunnable 及两个 Cron 任务，A21/A22 断言通过。45 个 RESULT 已输出。正式五时区矩阵仍待运行，最终验收以该矩阵证据为准。详见 [PROGRESS](../PROGRESS.md)。

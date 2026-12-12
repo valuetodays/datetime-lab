@@ -29,4 +29,4 @@ mvn clean test "-Dlab.timezone=UTC"
 
 默认 Jackson 实验用独立 Boot JacksonAutoConfiguration context；正式契约及 HTTP 使用实际 Spring Boot 应用 context。HTTP 使用 MockMvc，不监听真实网络端口。负面对照 Controller 仅存在于测试配置。调度使用真实 @EnableScheduling / @Scheduled 注册及记录型 TaskScheduler，不运行真实任务。正常应用调度默认关闭，可通过 lab.scheduling.enabled=true 显式开启。
 
-RESULT 为确定性契约输出，CONTROL 为默认/反面/变体观测，不比较其相等性。ENV 记录实际版本及环境。当前代码已实现，等待五种时区的实际执行和验收。
+RESULT 为确定性契约输出，CONTROL 为默认/反面/变体观测，不比较其相等性。ENV 记录实际版本及环境。UTC 修复后完整复验已通过（15/15），等待正式五种时区矩阵。详见 [当前研究进度](../docs/PROGRESS.md)。
