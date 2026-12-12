@@ -6,5 +6,6 @@
 | RPT-02 | [Java 业务时间计算实验](RPT-02-java-business-time.md) | 五种指定 JVM 时区 150/150（含回归），39 个业务输出一致 |
 | RPT-03 | [Spring Boot 框架时间处理实验](RPT-03-spring-boot-time.md) | 五种指定 JVM 时区 75/75，45 个业务输出一致 |
 | RPT-04 | [Java 时间边界条件实验](RPT-04-java-time-boundaries.md) | 五种指定 JVM 时区 225/225（含回归），114 个新增业务输出一致 |
+| RPT-05 | [Java 多 JVM 时区自动化及综合验收](RPT-05-java-timezone-automation.md) | 300/300 Java、38/38 Python、990 RESULT 一致，OBJ-01-A 通过 |
 
 实验结果以实际运行记录为依据，保留限制及待验证内容。

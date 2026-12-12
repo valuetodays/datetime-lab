@@ -9,10 +9,10 @@
 | 英文名称 | Java Application Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | 无 |
-| 当前状态 | 部分通过（A01～A29 指定时区矩阵） |
+| 当前状态 | 已通过（A01～A34 指定时区矩阵） |
 | 建议实验工程 | java-lab、spring-boot-lab |
 
-已完成 [EXP-01 / RPT-01](../reports/RPT-01-java-native-time.md) 、[EXP-02 / RPT-02](../reports/RPT-02-java-business-time.md) 与 [EXP-03 / RPT-03](../reports/RPT-03-spring-boot-time.md)及 [EXP-04 / RPT-04](../reports/RPT-04-java-time-boundaries.md)。A30～A34 尚待验证；[EXP-05 综合自动化验收方案](../experiments/EXP-05-java-timezone-automation.md) 已实现工具，首次运行后修复，待完整复验。
+已完成 [EXP-01 / RPT-01](../reports/RPT-01-java-native-time.md) 、[EXP-02 / RPT-02](../reports/RPT-02-java-business-time.md) 与 [EXP-03 / RPT-03](../reports/RPT-03-spring-boot-time.md)及 [EXP-04 / RPT-04](../reports/RPT-04-java-time-boundaries.md)。[EXP-05 / RPT-05](../reports/RPT-05-java-timezone-automation.md) 综合验收通过，300/300 Java 测试、990 个正式 RESULT 一致且正确，38 个 Python 自测及五项真实归档故障注入通过。全部 A01～A34、AC-A01～AC-A11 已通过（指定版本、环境和样本），详见 RPT-05 第 9 节及 [FND-01](../findings/FND-01-java-timezone-independence.md)。
 
 ## 2. 研究目标
 

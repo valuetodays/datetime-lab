@@ -9,8 +9,8 @@
 | 覆盖范围 | A30～A34；综合回归 A01～A29 |
 | 前置报告 | [RPT-01](../reports/RPT-01-java-native-time.md)、[RPT-02](../reports/RPT-02-java-business-time.md)、[RPT-03](../reports/RPT-03-spring-boot-time.md)、[RPT-04](../reports/RPT-04-java-time-boundaries.md) |
 | 设计基线 | 8b5ab0ef86e61763302c5a3ab3ddd36b2121a6e3 |
-| 状态 | 首次执行后修复，待完整复验 |
-| 正式报告 | RPT-05-java-timezone-automation.md（待实际执行及验收） |
+| 状态 | 已验收（正式十组矩阵 PASS） |
+| 正式报告 | [RPT-05](../reports/RPT-05-java-timezone-automation.md) |
 
 本方案中的数量和结论条件为预期，不是 EXP-05 已运行的结果。
 
@@ -251,3 +251,6 @@ A01～A07 不要求历史输出全部相等。保留 observe 形式；按原方�
 首次执行归档 20261212T160438Z-b512bafc（被测提交 dead3bb10215f5670472cdfb151db0c881027f71）：34/34 Python 自测，240/240 Java 测试、102 份 XML、810 行 RESULT；java-lab 五组及 Spring UTC Maven 构建成功。验收器遗漏 A21 四个 registration CONTROL 键（各六次），将合法输出判为 FIELD_COUNT。检查 RecordingScheduler.schedule、CronRegistration.capture、DefaultCronTest（2 次 capture）、ExplicitCronTest（4 次 capture）、RPT-03 第 6 节；确认每次 capture 注册两个任务，各输出类型及表达式两行，因此每 JVM 固定 24 行。原始控制台及 XML 的这 24 行多重集合一致。归档 ZIP SHA-256 88ef22593dd48135c927ffb8f751219f16acbe7bb92d85b5c0ceaf07fe5ca1b5，444 项归档文件哈希均与清单匹配，前后 Git 状态一致。剩余四组未执行，整体验收 FAIL，未执行真实归档故障注入。修复：manifest 增加四条 count=6 固定值规则，其他字段仍默认一次；校验全部出现次数及每次值，新增四个正/负自测；失败终端输出详细检查原因。未修改 Java 代码、POM、旧测试或原有预期值。待用户使用修复提交重新运行完整十组矩阵及 38 个 Python 自测。
 
 修复后的数量：java-lab 58 CONTROL，spring-boot-lab 157 CONTROL，每 JVM 共 215 CONTROL（五组 1075 行）。原 198 RESULT、77 OBSERVE、60 Java 方法及 300 次执行预期不变。第 11 节保留首次交付的原始计数与状态，非修复后清单。
+## 13. 正式运行及验收记录
+
+修复提交 bf72c8d8de7a9af2e9ae799de201e98fb5e7e951 完整十组矩阵于 2026-12-12 UTC 运行通过。归档 20261212T160901Z-bf0d8092，300/300 Java 测试、130 XML、990 RESULT、1075 CONTROL、385 OBSERVE；38/38 Python 自测及五项真实证据副本故障注入通过。573 项原始证据 SHA-256 一致。AI 独立解析原始证据并使用同源 core.py 与 verify() 入口离线复验 PASS，返回码 0，归档不变。全部 AC-EXP05-01～10 通过，OBJ-01-A A01～A34 及 AC-A01～11 全部验收（指定范围）。详见 [RPT-05](../reports/RPT-05-java-timezone-automation.md)。前面方案及失败/交付记录为历史，不代表当前状态。下一步待用户确认后设计 OBJ-01-B 的 B01～B08。

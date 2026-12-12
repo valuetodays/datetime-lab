@@ -14,7 +14,7 @@
 | [objectives](objectives/README.md) | 定义研究目标及验收标准 | 已建立 |
 | [experiments](experiments/README.md) | 记录实验设计及实施方案 | 已建立 |
 | [reports](reports/README.md) | 记录实际实验结果 | 已建立 |
-| findings | 分析实验结果并形成研究结论 | 待建立 |
+| [findings](findings/README.md) | 分析实验结果并形成研究结论 | 已建立 |
 | standards | 基于研究结论制定工程规范 | 待建立 |
 
 ## 研究流程

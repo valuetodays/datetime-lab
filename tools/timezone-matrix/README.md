@@ -20,3 +20,7 @@ python tools/timezone-matrix/run.py verify local-reports/EXP-05/<run-id>
 将 <run-id> 替换为实际目录名。复验重新校验归档哈希、固定清单、环境、覆盖及实际输出；不信任首次日志为正确基准。故障注入只操作临时副本并自动清理，记录在 fault-tests.json。
 
 [实验方案](../../docs/experiments/EXP-05-java-timezone-automation.md)。首次用户运行 34/34 自测、240/240 Java 测试通过，但 Spring UTC 因 A21 注册诊断字段漏列而被工具拒绝。已修复清单及次数验证并新增四个自测。保留首次归档，修复版 38 个自测及十组矩阵待用户重新执行。
+
+## 正式验收记录
+
+修复提交 bf72c8d8de7a9af2e9ae799de201e98fb5e7e951 在用户 Windows 环境完成十组矩阵，300/300 Java、38/38 Python、990 RESULT 一致，五项真实归档故障注入通过；AI 离线复验同源 core.py 与 verify() 逻辑 PASS，证据未改变。见 [RPT-05](../../docs/reports/RPT-05-java-timezone-automation.md)。原首次失败与修复记录保留为历史。
