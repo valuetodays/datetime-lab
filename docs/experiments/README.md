@@ -3,3 +3,4 @@
 | 编号 | 实验 | 关联目标 | 状态 |
 |---|---|---|---|
 | EXP-01 | [Java 原生时间机制](EXP-01-java-native-time.md) | OBJ-01-A / A01～A07 | 五种指定时区矩阵通过，详见 [RPT-01](../reports/RPT-01-java-native-time.md) |
+| EXP-02 | [Java 业务时间计算](EXP-02-java-business-time.md) | OBJ-01-A / A08～A16 | 待实施 |
