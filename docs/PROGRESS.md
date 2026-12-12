@@ -7,7 +7,7 @@
 ## 1. 当前目标
 
 - [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：验证中，整体未通过。
-- [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：部分通过，A01～A22 已完成指定时区矩阵验收。
+- [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：部分通过，A01～A29 已完成指定时区矩阵验收。
 - [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：待开始，完成 OBJ-01-A 后进入。
 - Docker、其他操作系统及语言：后续按目标逐步立项。
 
@@ -20,44 +20,42 @@
 | [EXP-01](experiments/EXP-01-java-native-time.md) | A01～A07 | java-lab | 已验收 | [RPT-01](reports/RPT-01-java-native-time.md)：70/70 |
 | [EXP-02](experiments/EXP-02-java-business-time.md) | A08～A16 | java-lab | 已验收 | [RPT-02](reports/RPT-02-java-business-time.md)：150/150（含回归），39 个 RESULT 一致 |
 | [EXP-03](experiments/EXP-03-spring-boot-time.md) | A17～A22 | spring-boot-lab | 已验收 | [RPT-03](reports/RPT-03-spring-boot-time.md)：75/75，45 个 RESULT 一致 |
-| [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 代码已实现，待用户执行 | 尚无实际运行证据 |
+| [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 已验收 | [RPT-04](reports/RPT-04-java-time-boundaries.md)：225/225（含回归），114 个新增 RESULT 一致 |
 | EXP-05（拟） | A30～A34 | 待设计 | 待开始 | 多 JVM 自动化及综合验收 |
 
-OBJ-01-A 已正式验收 22/34 项；A23～A34 尚待验证。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。
+OBJ-01-A 已正式验收 29/34 项；A30～A34 尚待验证。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
-## 3. 最近完成：EXP-03
+## 3. 最近完成：EXP-04
 
-[实验方案](experiments/EXP-03-spring-boot-time.md) / [正式报告 RPT-03](reports/RPT-03-spring-boot-time.md)。
+[实验方案](experiments/EXP-04-java-time-boundaries.md) / [正式报告 RPT-04](reports/RPT-04-java-time-boundaries.md)。
 
-- 被测代码 e75e79b8410ac7b0bbd91b245c8d80ddd2e4798d，commit.txt 已提供；git-status.txt 仅有未跟踪 local-reports 目录，未显示已跟踪文件修改。
-- 首次 UTC 13/15，2 errors；修复 RecordingScheduler 对 Spring 包装任务的类型假设后，完整 UTC 复验 15/15。
-- 正式五时区矩阵 75/75（每组 15），0 失败、错误、跳过；每组 45 个 RESULT 完全一致，CONTROL 仅出现预期环境差异。
-- 实际环境：Windows 11、JDK 25.0.2+10-LTS、Maven 3.9.11、Boot 3.5.16、Spring 6.2.19、Jackson/JSR310 2.21.4、tzdb 2025b。
-- 重要发现：默认 mapper 时区为 UTC，但显式 UTC 和默认 UTC 对偏移类型序列化行为不完全相同；默认反序列化可能调整偏移/地区 ID；Timestamp 经本次 Jackson 序列化仅保留毫秒；显式 Cron zone 与 scheduler Clock zone 的职责独立。
-- 原始日志及 XML 由用户本地保留；报告记录五份日志哈希、全部确定性输出及验证限制。警告及版本边界见报告。
-- 只验证 MockMvc 框架链及真实调度注册和计划时间，不代表真实网络或任务线程行为已验证。
+- 被测提交 e2276ffc98acb070a2c9bc145076878961941e49；执行前后 HEAD 一致，工作树状态仅有未跟踪 local-reports。
+- 五组 225/225（每组 45，新增 15、回归 30），0 failure/error/skip；95 份 Surefire XML 与控制台记录及输出完全一致。
+- 每组新增 114 个 RESULT 跨环境一致，原 39 个 RESULT 与 RPT-02 一致；51 个新增 CONTROL 符合独立预期。
+- 实际环境 Windows 11、Temurin 25.0.2+10-LTS、Maven 3.9.11、四个业务地区 tzdb 2025b。
+- 纽约 DST 23/25 小时自然日、固定订单有效期、gap/overlap 拒绝、显式偏移对照、印度/尼泊尔非整小时业务日期均验证通过。
+- 原始 ZIP、日志、XML 由用户本地留存，RPT-04 记录 SHA-256 和结果。Guice Unsafe、Surefire 重复时区及 Windows Manifest-JAR dumpstream 警告保留，未导致本次失败。
+- EXP-03 框架实验亦已验收，详见 [RPT-03](reports/RPT-03-spring-boot-time.md)；本轮未回归 Spring Boot，未验证 Spring Cron DST 切换行为。
 
-## 4. 当前阶段：EXP-04（代码已实现，待用户执行）
+## 4. 当前阶段：EXP-05（待设计）
 
-覆盖 OBJ-01-A 的 A23～A29：
+覆盖 OBJ-01-A 剩余的 A30～A34：
 
 | 编号 | 实验内容 |
 |---|---|
-| A23 | 跨日计算 |
-| A24 | 跨月计算 |
-| A25 | 跨年计算 |
-| A26 | 闰年及二月日期计算 |
-| A27 | 夏令时开始时不存在的当地时间 |
-| A28 | 夏令时结束时重复出现的当地时间 |
-| A29 | 非整小时时区处理 |
+| A30 | 多 JVM 时区测试执行 |
+| A31 | 正面实验验证 |
+| A32 | 反面实验验证 |
+| A33 | 不同时区下业务结果比较 |
+| A34 | 自动化实验报告生成 |
 
-[EXP-04 实验方案](experiments/EXP-04-java-time-boundaries.md) 已编写。复用 java-lab，保留原预约拒绝契约；纽约 DST 缺失/重复时间、23/25 小时自然日、固定时长与日历周期及印度/尼泊尔非整小时业务时区均已定义固定预期。Spring Cron DST 专项暂不纳入本轮。用户已确认方案，AI 已新增四个 JUnit 测试类及 BoundaryFixtures（15 个新方法），未修改原生产代码、POM 和历史断言。每组预期 45 个测试（30 个回归），114 个新增 RESULT、51 个新增 CONTROL。精确清单及运行脚本见方案第 6.1、7 节。AI 环境无 Maven，尚未编译或执行；下一步由用户运行正式矩阵。
+下一步由 AI 设计 EXP-05（建议文件 docs/experiments/EXP-05-java-timezone-automation.md，暂定）。重点：两个独立工程的参数差异，固定五组独立 JVM，保留日志和 XML，自动检查环境、完整测试方法与输出清单、独立预期、正/反面对照和失败行为，生成可追溯报告；综合回归 A01～A29。EXP-05 的方案需明确验收标准及范围，不因自动化成功就跳过业务正确性验证。
 
 ## 5. 协作交接
 
-当前 EXP-03 已验收，EXP-04 代码及测试已提交，下一步由用户拉取 main，在 java-lab 执行方案第 7 节五时区矩阵，提供日志、环境证据与 Surefire XML；由 AI 验收并编写 RPT-04。完成 A23～A29 后，进入 A30～A34 综合自动化验收（包含既有工程回归），最后才进入 OBJ-01-B。
+EXP-04 已正式验收，用户暂时无需执行命令。下一步由 AI 编写 EXP-05 方案，经阶段确认再实现自动化工具及必要测试，再由用户实际运行。AI 验收后才可判定 OBJ-01-A 整体是否通过，之后进入 OBJ-01-B。
 
-原始实验日志继续本地保留。新对话先读本文件、AGENTS.md、OBJ-01-A 及前三份报告，不需要重新开展已经验收的实验。
+原始实验证据继续本地保留。新对话先读本文件、AGENTS.md、OBJ-01-A 及四份报告，不重做已验收实验。
 
 ## 6. 重要历史代码及报告提交
 
@@ -71,8 +69,8 @@ OBJ-01-A 已正式验收 22/34 项；A23～A34 尚待验证。EXP-01 的 70 次�
 | [1b33c4d](https://github.com/valuetodays/datetime-lab/commit/1b33c4d612ed6c48880892bcc3348d6a7cfce2a2) | EXP-03 首次运行对应代码 |
 | [e75e79b](https://github.com/valuetodays/datetime-lab/commit/e75e79b8410ac7b0bbd91b245c8d80ddd2e4798d) | EXP-03 正式矩阵被测代码 |
 | [ed4b406](https://github.com/valuetodays/datetime-lab/commit/ed4b406e3817a1adbb1b8bc70ad4056cc7d8c7d0) | RPT-03 正式验收及交接 |
-
 | [387346a](https://github.com/valuetodays/datetime-lab/commit/387346aafc3e48acc054bce42483e726bdddb2eb) | EXP-04 方案 |
+| [e2276ff](https://github.com/valuetodays/datetime-lab/commit/e2276ffc98acb070a2c9bc145076878961941e49) | EXP-04 正式矩阵被测代码 |
 
 最新仓库 HEAD 以 Git 为准；后续纯文档提交不等于实验代码发生变化。
 
@@ -80,6 +78,6 @@ OBJ-01-A 已正式验收 22/34 项；A23～A34 尚待验证。EXP-01 的 70 次�
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。请先确认 EXP-04 执行证据是否已提供；未提供则按方案交付运行，提供后进行验收。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。请先从 EXP-05 多 JVM 自动化及综合验收方案设计继续。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
