@@ -69,6 +69,6 @@ TimeFixtures 提供共享固定输入及五种时区的预期值。测试输出�
 - ElapsedTimeService：事件时间差和单调时钟耗时。
 - AppointmentTimeService：明确时区的预约时间转换。
 
-测试输出使用 [A08]～[A16] RESULT 标记确定性业务字段，CONTROL 标记负面对照及真实耗时（不参与相等比较）。五个时区应分别保存完整日志和 RESULT 摘要，按行排序后比较。实际通过情况待验收。
+测试输出使用 [A08]～[A16] RESULT 标记确定性业务字段，CONTROL 标记负面对照及真实耗时（不参与相等比较）。五个时区应分别保存完整日志和 RESULT 摘要，按行排序后比较。五种指定 JVM 时区全部通过：新增业务测试 80/80、原有测试回归 70/70；每组 39 个 RESULT 输出一致。详见 [RPT-02](../docs/reports/RPT-02-java-business-time.md)。
 
 实验模型额外约束：订单支付时间须落在 [createdAt, expiredAt) 内；重复支付拒绝；逆序事件时间拒绝；预约时间若没有唯一有效偏移量则拒绝。夏令时专项处理仍留待 A27～A28。

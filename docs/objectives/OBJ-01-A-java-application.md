@@ -9,8 +9,10 @@
 | 英文名称 | Java Application Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | 无 |
-| 当前状态 | 待开始 |
+| 当前状态 | 部分通过（A01～A16 指定时区矩阵） |
 | 建议实验工程 | java-lab、spring-boot-lab |
+
+已完成 [EXP-01 / RPT-01](../reports/RPT-01-java-native-time.md) 与 [EXP-02 / RPT-02](../reports/RPT-02-java-business-time.md)。A17～A34 尚待验证。
 
 ## 2. 研究目标
 
