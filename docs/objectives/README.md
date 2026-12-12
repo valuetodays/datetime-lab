@@ -10,7 +10,7 @@
 |---|---|---|
 | [OBJ-01](OBJ-01-timezone-independence.md) | 运行环境时区无关性 | 验证中，整体未通过 |
 | [OBJ-01-A](OBJ-01-A-java-application.md) | Java 应用级时区无关性 | 已通过（A01～A34，指定范围） |
-| [OBJ-01-B](OBJ-01-B-mysql-persistence.md) | MySQL 持久化级时区无关性 | 待开始 |
+| [OBJ-01-B](OBJ-01-B-mysql-persistence.md) | MySQL 持久化级时区无关性 | 待开始（EXP-06 方案已确认，待实现） |
 
 ## 2. 目标关系
 

@@ -7,3 +7,4 @@
 | EXP-03 | [Spring Boot 框架时间处理](EXP-03-spring-boot-time.md) | OBJ-01-A / A17～A22 | 五种指定时区矩阵通过，详见 [RPT-03](../reports/RPT-03-spring-boot-time.md) |
 | EXP-04 | [Java 时间边界条件](EXP-04-java-time-boundaries.md) | OBJ-01-A / A23～A29 | 五种指定时区矩阵通过，详见 [RPT-04](../reports/RPT-04-java-time-boundaries.md) |
 | EXP-05 | [Java 多 JVM 时区自动化及综合验收](EXP-05-java-timezone-automation.md) | OBJ-01-A / A30～A34 | 已验收，详见 [RPT-05](../reports/RPT-05-java-timezone-automation.md) |
+| EXP-06 | [MySQL 原生时间机制](EXP-06-mysql-native-time.md) | OBJ-01-B / B01～B08 | 方案已确认，待实现、执行及验收 |

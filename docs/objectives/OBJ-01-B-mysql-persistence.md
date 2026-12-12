@@ -9,7 +9,7 @@
 | 英文名称 | MySQL Persistence Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | [OBJ-01-A](OBJ-01-A-java-application.md) |
-| 当前状态 | 待开始 |
+| 当前状态 | 待开始（[EXP-06 方案已确认](../experiments/EXP-06-mysql-native-time.md)，待实现） |
 | 建议实验工程 | mysql-lab、jdbc-lab、spring-boot-lab |
 
 ## 2. 研究背景

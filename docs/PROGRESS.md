@@ -1,6 +1,6 @@
 # datetime-lab 研究进度与交接
 
-最后更新：2026-12-12
+最后更新：2026-12-13（北京时间）
 
 本文件是新对话恢复上下文的入口。长期协作规则见 [AGENTS.md](../AGENTS.md)，正式证据及研究结论见各实验报告。
 
@@ -8,7 +8,7 @@
 
 - [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：验证中，整体未通过。
 - [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：已通过，A01～A34 全部完成指定时区矩阵验收；详见 [RPT-05](reports/RPT-05-java-timezone-automation.md)。
-- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：待开始，前置 OBJ-01-A 已完成，待用户确认 B01～B08 实验方案设计。
+- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：待开始，前置 OBJ-01-A 已完成，[EXP-06 方案](experiments/EXP-06-mysql-native-time.md)已确认，待实现。
 - Docker、其他操作系统及语言：后续按目标逐步立项。
 
 核心目标不是强制 JVM 使用 UTC，而是在相同输入、真实时间点及业务规则下，不因环境默认时区改变而得到错误业务结果。
@@ -22,6 +22,7 @@
 | [EXP-03](experiments/EXP-03-spring-boot-time.md) | A17～A22 | spring-boot-lab | 已验收 | [RPT-03](reports/RPT-03-spring-boot-time.md)：75/75，45 个 RESULT 一致 |
 | [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 已验收 | [RPT-04](reports/RPT-04-java-time-boundaries.md)：225/225（含回归），114 个新增 RESULT 一致 |
 | [EXP-05](experiments/EXP-05-java-timezone-automation.md) | A30～A34 | 两工程及独立工具 | 已验收 | [RPT-05](reports/RPT-05-java-timezone-automation.md)：300/300 Java、38/38 Python、990 RESULT 一致 |
+| [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab（拟建） | 方案已确认，待实现 | 无 MySQL 实际运行证据 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -36,13 +37,19 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 - 所有 EXP-05 验收项与 OBJ-01-A 的 A01～A34、AC-A01～AC-A11 均通过（指定范围）。初步研究发现已汇总，最终工程规范尚待后续研究和共同确认。
 - 正式环境为 Windows 11、Temurin 25.0.2+10-LTS（编译目标 21）、Maven 3.9.11、Python 3.12.7、tzdb 2025b；Spring Boot 3.5.16、Spring 6.2.19、Jackson 2.21.4。警告和限制见报告。未验证 MySQL/JDBC、Docker、Java 21 运行时、Spring Cron DST 实际触发或全部时间规则。
 
-## 4. 下一阶段：OBJ-01-B（待开始）
+## 4. 当前阶段：EXP-06 方案已确认，待实现
 
-前置依赖 OBJ-01-A 已完成。下一步待用户确认后，由 AI 根据 [OBJ-01-B](objectives/OBJ-01-B-mysql-persistence.md) 设计 B01～B08 的 MySQL 原生时间机制实验，建议编号 EXP-06。先独立研究 System/Global/Session、会话继承/隔离、普通账号权限、NOW/UTC_TIMESTAMP/CURRENT_TIMESTAMP，再研究字段类型、JDBC 与持久化框架。正式目标包含五 JVM × 三 MySQL Global 时区的 15 种基础组合；不是当前已通过的范围。不提前确定 MySQL 版本、部署方案或存储契约，不创建无实际需要的工程。
+[正式实验方案](experiments/EXP-06-mysql-native-time.md)，设计基线 a4e95a0b2680a03be24b4a06df01f1c76f26ef9f。用户已确认 MySQL 8.4 LTS、Docker Compose、3 System × 4 Global 共 12 组、固定偏移及命名时区有表/无表专项均纳入。B01～B08 暂无真实运行证据，OBJ-01-B 尚无验收项完成。
+
+- 使用原生 SQL、mysql CLI、Python 标准库编排；无 Java/JDBC/ORM。
+- 固定 T1/T2 epoch，分别验证冬夏季、默认继承、权限、会话隔离、函数与默认值；独立真实时钟范围验证。
+- 待实现阶段锁定具体 8.4.x 镜像及 digest、平台、SQL mode、时区规则来源和固定预期清单，再实现独立工具及自测；当前没有创建 mysql-lab 或任何实验代码。
+- 12 组为原生机制矩阵，最终五 JVM × 三 MySQL Global 的 15 组业务组合仍待后续研究。
+- 不提前确定时间存储规范，不重跑已验收 Java 矩阵。
 
 ## 5. 协作交接
 
-当前用户无需再执行 Java 矩阵。保留首次及正式 ZIP、原始日志和 XML，待 OBJ-01-B 需要回归时继续使用已验收工具。下一步由 AI 设计新实验方案，用户确认阶段后才实现及实际运行。研究总体 OBJ-01 仍未完成。新对话先读本文件、AGENTS.md、OBJ-01-A、RPT-05、FND-01 及 OBJ-01-B，不重复已验收实验。
+本次方案提交后，下一步由用户确认进入实现阶段；AI 按 EXP-06 锁定基线、实现 SQL/Compose/自动化工具并提交，用户在本地真实运行后提供完整归档，AI 验收并编写 RPT-06。此前 Java 成功及失败 ZIP 继续由用户本地保存。当前用户不需要执行实验；OBJ-01 总体仍未完成。
 
 ## 6. 重要历史代码及报告提交
 
@@ -71,6 +78,6 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 已完成，请先读取 RPT-05、FND-01 和 OBJ-01-B，接续 MySQL 原生时间机制实验 B01～B08 的方案设计，不重做已验收 Java 实验。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 已完成，EXP-06 方案已确认。请读取 OBJ-01-B、EXP-06、RPT-05 和 FND-01，确认 HEAD，接续 MySQL 原生时间机制 B01～B08 的实现阶段（待用户确认），不重做已验收 Java 实验。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
