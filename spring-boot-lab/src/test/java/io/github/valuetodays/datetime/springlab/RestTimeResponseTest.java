@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.context.TestComponent;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
@@ -74,6 +75,7 @@ class RestTimeResponseTest {
         }
     }
 
+    @TestComponent
     @RestController
     static class WrongTimeController {
         private final Clock clock;
