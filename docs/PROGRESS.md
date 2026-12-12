@@ -20,7 +20,7 @@
 | [EXP-01](experiments/EXP-01-java-native-time.md) | A01～A07 | java-lab | 已验收 | [RPT-01](reports/RPT-01-java-native-time.md)：70/70 |
 | [EXP-02](experiments/EXP-02-java-business-time.md) | A08～A16 | java-lab | 已验收 | [RPT-02](reports/RPT-02-java-business-time.md)：150/150（含回归），39 个 RESULT 一致 |
 | [EXP-03](experiments/EXP-03-spring-boot-time.md) | A17～A22 | spring-boot-lab | 已验收 | [RPT-03](reports/RPT-03-spring-boot-time.md)：75/75，45 个 RESULT 一致 |
-| EXP-04（拟） | A23～A29 | 待设计 | 待开始 | 跨日、月、年、闰年、DST、非整小时时区 |
+| [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 方案已编写，待确认及实现 | 尚无实际运行证据 |
 | EXP-05（拟） | A30～A34 | 待设计 | 待开始 | 多 JVM 自动化及综合验收 |
 
 OBJ-01-A 已正式验收 22/34 项；A23～A34 尚待验证。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。
@@ -37,7 +37,7 @@ OBJ-01-A 已正式验收 22/34 项；A23～A34 尚待验证。EXP-01 的 70 次�
 - 原始日志及 XML 由用户本地保留；报告记录五份日志哈希、全部确定性输出及验证限制。警告及版本边界见报告。
 - 只验证 MockMvc 框架链及真实调度注册和计划时间，不代表真实网络或任务线程行为已验证。
 
-## 4. 当前阶段：EXP-04（待设计）
+## 4. 当前阶段：EXP-04（方案已编写，待确认及实现）
 
 覆盖 OBJ-01-A 的 A23～A29：
 
@@ -51,11 +51,11 @@ OBJ-01-A 已正式验收 22/34 项；A23～A34 尚待验证。EXP-01 的 70 次�
 | A28 | 夏令时结束时重复出现的当地时间 |
 | A29 | 非整小时时区处理 |
 
-下一步由 AI 设计 `docs/experiments/EXP-04-java-time-boundaries.md`（暂定文件名），明确独立预期、业务规则和验收范围。建议复用 java-lab 的业务类及既有实验，必要时补充 Spring 调度边界对照，但具体范围由新方案确定。特别关注 23/25 小时自然日、固定时长与日历周期区别、歧义预约的明确处理，以及业务时区而非仅 JVM 默认时区的非整小时场景。
+[EXP-04 实验方案](experiments/EXP-04-java-time-boundaries.md) 已编写。复用 java-lab，保留原预约拒绝契约；纽约 DST 缺失/重复时间、23/25 小时自然日、固定时长与日历周期及印度/尼泊尔非整小时业务时区均已定义固定预期。Spring Cron DST 专项暂不纳入本轮。当前仅设计完成，尚未实现或执行。下一步经用户确认，由 AI 实现测试、补充精确输出及方法清单并交付。
 
 ## 5. 协作交接
 
-当前 EXP-03 已验收，用户暂时无需执行命令。下一步由 AI 编写 EXP-04 实验方案，经阶段确认后实现代码及测试，再由用户运行实际实验。完成 A23～A29 后，进入 A30～A34 综合自动化验收（包含既有工程回归），最后才进入 OBJ-01-B。
+当前 EXP-03 已验收，EXP-04 方案已提交，用户暂时无需执行命令。待用户阶段确认后由 AI 实现代码及测试，再由用户运行实际实验。完成 A23～A29 后，进入 A30～A34 综合自动化验收（包含既有工程回归），最后才进入 OBJ-01-B。
 
 原始实验日志继续本地保留。新对话先读本文件、AGENTS.md、OBJ-01-A 及前三份报告，不需要重新开展已经验收的实验。
 
@@ -70,6 +70,7 @@ OBJ-01-A 已正式验收 22/34 项；A23～A34 尚待验证。EXP-01 的 70 次�
 | [7f894d7](https://github.com/valuetodays/datetime-lab/commit/7f894d7662f7e192cdc96ef2052a5158eccfdd07) | EXP-03 方案 |
 | [1b33c4d](https://github.com/valuetodays/datetime-lab/commit/1b33c4d612ed6c48880892bcc3348d6a7cfce2a2) | EXP-03 首次运行对应代码 |
 | [e75e79b](https://github.com/valuetodays/datetime-lab/commit/e75e79b8410ac7b0bbd91b245c8d80ddd2e4798d) | EXP-03 正式矩阵被测代码 |
+| [ed4b406](https://github.com/valuetodays/datetime-lab/commit/ed4b406e3817a1adbb1b8bc70ad4056cc7d8c7d0) | RPT-03 正式验收及交接 |
 
 最新仓库 HEAD 以 Git 为准；后续纯文档提交不等于实验代码发生变化。
 
@@ -77,6 +78,6 @@ OBJ-01-A 已正式验收 22/34 项；A23～A34 尚待验证。EXP-01 的 70 次�
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。请先从 EXP-04 实验方案设计继续。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。请先确认 EXP-04 方案，接续代码与测试实现。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
