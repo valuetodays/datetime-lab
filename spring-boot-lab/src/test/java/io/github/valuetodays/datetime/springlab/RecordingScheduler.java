@@ -2,7 +2,7 @@ package io.github.valuetodays.datetime.springlab;
 
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.Trigger;
-import org.springframework.scheduling.support.ScheduledMethodRunnable;
+import org.springframework.scheduling.support.CronTrigger;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.ScheduledFuture;
@@ -16,10 +16,27 @@ final class RecordingScheduler implements TaskScheduler {
     @Override public Clock getClock() { return clock; }
 
     @Override public ScheduledFuture<?> schedule(Runnable task, Trigger trigger) {
-        if (!(task instanceof ScheduledMethodRunnable method)) {
-            throw new IllegalStateException("Expected a scheduled method registration");
+        // Spring Framework 6.2 Task wraps the original ScheduledMethodRunnable
+        // in OutcomeTrackingRunnable, which delegates toString() to it.
+        // ScheduledMethodRunnable.toString() uses declaring class + method name.
+        // Match the full known signature rather than relying on registration order
+        // or reflecting into Spring's private wrapper.
+        String signature = task.toString();
+        String prefix = BusinessSchedule.class.getName() + ".";
+        String name;
+        if (signature.equals(prefix + "defaultZoneTask")) {
+            name = "defaultZoneTask";
+        } else if (signature.equals(prefix + "businessZoneTask")) {
+            name = "businessZoneTask";
+        } else {
+            throw new IllegalStateException("Unexpected scheduled method: " + signature
+                    + " (" + task.getClass().getName() + ")");
         }
-        String name = method.getMethod().getName();
+        if (!(trigger instanceof CronTrigger cron) || !LabFixtures.CRON.equals(cron.getExpression())) {
+            throw new IllegalStateException("Unexpected cron trigger for " + signature + ": " + trigger);
+        }
+        LabFixtures.control("A21", "registration." + name + ".runnableType", task.getClass().getName());
+        LabFixtures.control("A21", "registration." + name + ".expression", cron.getExpression());
         if (triggers.putIfAbsent(name, trigger) != null) {
             throw new IllegalStateException("Duplicate task: " + name);
         }

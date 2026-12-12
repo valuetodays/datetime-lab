@@ -10,7 +10,7 @@
 | 前置实验 | [EXP-01 / RPT-01](../reports/RPT-01-java-native-time.md)、[EXP-02 / RPT-02](../reports/RPT-02-java-business-time.md) |
 | 覆盖实验项 | A17～A22 |
 | 实验工程 | spring-boot-lab |
-| 状态 | 代码已实现，待实际执行和验收 |
+| 状态 | UTC 首次运行 13/15 通过；调度测试辅助类已修复，待复验 |
 
 ## 2. 实验目的
 
@@ -342,3 +342,13 @@ done
 - [Spring Boot 应用配置属性](https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html)
 - [Spring Framework CronTrigger](https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/scheduling/support/CronTrigger.html)
 - [Spring Framework Scheduled](https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/scheduling/annotation/Scheduled.html)
+
+## 12. 首次运行及修复记录（2026-12-12）
+
+- 被测代码：`1b33c4d`（根据交付顺序关联，首次日志未附 Git 提交号）。
+- UTC 首次运行：15 个测试，13 个通过，0 failures、2 errors，BUILD FAILURE。A17～A20、环境校验以及 A21/A22 直接 CronTrigger 计算通过。
+- 实际环境：JDK 25.0.2+10-LTS、Spring Boot 3.5.16、Spring Framework 6.2.19、Jackson / JSR310 2.21.4、Windows 11、tzdb 2025b。未再出现 Surefire user.timezone 重复配置警告。
+- 两个错误均来自 RecordingScheduler.schedule 中对 ScheduledMethodRunnable 的直接类型假设。Spring Framework 6.2.19 的 Task 将原始 Runnable 包装为 OutcomeTrackingRunnable 以跟踪执行结果；其 toString() 委托给原任务，而 ScheduledMethodRunnable 的 toString() 返回完整声明类名与方法名。
+- 修复：按完整方法标识严格匹配两个实验任务，并检查实际注册的 CronTrigger 类型和表达式；保留未知任务、重复任务、缺失任务以及计划执行时间的断言。记录实际 Runnable 类型及 Cron 表达式。未修改业务代码、注解、时区配置或原有时间预期，不执行真实任务。
+- 该识别方式依赖已固定版本的 Spring 实现；升级框架需重新验证。源码参考：[Task.java](https://github.com/spring-projects/spring-framework/blob/v6.2.19/spring-context/src/main/java/org/springframework/scheduling/config/Task.java)、[ScheduledMethodRunnable.java](https://github.com/spring-projects/spring-framework/blob/v6.2.19/spring-context/src/main/java/org/springframework/scheduling/support/ScheduledMethodRunnable.java)。
+- 修复后尚未实际运行。先复验 DefaultCronTest、ExplicitCronTest，再运行完整 UTC 及五时区矩阵，最终验收以新日志为准。
