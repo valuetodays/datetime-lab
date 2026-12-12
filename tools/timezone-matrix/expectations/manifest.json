@@ -1,0 +1,1782 @@
+{
+  "schema": 1,
+  "source": "EXP-01..04 and RPT-01..04; reviewed fixed expectations; never generated from current execution",
+  "zones": [
+    "UTC",
+    "Asia/Shanghai",
+    "America/New_York",
+    "Europe/London",
+    "Asia/Kolkata"
+  ],
+  "baseline": {
+    "java": "25.0.2+10-LTS",
+    "maven": "3.9.11",
+    "os": "Windows 11",
+    "locale": "zh_CN",
+    "tzdb": "2025b",
+    "boot": "3.5.16",
+    "spring": "6.2.19",
+    "jackson": "2.21.4",
+    "mapperZone": "UTC"
+  },
+  "modules": {
+    "java-lab": {
+      "parameter": "user.timezone",
+      "methods": {
+        "io.github.valuetodays.datetime.lab.CurrentTimeTest": [
+          "a02_fixedClockSeparatesInstantAndLocalTime",
+          "a02_realClockObservation"
+        ],
+        "io.github.valuetodays.datetime.lab.ExplicitTimeZoneTest": [
+          "a07_businessDateIndependentOfDefaultZone",
+          "a07_sameWallTimeDifferentInstant"
+        ],
+        "io.github.valuetodays.datetime.lab.JvmDefaultTimeZoneTest": [
+          "a01_defaultTimeZoneAndRules"
+        ],
+        "io.github.valuetodays.datetime.lab.LabEnvironmentTest": [
+          "testRuntimeEnvironment"
+        ],
+        "io.github.valuetodays.datetime.lab.TimeFormattingTest": [
+          "a05_defaultAndExplicitFormatting",
+          "a05_parsingRequiresTimeSemantics"
+        ],
+        "io.github.valuetodays.datetime.lab.TimeTypeConversionTest": [
+          "a04_instantRoundTrips",
+          "a04_timestampAndDefaultZoneConversions"
+        ],
+        "io.github.valuetodays.datetime.lab.TimeTypeCreationTest": [
+          "a03_timePointsAndLocalValues",
+          "a03_calendarClockDurationAndPeriod"
+        ],
+        "io.github.valuetodays.datetime.lab.UnixTimestampTest": [
+          "a06_unitsAndPrecision",
+          "a06_beforeUnixEpoch"
+        ],
+        "io.github.valuetodays.datetime.lab.business.AppointmentTimeTest": [
+          "a16_explicitAppointmentZoneAndRoundTrip",
+          "a16_negativeControlDefaultAppointmentZone"
+        ],
+        "io.github.valuetodays.datetime.lab.business.BusinessDateTest": [
+          "a11_businessDateUsesBusinessZoneNotClockZone",
+          "a11_negativeControlDefaultBusinessDate"
+        ],
+        "io.github.valuetodays.datetime.lab.business.ElapsedTimeTest": [
+          "a15_eventIntervalAndPrecision",
+          "a15_simulatedMonotonicElapsedTime",
+          "a15_realMonotonicObservation"
+        ],
+        "io.github.valuetodays.datetime.lab.business.OrderCreationTest": [
+          "a08_createWithExplicitTimeSource",
+          "a08_negativeControlTreatsDefaultLocalTimeAsUtc"
+        ],
+        "io.github.valuetodays.datetime.lab.business.OrderExpirationTest": [
+          "a09_expirationFromCreationPreservesPrecision",
+          "a09_creationReadsClockOnce",
+          "a10_expirationBoundaryAndPaidOrder"
+        ],
+        "io.github.valuetodays.datetime.lab.business.ReportTimeRangeTest": [
+          "a13_dailyRangeAndMembership",
+          "a14_monthlyAndYearlyRanges"
+        ],
+        "io.github.valuetodays.datetime.lab.business.SettlementDateTest": [
+          "a12_unpaidAndBaselinePayment",
+          "a12_crossBusinessMidnight"
+        ],
+        "io.github.valuetodays.datetime.lab.business.DateBoundaryTest": [
+          "a23_midnightAndAdjacentDays",
+          "a23_orderDeadlineAndSettlementAcrossMidnight",
+          "a24_monthBoundaryAndCalendarRanges",
+          "a24_monthEndArithmeticControls",
+          "a25_yearBoundaryAndCalendarRanges"
+        ],
+        "io.github.valuetodays.datetime.lab.business.LeapYearBoundaryTest": [
+          "a26_februaryLeapDayAndYearRanges",
+          "a26_nativeLeapRulesAndInvalidDates"
+        ],
+        "io.github.valuetodays.datetime.lab.business.DaylightSavingBoundaryTest": [
+          "a27_gapNaturalDayAndTransition",
+          "a27_gapAppointmentAndNativePolicies",
+          "a27_fixedOrderValidityAcrossGap",
+          "a28_overlapNaturalDayAndDistinctEvents",
+          "a28_ambiguousAppointmentAndExplicitOffsets",
+          "a28_fixedOrderValidityAcrossOverlap"
+        ],
+        "io.github.valuetodays.datetime.lab.business.FractionalOffsetBoundaryTest": [
+          "a29_businessDatesAndDayRanges",
+          "a29_appointmentRoundTripsAndDifference"
+        ]
+      },
+      "fields": {
+        "A01 OBSERVE Java": {
+          "value": "25.0.2+10-LTS"
+        },
+        "A01 OBSERVE OS": {
+          "value": "Windows 11"
+        },
+        "A01 OBSERVE TZ environment": {
+          "value": "null"
+        },
+        "A01 OBSERVE user.timezone": {
+          "byZone": {
+            "UTC": "UTC",
+            "Asia/Shanghai": "Asia/Shanghai",
+            "America/New_York": "America/New_York",
+            "Europe/London": "Europe/London",
+            "Asia/Kolkata": "Asia/Kolkata"
+          }
+        },
+        "A01 OBSERVE TimeZone.getDefault": {
+          "byZone": {
+            "UTC": "UTC",
+            "Asia/Shanghai": "Asia/Shanghai",
+            "America/New_York": "America/New_York",
+            "Europe/London": "Europe/London",
+            "Asia/Kolkata": "Asia/Kolkata"
+          }
+        },
+        "A01 OBSERVE ZoneId.systemDefault": {
+          "byZone": {
+            "UTC": "UTC",
+            "Asia/Shanghai": "Asia/Shanghai",
+            "America/New_York": "America/New_York",
+            "Europe/London": "Europe/London",
+            "Asia/Kolkata": "Asia/Kolkata"
+          }
+        },
+        "A01 OBSERVE expected": {
+          "byZone": {
+            "UTC": "UTC",
+            "Asia/Shanghai": "Asia/Shanghai",
+            "America/New_York": "America/New_York",
+            "Europe/London": "Europe/London",
+            "Asia/Kolkata": "Asia/Kolkata"
+          }
+        },
+        "A01 OBSERVE locale": {
+          "value": "zh_CN"
+        },
+        "A01 OBSERVE tzdb (Asia/Shanghai)": {
+          "value": "2025b"
+        },
+        "A01 OBSERVE winter offset": {
+          "byZone": {
+            "UTC": "Z",
+            "Asia/Shanghai": "+08:00",
+            "America/New_York": "-05:00",
+            "Europe/London": "Z",
+            "Asia/Kolkata": "+05:30"
+          }
+        },
+        "A01 OBSERVE summer offset": {
+          "byZone": {
+            "UTC": "Z",
+            "Asia/Shanghai": "+08:00",
+            "America/New_York": "-04:00",
+            "Europe/London": "+01:00",
+            "Asia/Kolkata": "+05:30"
+          }
+        },
+        "A02 OBSERVE fixed Instant.now(clock)": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A02 OBSERVE fixed clock.millis": {
+          "value": "1798738200123"
+        },
+        "A02 OBSERVE fixed LocalDateTime.now(clock)": {
+          "byZone": {
+            "UTC": "2026-12-31T17:30:00.123456789",
+            "Asia/Shanghai": "2027-01-01T01:30:00.123456789",
+            "America/New_York": "2026-12-31T12:30:00.123456789",
+            "Europe/London": "2026-12-31T17:30:00.123456789",
+            "Asia/Kolkata": "2026-12-31T23:00:00.123456789"
+          }
+        },
+        "A02 OBSERVE fixed LocalDate.now(clock)": {
+          "byZone": {
+            "UTC": "2026-12-31",
+            "Asia/Shanghai": "2027-01-01",
+            "America/New_York": "2026-12-31",
+            "Europe/London": "2026-12-31",
+            "Asia/Kolkata": "2026-12-31"
+          }
+        },
+        "A02 OBSERVE fixed LocalTime.now(clock)": {
+          "byZone": {
+            "UTC": "17:30:00.123456789",
+            "Asia/Shanghai": "01:30:00.123456789",
+            "America/New_York": "12:30:00.123456789",
+            "Europe/London": "17:30:00.123456789",
+            "Asia/Kolkata": "23:00:00.123456789"
+          }
+        },
+        "A02 OBSERVE fixed ZonedDateTime.now(clock)": {
+          "byZone": {
+            "UTC": "2026-12-31T17:30:00.123456789Z[UTC]",
+            "Asia/Shanghai": "2027-01-01T01:30:00.123456789+08:00[Asia/Shanghai]",
+            "America/New_York": "2026-12-31T12:30:00.123456789-05:00[America/New_York]",
+            "Europe/London": "2026-12-31T17:30:00.123456789Z[Europe/London]",
+            "Asia/Kolkata": "2026-12-31T23:00:00.123456789+05:30[Asia/Kolkata]"
+          }
+        },
+        "A02 OBSERVE fixed OffsetDateTime.now(clock)": {
+          "byZone": {
+            "UTC": "2026-12-31T17:30:00.123456789Z",
+            "Asia/Shanghai": "2027-01-01T01:30:00.123456789+08:00",
+            "America/New_York": "2026-12-31T12:30:00.123456789-05:00",
+            "Europe/London": "2026-12-31T17:30:00.123456789Z",
+            "Asia/Kolkata": "2026-12-31T23:00:00.123456789+05:30"
+          }
+        },
+        "A02 OBSERVE live System.currentTimeMillis": {
+          "pattern": "\\d+"
+        },
+        "A02 OBSERVE live Date.getTime": {
+          "pattern": "\\d+"
+        },
+        "A02 OBSERVE live Instant.now": {
+          "pattern": "\\d{4}-\\d{2}-\\d{2}T.+Z"
+        },
+        "A02 OBSERVE live Date.toString": {
+          "pattern": ".+"
+        },
+        "A02 OBSERVE live ZonedDateTime.now": {
+          "pattern": "\\d{4}-\\d{2}-\\d{2}T.+\\[.+\\]"
+        },
+        "A02 OBSERVE live OffsetDateTime.now": {
+          "pattern": "\\d{4}-\\d{2}-\\d{2}T.+(?:Z|[+-]\\d{2}:\\d{2})"
+        },
+        "A02 OBSERVE live LocalDateTime.now": {
+          "pattern": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}.*"
+        },
+        "A02 OBSERVE live LocalDate.now": {
+          "pattern": "\\d{4}-\\d{2}-\\d{2}"
+        },
+        "A02 OBSERVE live LocalTime.now": {
+          "pattern": "\\d{2}:\\d{2}.*"
+        },
+        "A03 OBSERVE Calendar default zone/hour": {
+          "byZone": {
+            "UTC": "UTC/17",
+            "Asia/Shanghai": "Asia/Shanghai/1",
+            "America/New_York": "America/New_York/12",
+            "Europe/London": "Europe/London/17",
+            "Asia/Kolkata": "Asia/Kolkata/23"
+          }
+        },
+        "A03 OBSERVE Calendar explicit zone/hour": {
+          "value": "Asia/Shanghai/1"
+        },
+        "A03 OBSERVE Duration": {
+          "value": "PT30M"
+        },
+        "A03 OBSERVE Period": {
+          "value": "P1D"
+        },
+        "A03 OBSERVE Clock": {
+          "value": "FixedClock[2026-12-31T17:30:00.123456789Z,Asia/Shanghai]"
+        },
+        "A03 OBSERVE Instant": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A03 OBSERVE Date display (JVM zone)": {
+          "byZone": {
+            "UTC": "Thu Dec 31 17:30:00 UTC 2026",
+            "Asia/Shanghai": "Fri Jan 01 01:30:00 CST 2027",
+            "America/New_York": "Thu Dec 31 12:30:00 EST 2026",
+            "Europe/London": "Thu Dec 31 17:30:00 GMT 2026",
+            "Asia/Kolkata": "Thu Dec 31 23:00:00 IST 2026"
+          }
+        },
+        "A03 OBSERVE Timestamp display (JVM zone)": {
+          "byZone": {
+            "UTC": "2026-12-31 17:30:00.123456789",
+            "Asia/Shanghai": "2027-01-01 01:30:00.123456789",
+            "America/New_York": "2026-12-31 12:30:00.123456789",
+            "Europe/London": "2026-12-31 17:30:00.123456789",
+            "Asia/Kolkata": "2026-12-31 23:00:00.123456789"
+          }
+        },
+        "A03 OBSERVE LocalDateTime (no zone)": {
+          "value": "2027-01-01T01:30:00.123456789"
+        },
+        "A03 OBSERVE LocalDate": {
+          "value": "2027-01-01"
+        },
+        "A03 OBSERVE LocalTime": {
+          "value": "01:30:00.123456789"
+        },
+        "A03 OBSERVE OffsetDateTime": {
+          "value": "2027-01-01T01:30:00.123456789+08:00"
+        },
+        "A03 OBSERVE ZonedDateTime": {
+          "value": "2027-01-01T01:30:00.123456789+08:00[Asia/Shanghai]"
+        },
+        "A03 OBSERVE ZoneId": {
+          "value": "Asia/Shanghai"
+        },
+        "A03 OBSERVE ZoneOffset": {
+          "value": "+08:00"
+        },
+        "A04 OBSERVE Date round-trip (millis)": {
+          "value": "2026-12-31T17:30:00.123Z"
+        },
+        "A04 OBSERVE Timestamp round-trip": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A04 OBSERVE explicit local round-trip": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A04 OBSERVE Timestamp.from -> local": {
+          "byZone": {
+            "UTC": "2026-12-31T17:30:00.123456789",
+            "Asia/Shanghai": "2027-01-01T01:30:00.123456789",
+            "America/New_York": "2026-12-31T12:30:00.123456789",
+            "Europe/London": "2026-12-31T17:30:00.123456789",
+            "Asia/Kolkata": "2026-12-31T23:00:00.123456789"
+          }
+        },
+        "A04 OBSERVE Timestamp.valueOf -> instant": {
+          "byZone": {
+            "UTC": "2027-01-01T01:30:00.123456789Z",
+            "Asia/Shanghai": "2026-12-31T17:30:00.123456789Z",
+            "America/New_York": "2027-01-01T06:30:00.123456789Z",
+            "Europe/London": "2027-01-01T01:30:00.123456789Z",
+            "Asia/Kolkata": "2026-12-31T20:00:00.123456789Z"
+          }
+        },
+        "A04 OBSERVE same local, explicit Shanghai": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A05 OBSERVE offset parsed instant": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A05 OBSERVE offset-less local": {
+          "value": "2027-01-01T01:30:00.123456789"
+        },
+        "A05 OBSERVE legacy default parsed instant": {
+          "byZone": {
+            "UTC": "2027-01-01T01:30:00.123Z",
+            "Asia/Shanghai": "2026-12-31T17:30:00.123Z",
+            "America/New_York": "2027-01-01T06:30:00.123Z",
+            "Europe/London": "2027-01-01T01:30:00.123Z",
+            "Asia/Kolkata": "2026-12-31T20:00:00.123Z"
+          }
+        },
+        "A05 OBSERVE legacy Shanghai parsed instant": {
+          "value": "2026-12-31T17:30:00.123Z"
+        },
+        "A05 OBSERVE Date.toString": {
+          "byZone": {
+            "UTC": "Thu Dec 31 17:30:00 UTC 2026",
+            "Asia/Shanghai": "Fri Jan 01 01:30:00 CST 2027",
+            "America/New_York": "Thu Dec 31 12:30:00 EST 2026",
+            "Europe/London": "Thu Dec 31 17:30:00 GMT 2026",
+            "Asia/Kolkata": "Thu Dec 31 23:00:00 IST 2026"
+          }
+        },
+        "A05 OBSERVE Timestamp.toString": {
+          "byZone": {
+            "UTC": "2026-12-31 17:30:00.123456789",
+            "Asia/Shanghai": "2027-01-01 01:30:00.123456789",
+            "America/New_York": "2026-12-31 12:30:00.123456789",
+            "Europe/London": "2026-12-31 17:30:00.123456789",
+            "Asia/Kolkata": "2026-12-31 23:00:00.123456789"
+          }
+        },
+        "A05 OBSERVE Instant.toString": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A05 OBSERVE SimpleDateFormat default": {
+          "byZone": {
+            "UTC": "2026-12-31T17:30:00.123Z",
+            "Asia/Shanghai": "2027-01-01T01:30:00.123+08:00",
+            "America/New_York": "2026-12-31T12:30:00.123-05:00",
+            "Europe/London": "2026-12-31T17:30:00.123Z",
+            "Asia/Kolkata": "2026-12-31T23:00:00.123+05:30"
+          }
+        },
+        "A05 OBSERVE SimpleDateFormat UTC": {
+          "value": "2026-12-31T17:30:00.123Z"
+        },
+        "A05 OBSERVE DateTimeFormatter JVM zone": {
+          "byZone": {
+            "UTC": "2026-12-31 17:30:00",
+            "Asia/Shanghai": "2027-01-01 01:30:00",
+            "America/New_York": "2026-12-31 12:30:00",
+            "Europe/London": "2026-12-31 17:30:00",
+            "Asia/Kolkata": "2026-12-31 23:00:00"
+          }
+        },
+        "A05 OBSERVE DateTimeFormatter ISO_INSTANT": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A06 OBSERVE epoch seconds": {
+          "value": "1798738200"
+        },
+        "A06 OBSERVE nanosecond fraction": {
+          "value": "123456789"
+        },
+        "A06 OBSERVE epoch milliseconds": {
+          "value": "1798738200123"
+        },
+        "A06 OBSERVE Date round-trip": {
+          "value": "2026-12-31T17:30:00.123Z"
+        },
+        "A06 OBSERVE Timestamp.getTime": {
+          "value": "1798738200123"
+        },
+        "A06 OBSERVE Timestamp.getNanos": {
+          "value": "123456789"
+        },
+        "A06 OBSERVE Timestamp round-trip": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A06 OBSERVE negative Instant": {
+          "value": "1969-12-31T23:59:59.999999999Z"
+        },
+        "A06 OBSERVE negative epoch milliseconds": {
+          "value": "-1"
+        },
+        "A06 OBSERVE negative Date round-trip": {
+          "value": "1969-12-31T23:59:59.999Z"
+        },
+        "A06 OBSERVE negative Timestamp round-trip": {
+          "value": "1969-12-31T23:59:59.999999999Z"
+        },
+        "A07 OBSERVE input local date-time": {
+          "value": "2027-01-01T01:30:00.123456789"
+        },
+        "A07 OBSERVE implicit instant (bad)": {
+          "byZone": {
+            "UTC": "2027-01-01T01:30:00.123456789Z",
+            "Asia/Shanghai": "2026-12-31T17:30:00.123456789Z",
+            "America/New_York": "2027-01-01T06:30:00.123456789Z",
+            "Europe/London": "2027-01-01T01:30:00.123456789Z",
+            "Asia/Kolkata": "2026-12-31T20:00:00.123456789Z"
+          }
+        },
+        "A07 OBSERVE explicit instant (good)": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A07 OBSERVE difference seconds": {
+          "byZone": {
+            "UTC": "28800",
+            "Asia/Shanghai": "0",
+            "America/New_York": "46800",
+            "Europe/London": "28800",
+            "Asia/Kolkata": "9000"
+          }
+        },
+        "A07 OBSERVE implicit business date (bad)": {
+          "byZone": {
+            "UTC": "2026-12-31",
+            "Asia/Shanghai": "2027-01-01",
+            "America/New_York": "2026-12-31",
+            "Europe/London": "2026-12-31",
+            "Asia/Kolkata": "2026-12-31"
+          }
+        },
+        "A07 OBSERVE explicit business date (good)": {
+          "value": "2027-01-01"
+        },
+        "A07 OBSERVE dates equal": {
+          "byZone": {
+            "UTC": "false",
+            "Asia/Shanghai": "true",
+            "America/New_York": "false",
+            "Europe/London": "false",
+            "Asia/Kolkata": "false"
+          }
+        },
+        "A08 RESULT orderId": {
+          "value": "ORDER-001"
+        },
+        "A08 RESULT createdAt": {
+          "value": "2026-12-31T17:30:00Z"
+        },
+        "A08 RESULT paidAt": {
+          "value": "null"
+        },
+        "A08 RESULT businessZone": {
+          "value": "Asia/Shanghai"
+        },
+        "A08 RESULT nanoCreatedAt": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A08 CONTROL defaultLocalAsUtc": {
+          "byZone": {
+            "UTC": "2026-12-31T17:30:00Z",
+            "Asia/Shanghai": "2027-01-01T01:30:00Z",
+            "America/New_York": "2026-12-31T12:30:00Z",
+            "Europe/London": "2026-12-31T17:30:00Z",
+            "Asia/Kolkata": "2026-12-31T23:00:00Z"
+          }
+        },
+        "A08 CONTROL matchesCorrect": {
+          "byZone": {
+            "UTC": "true",
+            "Asia/Shanghai": "false",
+            "America/New_York": "false",
+            "Europe/London": "true",
+            "Asia/Kolkata": "false"
+          }
+        },
+        "A09 RESULT expiredAt": {
+          "value": "2026-12-31T18:00:00Z"
+        },
+        "A09 RESULT validitySeconds": {
+          "value": "1800"
+        },
+        "A09 RESULT nanoExpiredAt": {
+          "value": "2026-12-31T18:00:00.123456789Z"
+        },
+        "A09 RESULT clockReads": {
+          "value": "1"
+        },
+        "A10 RESULT beforeDeadline": {
+          "value": "false"
+        },
+        "A10 RESULT atDeadline": {
+          "value": "true"
+        },
+        "A10 RESULT afterDeadline": {
+          "value": "true"
+        },
+        "A10 RESULT paidAfterDeadline": {
+          "value": "false"
+        },
+        "A11 RESULT localDateTime": {
+          "value": "2027-01-01T01:30"
+        },
+        "A11 RESULT date": {
+          "value": "2027-01-01"
+        },
+        "A11 RESULT year": {
+          "value": "2027"
+        },
+        "A11 RESULT month": {
+          "value": "1"
+        },
+        "A11 RESULT weekday": {
+          "value": "FRIDAY"
+        },
+        "A11 CONTROL defaultDate": {
+          "byZone": {
+            "UTC": "2026-12-31",
+            "Asia/Shanghai": "2027-01-01",
+            "America/New_York": "2026-12-31",
+            "Europe/London": "2026-12-31",
+            "Asia/Kolkata": "2026-12-31"
+          }
+        },
+        "A11 CONTROL matchesCorrect": {
+          "byZone": {
+            "UTC": "false",
+            "Asia/Shanghai": "true",
+            "America/New_York": "false",
+            "Europe/London": "false",
+            "Asia/Kolkata": "false"
+          }
+        },
+        "A12 RESULT unpaidSettlementDate": {
+          "value": "null"
+        },
+        "A12 RESULT paidAt": {
+          "value": "2026-12-31T17:45:00Z"
+        },
+        "A12 RESULT settlementDate": {
+          "value": "2027-01-01"
+        },
+        "A12 RESULT beforeMidnightSettlement": {
+          "value": "2026-12-31"
+        },
+        "A12 RESULT atMidnightSettlement": {
+          "value": "2027-01-01"
+        },
+        "A13 RESULT start": {
+          "value": "2026-12-31T16:00:00Z"
+        },
+        "A13 RESULT endExclusive": {
+          "value": "2027-01-01T16:00:00Z"
+        },
+        "A13 RESULT membership": {
+          "value": "[false, true, true, true, false]"
+        },
+        "A13 RESULT hits": {
+          "value": "3"
+        },
+        "A13 RESULT duration": {
+          "value": "PT24H"
+        },
+        "A14 RESULT monthStart": {
+          "value": "2026-12-31T16:00:00Z"
+        },
+        "A14 RESULT monthEndExclusive": {
+          "value": "2027-01-31T16:00:00Z"
+        },
+        "A14 RESULT yearStart": {
+          "value": "2026-12-31T16:00:00Z"
+        },
+        "A14 RESULT yearEndExclusive": {
+          "value": "2027-12-31T16:00:00Z"
+        },
+        "A15 RESULT eventIntervalSeconds": {
+          "value": "900"
+        },
+        "A15 RESULT preciseIntervalNanos": {
+          "value": "123456789"
+        },
+        "A15 RESULT elapsedNanos": {
+          "value": "250000000"
+        },
+        "A15 RESULT elapsedMillis": {
+          "value": "250"
+        },
+        "A15 CONTROL liveElapsedNanos": {
+          "pattern": "\\d+"
+        },
+        "A16 RESULT shanghaiAppointment": {
+          "value": "2027-01-01T01:00:00Z"
+        },
+        "A16 RESULT shanghaiRoundTrip": {
+          "value": "2027-01-01T09:00"
+        },
+        "A16 RESULT explicitUtcAppointment": {
+          "value": "2027-01-01T09:00:00Z"
+        },
+        "A16 CONTROL defaultAppointment": {
+          "byZone": {
+            "UTC": "2027-01-01T09:00:00Z",
+            "Asia/Shanghai": "2027-01-01T01:00:00Z",
+            "America/New_York": "2027-01-01T14:00:00Z",
+            "Europe/London": "2027-01-01T09:00:00Z",
+            "Asia/Kolkata": "2027-01-01T03:30:00Z"
+          }
+        },
+        "A16 CONTROL matchesCorrect": {
+          "byZone": {
+            "UTC": "false",
+            "Asia/Shanghai": "true",
+            "America/New_York": "false",
+            "Europe/London": "false",
+            "Asia/Kolkata": "false"
+          }
+        },
+        "A23 RESULT beforeDate": {
+          "value": "2027-01-01"
+        },
+        "A23 RESULT atDate": {
+          "value": "2027-01-02"
+        },
+        "A23 RESULT settlementDate": {
+          "value": "2027-01-02"
+        },
+        "A23 RESULT firstDayStart": {
+          "value": "2026-12-31T16:00:00Z"
+        },
+        "A23 RESULT firstDayEndExclusive": {
+          "value": "2027-01-01T16:00:00Z"
+        },
+        "A23 RESULT firstDayDuration": {
+          "value": "PT24H"
+        },
+        "A23 RESULT secondDayStart": {
+          "value": "2027-01-01T16:00:00Z"
+        },
+        "A23 RESULT secondDayEndExclusive": {
+          "value": "2027-01-02T16:00:00Z"
+        },
+        "A23 RESULT secondDayDuration": {
+          "value": "PT24H"
+        },
+        "A23 RESULT createdAt": {
+          "value": "2027-01-01T15:45:00Z"
+        },
+        "A23 RESULT expiredAt": {
+          "value": "2027-01-01T16:15:00Z"
+        },
+        "A23 RESULT createdLocal": {
+          "value": "2027-01-01T23:45"
+        },
+        "A23 RESULT expiredLocal": {
+          "value": "2027-01-02T00:15"
+        },
+        "A23 RESULT createdOffset": {
+          "value": "+08:00"
+        },
+        "A23 RESULT expiredOffset": {
+          "value": "+08:00"
+        },
+        "A23 RESULT validity": {
+          "value": "PT30M"
+        },
+        "A23 RESULT beforeDeadline": {
+          "value": "false"
+        },
+        "A23 RESULT atDeadline": {
+          "value": "true"
+        },
+        "A23 RESULT afterDeadline": {
+          "value": "true"
+        },
+        "A23 CONTROL defaultDate": {
+          "byZone": {
+            "UTC": "2027-01-01",
+            "Asia/Shanghai": "2027-01-02",
+            "America/New_York": "2027-01-01",
+            "Europe/London": "2027-01-01",
+            "Asia/Kolkata": "2027-01-01"
+          }
+        },
+        "A23 CONTROL defaultDateMatchesBusiness": {
+          "byZone": {
+            "UTC": "false",
+            "Asia/Shanghai": "true",
+            "America/New_York": "false",
+            "Europe/London": "false",
+            "Asia/Kolkata": "false"
+          }
+        },
+        "A24 RESULT beforeDate": {
+          "value": "2027-01-31"
+        },
+        "A24 RESULT atDate": {
+          "value": "2027-02-01"
+        },
+        "A24 RESULT beforeMonth": {
+          "value": "2027-01"
+        },
+        "A24 RESULT atMonth": {
+          "value": "2027-02"
+        },
+        "A24 RESULT janStart": {
+          "value": "2026-12-31T16:00:00Z"
+        },
+        "A24 RESULT janEndExclusive": {
+          "value": "2027-01-31T16:00:00Z"
+        },
+        "A24 RESULT janDuration": {
+          "value": "PT744H"
+        },
+        "A24 RESULT febStart": {
+          "value": "2027-01-31T16:00:00Z"
+        },
+        "A24 RESULT febEndExclusive": {
+          "value": "2027-02-28T16:00:00Z"
+        },
+        "A24 RESULT febDuration": {
+          "value": "PT672H"
+        },
+        "A24 RESULT aprStart": {
+          "value": "2027-03-31T16:00:00Z"
+        },
+        "A24 RESULT aprEndExclusive": {
+          "value": "2027-04-30T16:00:00Z"
+        },
+        "A24 RESULT aprDuration": {
+          "value": "PT720H"
+        },
+        "A24 CONTROL fixed30DayEnd": {
+          "value": "2027-01-30T16:00:00Z"
+        },
+        "A24 CONTROL plusOneMonth": {
+          "value": "2027-02-28"
+        },
+        "A24 CONTROL plus30Days": {
+          "value": "2027-03-02"
+        },
+        "A24 CONTROL twoSequentialMonths": {
+          "value": "2027-03-28"
+        },
+        "A24 CONTROL plusTwoMonths": {
+          "value": "2027-03-31"
+        },
+        "A25 RESULT beforeDate": {
+          "value": "2026-12-31"
+        },
+        "A25 RESULT atDate": {
+          "value": "2027-01-01"
+        },
+        "A25 RESULT baselineDate": {
+          "value": "2027-01-01"
+        },
+        "A25 RESULT beforeYear": {
+          "value": "2026"
+        },
+        "A25 RESULT atYear": {
+          "value": "2027"
+        },
+        "A25 RESULT baselineYear": {
+          "value": "2027"
+        },
+        "A25 RESULT year2026Start": {
+          "value": "2025-12-31T16:00:00Z"
+        },
+        "A25 RESULT year2026EndExclusive": {
+          "value": "2026-12-31T16:00:00Z"
+        },
+        "A25 RESULT year2026Duration": {
+          "value": "PT8760H"
+        },
+        "A25 RESULT year2027Start": {
+          "value": "2026-12-31T16:00:00Z"
+        },
+        "A25 RESULT year2027EndExclusive": {
+          "value": "2027-12-31T16:00:00Z"
+        },
+        "A25 RESULT year2027Duration": {
+          "value": "PT8760H"
+        },
+        "A25 CONTROL utcYear": {
+          "value": "2026"
+        },
+        "A26 RESULT leapFebStart": {
+          "value": "2024-01-31T16:00:00Z"
+        },
+        "A26 RESULT leapFebEndExclusive": {
+          "value": "2024-02-29T16:00:00Z"
+        },
+        "A26 RESULT leapFebDuration": {
+          "value": "PT696H"
+        },
+        "A26 RESULT commonFebStart": {
+          "value": "2023-01-31T16:00:00Z"
+        },
+        "A26 RESULT commonFebEndExclusive": {
+          "value": "2023-02-28T16:00:00Z"
+        },
+        "A26 RESULT commonFebDuration": {
+          "value": "PT672H"
+        },
+        "A26 RESULT leapDayStart": {
+          "value": "2024-02-28T16:00:00Z"
+        },
+        "A26 RESULT leapDayEndExclusive": {
+          "value": "2024-02-29T16:00:00Z"
+        },
+        "A26 RESULT leapDayDuration": {
+          "value": "PT24H"
+        },
+        "A26 RESULT leapYearStart": {
+          "value": "2023-12-31T16:00:00Z"
+        },
+        "A26 RESULT leapYearEndExclusive": {
+          "value": "2024-12-31T16:00:00Z"
+        },
+        "A26 RESULT leapYearDuration": {
+          "value": "PT8784H"
+        },
+        "A26 CONTROL fixed365DayEnd": {
+          "value": "2024-12-30T16:00:00Z"
+        },
+        "A26 CONTROL leapFeb28PlusDay": {
+          "value": "2024-02-29"
+        },
+        "A26 CONTROL leapFeb29PlusDay": {
+          "value": "2024-03-01"
+        },
+        "A26 CONTROL commonFeb28PlusDay": {
+          "value": "2023-03-01"
+        },
+        "A26 CONTROL leapDayPlusYear": {
+          "value": "2025-02-28"
+        },
+        "A26 CONTROL leap2000": {
+          "value": "true"
+        },
+        "A26 CONTROL leap2024": {
+          "value": "true"
+        },
+        "A26 CONTROL leap2023": {
+          "value": "false"
+        },
+        "A26 CONTROL leap2100": {
+          "value": "false"
+        },
+        "A26 CONTROL invalid2023": {
+          "value": "DateTimeException"
+        },
+        "A26 CONTROL invalid2100": {
+          "value": "DateTimeException"
+        },
+        "A27 RESULT dayStart": {
+          "value": "2026-03-08T05:00:00Z"
+        },
+        "A27 RESULT dayEndExclusive": {
+          "value": "2026-03-09T04:00:00Z"
+        },
+        "A27 RESULT dayDuration": {
+          "value": "PT23H"
+        },
+        "A27 RESULT beforeLocal": {
+          "value": "2026-03-08T01:59:59.999999999"
+        },
+        "A27 RESULT afterLocal": {
+          "value": "2026-03-08T03:00"
+        },
+        "A27 RESULT beforeOffset": {
+          "value": "-05:00"
+        },
+        "A27 RESULT afterOffset": {
+          "value": "-04:00"
+        },
+        "A27 RESULT gapRejected": {
+          "value": "IllegalArgumentException"
+        },
+        "A27 RESULT beforeAppointment": {
+          "value": "2026-03-08T06:30:00Z"
+        },
+        "A27 RESULT afterAppointment": {
+          "value": "2026-03-08T07:30:00Z"
+        },
+        "A27 RESULT createdAt": {
+          "value": "2026-03-08T06:45:00Z"
+        },
+        "A27 RESULT expiredAt": {
+          "value": "2026-03-08T07:15:00Z"
+        },
+        "A27 RESULT createdLocal": {
+          "value": "2026-03-08T01:45"
+        },
+        "A27 RESULT expiredLocal": {
+          "value": "2026-03-08T03:15"
+        },
+        "A27 RESULT createdOffset": {
+          "value": "-05:00"
+        },
+        "A27 RESULT expiredOffset": {
+          "value": "-04:00"
+        },
+        "A27 RESULT validity": {
+          "value": "PT30M"
+        },
+        "A27 RESULT beforeDeadline": {
+          "value": "false"
+        },
+        "A27 RESULT atDeadline": {
+          "value": "true"
+        },
+        "A27 RESULT afterDeadline": {
+          "value": "true"
+        },
+        "A27 CONTROL fixed24HourEnd": {
+          "value": "2026-03-09T05:00:00Z"
+        },
+        "A27 CONTROL validOffsets": {
+          "value": "[]"
+        },
+        "A27 CONTROL autoAdjustedLocal": {
+          "value": "2026-03-08T03:30"
+        },
+        "A27 CONTROL autoAdjustedOffset": {
+          "value": "-04:00"
+        },
+        "A27 CONTROL autoAdjustedInstant": {
+          "value": "2026-03-08T07:30:00Z"
+        },
+        "A27 CONTROL strictOldOffsetRejected": {
+          "value": "DateTimeException"
+        },
+        "A27 CONTROL strictNewOffsetRejected": {
+          "value": "DateTimeException"
+        },
+        "A27 CONTROL localElapsed": {
+          "value": "PT1H30M"
+        },
+        "A27 CONTROL plusPeriodLocal": {
+          "value": "2026-03-08T12:00-04:00[America/New_York]"
+        },
+        "A27 CONTROL plusPeriodInstant": {
+          "value": "2026-03-08T16:00:00Z"
+        },
+        "A27 CONTROL periodElapsed": {
+          "value": "PT23H"
+        },
+        "A27 CONTROL plusDurationLocal": {
+          "value": "2026-03-08T13:00-04:00[America/New_York]"
+        },
+        "A27 CONTROL plusDurationInstant": {
+          "value": "2026-03-08T17:00:00Z"
+        },
+        "A27 CONTROL durationElapsed": {
+          "value": "PT24H"
+        },
+        "A28 RESULT dayStart": {
+          "value": "2026-11-01T04:00:00Z"
+        },
+        "A28 RESULT dayEndExclusive": {
+          "value": "2026-11-02T05:00:00Z"
+        },
+        "A28 RESULT dayDuration": {
+          "value": "PT25H"
+        },
+        "A28 RESULT firstLocal": {
+          "value": "2026-11-01T01:30"
+        },
+        "A28 RESULT secondLocal": {
+          "value": "2026-11-01T01:30"
+        },
+        "A28 RESULT firstOffset": {
+          "value": "-04:00"
+        },
+        "A28 RESULT secondOffset": {
+          "value": "-05:00"
+        },
+        "A28 RESULT eventInterval": {
+          "value": "PT1H"
+        },
+        "A28 RESULT firstIncluded": {
+          "value": "true"
+        },
+        "A28 RESULT secondIncluded": {
+          "value": "true"
+        },
+        "A28 RESULT overlapRejected": {
+          "value": "IllegalArgumentException"
+        },
+        "A28 RESULT createdAt": {
+          "value": "2026-11-01T05:45:00Z"
+        },
+        "A28 RESULT expiredAt": {
+          "value": "2026-11-01T06:15:00Z"
+        },
+        "A28 RESULT createdLocal": {
+          "value": "2026-11-01T01:45"
+        },
+        "A28 RESULT expiredLocal": {
+          "value": "2026-11-01T01:15"
+        },
+        "A28 RESULT createdOffset": {
+          "value": "-04:00"
+        },
+        "A28 RESULT expiredOffset": {
+          "value": "-05:00"
+        },
+        "A28 RESULT validity": {
+          "value": "PT30M"
+        },
+        "A28 RESULT beforeDeadline": {
+          "value": "false"
+        },
+        "A28 RESULT atDeadline": {
+          "value": "true"
+        },
+        "A28 RESULT afterDeadline": {
+          "value": "true"
+        },
+        "A28 CONTROL fixed24HourEnd": {
+          "value": "2026-11-02T04:00:00Z"
+        },
+        "A28 CONTROL validOffsets": {
+          "value": "[-04:00, -05:00]"
+        },
+        "A28 CONTROL automaticOffset": {
+          "value": "-04:00"
+        },
+        "A28 CONTROL automaticInstant": {
+          "value": "2026-11-01T05:30:00Z"
+        },
+        "A28 CONTROL strictEarlyInstant": {
+          "value": "2026-11-01T05:30:00Z"
+        },
+        "A28 CONTROL strictLateInstant": {
+          "value": "2026-11-01T06:30:00Z"
+        },
+        "A28 CONTROL invalidOffsetRejected": {
+          "value": "DateTimeException"
+        },
+        "A28 CONTROL localElapsed": {
+          "value": "PT-30M"
+        },
+        "A28 CONTROL plusPeriodLocal": {
+          "value": "2026-11-01T12:00-05:00[America/New_York]"
+        },
+        "A28 CONTROL plusPeriodInstant": {
+          "value": "2026-11-01T17:00:00Z"
+        },
+        "A28 CONTROL periodElapsed": {
+          "value": "PT25H"
+        },
+        "A28 CONTROL plusDurationLocal": {
+          "value": "2026-11-01T11:00-05:00[America/New_York]"
+        },
+        "A28 CONTROL plusDurationInstant": {
+          "value": "2026-11-01T16:00:00Z"
+        },
+        "A28 CONTROL durationElapsed": {
+          "value": "PT24H"
+        },
+        "A29 RESULT kolkataLocal": {
+          "value": "2026-12-31T23:50"
+        },
+        "A29 RESULT kathmanduLocal": {
+          "value": "2027-01-01T00:05"
+        },
+        "A29 RESULT kolkataDate": {
+          "value": "2026-12-31"
+        },
+        "A29 RESULT kathmanduDate": {
+          "value": "2027-01-01"
+        },
+        "A29 RESULT kolkataOffset": {
+          "value": "+05:30"
+        },
+        "A29 RESULT kathmanduOffset": {
+          "value": "+05:45"
+        },
+        "A29 RESULT kolkataAppointment": {
+          "value": "2027-01-01T03:30:00Z"
+        },
+        "A29 RESULT kathmanduAppointment": {
+          "value": "2027-01-01T03:15:00Z"
+        },
+        "A29 RESULT kolkataRoundTrip": {
+          "value": "2027-01-01T09:00"
+        },
+        "A29 RESULT kathmanduRoundTrip": {
+          "value": "2027-01-01T09:00"
+        },
+        "A29 RESULT appointmentDifference": {
+          "value": "PT15M"
+        },
+        "A29 RESULT kolkataDayStart": {
+          "value": "2026-12-30T18:30:00Z"
+        },
+        "A29 RESULT kolkataDayEndExclusive": {
+          "value": "2026-12-31T18:30:00Z"
+        },
+        "A29 RESULT kolkataDayDuration": {
+          "value": "PT24H"
+        },
+        "A29 RESULT kathmanduDayStart": {
+          "value": "2026-12-31T18:15:00Z"
+        },
+        "A29 RESULT kathmanduDayEndExclusive": {
+          "value": "2027-01-01T18:15:00Z"
+        },
+        "A29 RESULT kathmanduDayDuration": {
+          "value": "PT24H"
+        },
+        "A29 CONTROL truncatedOffsetLocal": {
+          "value": "2026-12-31T23:20"
+        },
+        "A29 CONTROL truncatedOffsetDate": {
+          "value": "2026-12-31"
+        },
+        "A29 CONTROL defaultDate": {
+          "byZone": {
+            "UTC": "2026-12-31",
+            "Asia/Shanghai": "2027-01-01",
+            "America/New_York": "2026-12-31",
+            "Europe/London": "2026-12-31",
+            "Asia/Kolkata": "2026-12-31"
+          }
+        },
+        "A29 CONTROL defaultDateMatchesBusiness": {
+          "byZone": {
+            "UTC": "false",
+            "Asia/Shanghai": "true",
+            "America/New_York": "false",
+            "Europe/London": "false",
+            "Asia/Kolkata": "false"
+          }
+        }
+      }
+    },
+    "spring-boot-lab": {
+      "parameter": "lab.timezone",
+      "methods": {
+        "io.github.valuetodays.datetime.springlab.LabEnvironmentTest": [
+          "environment"
+        ],
+        "io.github.valuetodays.datetime.springlab.JacksonSerializationTest": [
+          "a17_bootDefaultsAndIndependentVariants",
+          "a17_explicitContract"
+        ],
+        "io.github.valuetodays.datetime.springlab.JacksonDeserializationTest": [
+          "a18_defaultAndVariants",
+          "a18_explicitContractRoundTrip",
+          "a18_numericUnits"
+        ],
+        "io.github.valuetodays.datetime.springlab.RestTimeRequestTest": [
+          "a19_queryPathAndJsonInput",
+          "a19_appointments",
+          "a19_invalidInputs"
+        ],
+        "io.github.valuetodays.datetime.springlab.RestTimeResponseTest": [
+          "a20_orderResponse",
+          "a20_nanoAndNegativeResponse"
+        ],
+        "io.github.valuetodays.datetime.springlab.DefaultCronTest": [
+          "a21_defaultTriggerFollowsSchedulerClock",
+          "a21_actualScheduledRegistration"
+        ],
+        "io.github.valuetodays.datetime.springlab.ExplicitCronTest": [
+          "a22_explicitBusinessZone",
+          "a22_actualScheduledRegistration"
+        ]
+      },
+      "fields": {
+        "A17 RESULT instant": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A17 RESULT localDateTime": {
+          "value": "2027-01-01T01:30:00.123456789"
+        },
+        "A17 RESULT localDate": {
+          "value": "2027-01-01"
+        },
+        "A17 RESULT localTime": {
+          "value": "01:30:00.123456789"
+        },
+        "A17 RESULT offsetDateTime": {
+          "value": "2027-01-01T01:30:00.123456789+08:00"
+        },
+        "A17 RESULT zonedDateTime": {
+          "value": "2027-01-01T01:30:00.123456789+08:00[Asia/Shanghai]"
+        },
+        "A17 CONTROL default.zone": {
+          "value": "UTC"
+        },
+        "A17 CONTROL default.WRITE_DATES_AS_TIMESTAMPS": {
+          "value": "false"
+        },
+        "A17 CONTROL default.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": {
+          "value": "true"
+        },
+        "A17 CONTROL default.WRITE_DATES_WITH_CONTEXT_TIME_ZONE": {
+          "value": "true"
+        },
+        "A17 CONTROL default.WRITE_DATES_WITH_ZONE_ID": {
+          "value": "false"
+        },
+        "A17 CONTROL default.instant": {
+          "value": "\"2026-12-31T17:30:00.123456789Z\""
+        },
+        "A17 CONTROL default.date": {
+          "value": "\"2026-12-31T17:30:00.123+00:00\""
+        },
+        "A17 CONTROL default.timestamp": {
+          "value": "\"2026-12-31T17:30:00.123+00:00\""
+        },
+        "A17 CONTROL default.localDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789\""
+        },
+        "A17 CONTROL default.localDate": {
+          "value": "\"2027-01-01\""
+        },
+        "A17 CONTROL default.localTime": {
+          "value": "\"01:30:00.123456789\""
+        },
+        "A17 CONTROL default.offsetDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789+08:00\""
+        },
+        "A17 CONTROL default.zonedDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789+08:00\""
+        },
+        "A17 CONTROL utcContext.zone": {
+          "value": "UTC"
+        },
+        "A17 CONTROL utcContext.WRITE_DATES_AS_TIMESTAMPS": {
+          "value": "false"
+        },
+        "A17 CONTROL utcContext.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": {
+          "value": "true"
+        },
+        "A17 CONTROL utcContext.WRITE_DATES_WITH_CONTEXT_TIME_ZONE": {
+          "value": "true"
+        },
+        "A17 CONTROL utcContext.WRITE_DATES_WITH_ZONE_ID": {
+          "value": "false"
+        },
+        "A17 CONTROL utcContext.instant": {
+          "value": "\"2026-12-31T17:30:00.123456789Z\""
+        },
+        "A17 CONTROL utcContext.date": {
+          "value": "\"2026-12-31T17:30:00.123+00:00\""
+        },
+        "A17 CONTROL utcContext.timestamp": {
+          "value": "\"2026-12-31T17:30:00.123+00:00\""
+        },
+        "A17 CONTROL utcContext.localDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789\""
+        },
+        "A17 CONTROL utcContext.localDate": {
+          "value": "\"2027-01-01\""
+        },
+        "A17 CONTROL utcContext.localTime": {
+          "value": "\"01:30:00.123456789\""
+        },
+        "A17 CONTROL utcContext.offsetDateTime": {
+          "value": "\"2026-12-31T17:30:00.123456789Z\""
+        },
+        "A17 CONTROL utcContext.zonedDateTime": {
+          "value": "\"2026-12-31T17:30:00.123456789Z\""
+        },
+        "A17 CONTROL shanghaiContext.zone": {
+          "value": "Asia/Shanghai"
+        },
+        "A17 CONTROL shanghaiContext.WRITE_DATES_AS_TIMESTAMPS": {
+          "value": "false"
+        },
+        "A17 CONTROL shanghaiContext.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": {
+          "value": "true"
+        },
+        "A17 CONTROL shanghaiContext.WRITE_DATES_WITH_CONTEXT_TIME_ZONE": {
+          "value": "true"
+        },
+        "A17 CONTROL shanghaiContext.WRITE_DATES_WITH_ZONE_ID": {
+          "value": "false"
+        },
+        "A17 CONTROL shanghaiContext.instant": {
+          "value": "\"2026-12-31T17:30:00.123456789Z\""
+        },
+        "A17 CONTROL shanghaiContext.date": {
+          "value": "\"2027-01-01T01:30:00.123+08:00\""
+        },
+        "A17 CONTROL shanghaiContext.timestamp": {
+          "value": "\"2027-01-01T01:30:00.123+08:00\""
+        },
+        "A17 CONTROL shanghaiContext.localDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789\""
+        },
+        "A17 CONTROL shanghaiContext.localDate": {
+          "value": "\"2027-01-01\""
+        },
+        "A17 CONTROL shanghaiContext.localTime": {
+          "value": "\"01:30:00.123456789\""
+        },
+        "A17 CONTROL shanghaiContext.offsetDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789+08:00\""
+        },
+        "A17 CONTROL shanghaiContext.zonedDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789+08:00\""
+        },
+        "A17 CONTROL newYorkContext.zone": {
+          "value": "America/New_York"
+        },
+        "A17 CONTROL newYorkContext.WRITE_DATES_AS_TIMESTAMPS": {
+          "value": "false"
+        },
+        "A17 CONTROL newYorkContext.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": {
+          "value": "true"
+        },
+        "A17 CONTROL newYorkContext.WRITE_DATES_WITH_CONTEXT_TIME_ZONE": {
+          "value": "true"
+        },
+        "A17 CONTROL newYorkContext.WRITE_DATES_WITH_ZONE_ID": {
+          "value": "false"
+        },
+        "A17 CONTROL newYorkContext.instant": {
+          "value": "\"2026-12-31T17:30:00.123456789Z\""
+        },
+        "A17 CONTROL newYorkContext.date": {
+          "value": "\"2026-12-31T12:30:00.123-05:00\""
+        },
+        "A17 CONTROL newYorkContext.timestamp": {
+          "value": "\"2026-12-31T12:30:00.123-05:00\""
+        },
+        "A17 CONTROL newYorkContext.localDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789\""
+        },
+        "A17 CONTROL newYorkContext.localDate": {
+          "value": "\"2027-01-01\""
+        },
+        "A17 CONTROL newYorkContext.localTime": {
+          "value": "\"01:30:00.123456789\""
+        },
+        "A17 CONTROL newYorkContext.offsetDateTime": {
+          "value": "\"2026-12-31T12:30:00.123456789-05:00\""
+        },
+        "A17 CONTROL newYorkContext.zonedDateTime": {
+          "value": "\"2026-12-31T12:30:00.123456789-05:00\""
+        },
+        "A17 CONTROL numeric.zone": {
+          "value": "UTC"
+        },
+        "A17 CONTROL numeric.WRITE_DATES_AS_TIMESTAMPS": {
+          "value": "true"
+        },
+        "A17 CONTROL numeric.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": {
+          "value": "true"
+        },
+        "A17 CONTROL numeric.WRITE_DATES_WITH_CONTEXT_TIME_ZONE": {
+          "value": "true"
+        },
+        "A17 CONTROL numeric.WRITE_DATES_WITH_ZONE_ID": {
+          "value": "false"
+        },
+        "A17 CONTROL numeric.instant": {
+          "value": "1798738200.123456789"
+        },
+        "A17 CONTROL numeric.date": {
+          "value": "1798738200123"
+        },
+        "A17 CONTROL numeric.timestamp": {
+          "value": "1798738200123"
+        },
+        "A17 CONTROL numeric.localDateTime": {
+          "value": "[2027,1,1,1,30,0,123456789]"
+        },
+        "A17 CONTROL numeric.localDate": {
+          "value": "[2027,1,1]"
+        },
+        "A17 CONTROL numeric.localTime": {
+          "value": "[1,30,0,123456789]"
+        },
+        "A17 CONTROL numeric.offsetDateTime": {
+          "value": "1798738200.123456789"
+        },
+        "A17 CONTROL numeric.zonedDateTime": {
+          "value": "1798738200.123456789"
+        },
+        "A17 CONTROL zoneIdEnabled.zone": {
+          "value": "UTC"
+        },
+        "A17 CONTROL zoneIdEnabled.WRITE_DATES_AS_TIMESTAMPS": {
+          "value": "false"
+        },
+        "A17 CONTROL zoneIdEnabled.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": {
+          "value": "true"
+        },
+        "A17 CONTROL zoneIdEnabled.WRITE_DATES_WITH_CONTEXT_TIME_ZONE": {
+          "value": "true"
+        },
+        "A17 CONTROL zoneIdEnabled.WRITE_DATES_WITH_ZONE_ID": {
+          "value": "true"
+        },
+        "A17 CONTROL zoneIdEnabled.instant": {
+          "value": "\"2026-12-31T17:30:00.123456789Z\""
+        },
+        "A17 CONTROL zoneIdEnabled.date": {
+          "value": "\"2026-12-31T17:30:00.123+00:00\""
+        },
+        "A17 CONTROL zoneIdEnabled.timestamp": {
+          "value": "\"2026-12-31T17:30:00.123+00:00\""
+        },
+        "A17 CONTROL zoneIdEnabled.localDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789\""
+        },
+        "A17 CONTROL zoneIdEnabled.localDate": {
+          "value": "\"2027-01-01\""
+        },
+        "A17 CONTROL zoneIdEnabled.localTime": {
+          "value": "\"01:30:00.123456789\""
+        },
+        "A17 CONTROL zoneIdEnabled.offsetDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789+08:00\""
+        },
+        "A17 CONTROL zoneIdEnabled.zonedDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789+08:00[Asia/Shanghai]\""
+        },
+        "A17 CONTROL contextZoneDisabled.zone": {
+          "value": "UTC"
+        },
+        "A17 CONTROL contextZoneDisabled.WRITE_DATES_AS_TIMESTAMPS": {
+          "value": "false"
+        },
+        "A17 CONTROL contextZoneDisabled.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": {
+          "value": "true"
+        },
+        "A17 CONTROL contextZoneDisabled.WRITE_DATES_WITH_CONTEXT_TIME_ZONE": {
+          "value": "false"
+        },
+        "A17 CONTROL contextZoneDisabled.WRITE_DATES_WITH_ZONE_ID": {
+          "value": "false"
+        },
+        "A17 CONTROL contextZoneDisabled.instant": {
+          "value": "\"2026-12-31T17:30:00.123456789Z\""
+        },
+        "A17 CONTROL contextZoneDisabled.date": {
+          "value": "\"2026-12-31T17:30:00.123+00:00\""
+        },
+        "A17 CONTROL contextZoneDisabled.timestamp": {
+          "value": "\"2026-12-31T17:30:00.123+00:00\""
+        },
+        "A17 CONTROL contextZoneDisabled.localDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789\""
+        },
+        "A17 CONTROL contextZoneDisabled.localDate": {
+          "value": "\"2027-01-01\""
+        },
+        "A17 CONTROL contextZoneDisabled.localTime": {
+          "value": "\"01:30:00.123456789\""
+        },
+        "A17 CONTROL contextZoneDisabled.offsetDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789+08:00\""
+        },
+        "A17 CONTROL contextZoneDisabled.zonedDateTime": {
+          "value": "\"2027-01-01T01:30:00.123456789+08:00\""
+        },
+        "A17 CONTROL numericNanos.instant": {
+          "value": "1798738200.123456789"
+        },
+        "A17 CONTROL numericMillis.instant": {
+          "value": "1798738200123"
+        },
+        "A17 CONTROL contract.date": {
+          "value": "2026-12-31T17:30:00.123+00:00"
+        },
+        "A17 CONTROL contract.timestamp": {
+          "value": "2026-12-31T17:30:00.123+00:00"
+        },
+        "A18 RESULT instant": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A18 RESULT offset": {
+          "value": "2027-01-01T01:30:00.123456789+08:00"
+        },
+        "A18 RESULT zoned": {
+          "value": "2027-01-01T01:30:00.123456789+08:00[Asia/Shanghai]"
+        },
+        "A18 RESULT localDateTime": {
+          "value": "2027-01-01T01:30:00.123456789"
+        },
+        "A18 RESULT localDate": {
+          "value": "2027-01-01"
+        },
+        "A18 RESULT localTime": {
+          "value": "01:30:00.123456789"
+        },
+        "A18 RESULT legacyDateInstant": {
+          "value": "2026-12-31T17:30:00.123Z"
+        },
+        "A18 RESULT legacyTimestampInstant": {
+          "value": "2026-12-31T17:30:00.123Z"
+        },
+        "A18 RESULT seconds": {
+          "value": "2026-12-31T17:30:00Z"
+        },
+        "A18 RESULT decimalSeconds": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A18 RESULT milliseconds": {
+          "value": "2026-12-31T17:30:00.123Z"
+        },
+        "A18 CONTROL default.zone": {
+          "value": "UTC"
+        },
+        "A18 CONTROL default.adjust": {
+          "value": "true"
+        },
+        "A18 CONTROL default.readNanos": {
+          "value": "true"
+        },
+        "A18 CONTROL default.offset": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A18 CONTROL default.zoned": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A18 CONTROL shanghaiContext.zone": {
+          "value": "Asia/Shanghai"
+        },
+        "A18 CONTROL shanghaiContext.adjust": {
+          "value": "true"
+        },
+        "A18 CONTROL shanghaiContext.readNanos": {
+          "value": "true"
+        },
+        "A18 CONTROL shanghaiContext.offset": {
+          "value": "2027-01-01T01:30:00.123456789+08:00"
+        },
+        "A18 CONTROL shanghaiContext.zoned": {
+          "value": "2027-01-01T01:30:00.123456789+08:00[Asia/Shanghai]"
+        },
+        "A18 CONTROL newYorkContext.zone": {
+          "value": "America/New_York"
+        },
+        "A18 CONTROL newYorkContext.adjust": {
+          "value": "true"
+        },
+        "A18 CONTROL newYorkContext.readNanos": {
+          "value": "true"
+        },
+        "A18 CONTROL newYorkContext.offset": {
+          "value": "2026-12-31T12:30:00.123456789-05:00"
+        },
+        "A18 CONTROL newYorkContext.zoned": {
+          "value": "2026-12-31T12:30:00.123456789-05:00[America/New_York]"
+        },
+        "A18 CONTROL noAdjust.zone": {
+          "value": "UTC"
+        },
+        "A18 CONTROL noAdjust.adjust": {
+          "value": "false"
+        },
+        "A18 CONTROL noAdjust.readNanos": {
+          "value": "true"
+        },
+        "A18 CONTROL noAdjust.offset": {
+          "value": "2027-01-01T01:30:00.123456789+08:00"
+        },
+        "A18 CONTROL noAdjust.zoned": {
+          "value": "2027-01-01T01:30:00.123456789+08:00[Asia/Shanghai]"
+        },
+        "A18 CONTROL default.instant": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A18 CONTROL default.localDateTime": {
+          "value": "2027-01-01T01:30:00.123456789"
+        },
+        "A18 CONTROL default.localDate": {
+          "value": "2027-01-01"
+        },
+        "A18 CONTROL default.dateMillis": {
+          "value": "1798738200123"
+        },
+        "A18 CONTROL default.timestampMillis": {
+          "value": "1798738200123"
+        },
+        "A18 CONTROL nativeInstantInput.2027-01-01T01:30:00": {
+          "value": "REJECTED:InvalidFormatException"
+        },
+        "A18 CONTROL nativeInstantInput.2027-02-30T00:00:00Z": {
+          "value": "REJECTED:InvalidFormatException"
+        },
+        "A18 CONTROL nativeInstantInput.not-a-time": {
+          "value": "REJECTED:InvalidFormatException"
+        },
+        "A18 CONTROL nativeInvalidZone": {
+          "value": "REJECTED:InvalidFormatException"
+        },
+        "A19 RESULT queryUtc": {
+          "value": "2026-12-31T17:30:00Z"
+        },
+        "A19 RESULT queryOffset": {
+          "value": "2026-12-31T17:30:00Z"
+        },
+        "A19 RESULT jsonOffset": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A19 RESULT dateQuery": {
+          "value": "2027-01-01"
+        },
+        "A19 RESULT appointmentInstant": {
+          "value": "2027-01-01T01:00:00Z"
+        },
+        "A19 RESULT appointmentLocal": {
+          "value": "2027-01-01T09:00:00"
+        },
+        "A19 RESULT appointmentZone": {
+          "value": "Asia/Shanghai"
+        },
+        "A19 RESULT missingOffsetQuery": {
+          "value": "400:INVALID_TIME_INPUT"
+        },
+        "A19 RESULT invalidDateQuery": {
+          "value": "400:INVALID_TIME_INPUT"
+        },
+        "A19 RESULT missingOffsetJson": {
+          "value": "400:INVALID_TIME_INPUT"
+        },
+        "A19 RESULT invalidEventJson": {
+          "value": "400:INVALID_TIME_INPUT"
+        },
+        "A19 RESULT missingAppointmentZone": {
+          "value": "400:INVALID_TIME_INPUT"
+        },
+        "A19 RESULT invalidAppointmentZone": {
+          "value": "400:INVALID_TIME_INPUT"
+        },
+        "A19 CONTROL nativePathDate": {
+          "value": "2027-01-01"
+        },
+        "A19 CONTROL nativeOffsetQuery": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A19 CONTROL nativeOffsetJson": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A19 CONTROL explicitUtcAppointment": {
+          "value": "2027-01-01T09:00:00Z"
+        },
+        "A20 RESULT orderId": {
+          "value": "ORDER-001"
+        },
+        "A20 RESULT createdAt": {
+          "value": "2026-12-31T17:30:00Z"
+        },
+        "A20 RESULT expiredAt": {
+          "value": "2026-12-31T18:00:00Z"
+        },
+        "A20 RESULT businessDate": {
+          "value": "2027-01-01"
+        },
+        "A20 RESULT businessZone": {
+          "value": "Asia/Shanghai"
+        },
+        "A20 RESULT reportStart": {
+          "value": "2026-12-31T16:00:00Z"
+        },
+        "A20 RESULT reportEndExclusive": {
+          "value": "2027-01-01T16:00:00Z"
+        },
+        "A20 RESULT nanoEvent": {
+          "value": "2026-12-31T17:30:00.123456789Z"
+        },
+        "A20 CONTROL defaultLocalEvent": {
+          "byZone": {
+            "UTC": "2026-12-31T17:30:00",
+            "Asia/Shanghai": "2027-01-01T01:30:00",
+            "America/New_York": "2026-12-31T12:30:00",
+            "Europe/London": "2026-12-31T17:30:00",
+            "Asia/Kolkata": "2026-12-31T23:00:00"
+          }
+        },
+        "A21 RESULT schedulerUtcNext": {
+          "value": "2027-01-01T09:00:00Z"
+        },
+        "A21 RESULT registeredSchedulerUtcNext": {
+          "value": "2027-01-01T09:00:00Z"
+        },
+        "A21 CONTROL schedulerDefaultZone": {
+          "byZone": {
+            "UTC": "UTC",
+            "Asia/Shanghai": "Asia/Shanghai",
+            "America/New_York": "America/New_York",
+            "Europe/London": "Europe/London",
+            "Asia/Kolkata": "Asia/Kolkata"
+          }
+        },
+        "A21 CONTROL defaultNext": {
+          "byZone": {
+            "UTC": "2027-01-01T09:00:00Z",
+            "Asia/Shanghai": "2027-01-01T01:00:00Z",
+            "America/New_York": "2027-01-01T14:00:00Z",
+            "Europe/London": "2027-01-01T09:00:00Z",
+            "Asia/Kolkata": "2027-01-01T03:30:00Z"
+          }
+        },
+        "A21 CONTROL registeredDefaultNext": {
+          "byZone": {
+            "UTC": "2027-01-01T09:00:00Z",
+            "Asia/Shanghai": "2027-01-01T01:00:00Z",
+            "America/New_York": "2027-01-01T14:00:00Z",
+            "Europe/London": "2027-01-01T09:00:00Z",
+            "Asia/Kolkata": "2027-01-01T03:30:00Z"
+          }
+        },
+        "A22 RESULT first": {
+          "value": "2027-01-01T01:00:00Z"
+        },
+        "A22 RESULT second": {
+          "value": "2027-01-02T01:00:00Z"
+        },
+        "A22 RESULT firstLocal": {
+          "value": "2027-01-01T09:00+08:00[Asia/Shanghai]"
+        },
+        "A22 RESULT registeredFirst": {
+          "value": "2027-01-01T01:00:00Z"
+        },
+        "A22 RESULT registeredSecond": {
+          "value": "2027-01-02T01:00:00Z"
+        },
+        "A22 CONTROL explicitUtcNext": {
+          "value": "2027-01-01T09:00:00Z"
+        }
+      }
+    }
+  }
+}
