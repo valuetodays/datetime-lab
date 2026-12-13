@@ -39,10 +39,14 @@ def make_manifest():
     d=positive_matrix(manifest())
     # Explicit logical expectations (not generated from observed results).
     p=d["seeds"]["PREC"]
+    precision={}
+    for key,(start,end) in sorted(precision_cases().items()):
+        lo=micros(instant(start))
+        hi=micros(instant(end))
+        precision[key]={"start":start,"end":end,"members":members(p,"paid",lo,hi)}
     d["specials"]={
         "rejects":dict(REJECTS),
-        "precision":{k:{"start":a,"end":b,"members":members(p,"paid",micros(instant(a)),micros(instant(b))}
-                     for k,(a,b) in sorted(precision_cases().items())},
+        "precision":precision,
         "guard":{"rejected":"SESSION_CONTRACT","wrongMembers":["B","C","D"],"correctMembers":["A","B","C"],"count":3},
         "negativeCases":{j:{s:specs(d,j,s) for s in CONTRACTS} for j in JVM},
         "fold":{"NY":{"rows":2,"distinct":1},"London":{"rows":2,"distinct":1}},
