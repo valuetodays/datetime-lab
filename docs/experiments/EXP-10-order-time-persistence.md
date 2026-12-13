@@ -1,6 +1,6 @@
 # EXP-10：订单业务生命周期与时间持久化实验
 
-状态：正式方案及独立预期已由用户确认；候选实现及冻结清单已提交，尚未真实运行或验收。设计基于 main `cce7b60753021f3c03c12a9972de4e86a17070f3`。独立预期：[EXP-10 expectations](EXP-10-order-time-persistence-expectations.md)。
+状态：2026-12-13 正式验收通过，B32～B35；见 [RPT-10](../reports/RPT-10-order-time-persistence.md)。原运行前方案及独立预期保留。设计基于 main `cce7b60753021f3c03c12a9972de4e86a17070f3`。独立预期：[EXP-10 expectations](EXP-10-order-time-persistence-expectations.md)。
 
 ## 1. 目标、依赖和边界
 

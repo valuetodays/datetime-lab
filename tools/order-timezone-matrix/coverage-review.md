@@ -45,3 +45,6 @@
 见 [candidate-run-01.md](candidate-run-01.md)。首轮业务结果通过但直接映射/offset/物理runId证据不齐。收尾候选补齐3230 MAP、36 DST和run级物理键，19类注入，原1551逻辑检查点不变；待真实复验。旧版归档应在旧被测HEAD复验。
 
 第二次真实执行及修复详见 [candidate-run-02.md](candidate-run-02.md)：3230 MAP/36 DST/run前缀齐全，1055 DATE参数映射为UnknownTypeHandler，按既定断言修复XML及新增无DB Java映射测试；不改变1551逻辑键及19注入。待真实复验。
+
+
+第三轮正式被测 796685184ac8948442d35ee8d01b3b57d6ef1e22，修复后完整候选通过，13 AC 已验收，详见 [RPT-10](../../docs/reports/RPT-10-order-time-persistence.md)。前两轮审查保留为历史记录，不作为当前阻塞项。
