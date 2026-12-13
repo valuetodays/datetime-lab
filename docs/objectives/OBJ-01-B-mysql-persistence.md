@@ -248,6 +248,8 @@ B16～B24 在 EXP-08 指定范围通过，详见 [RPT-08](../reports/RPT-08-jdbc
 
 ### 9.4 持久化框架行为
 
+[EXP-09 正式设计稿](../experiments/EXP-09-persistence-framework-time.md) 与 [独立预期](../experiments/EXP-09-persistence-framework-time-expectations.md) 已编写，待用户确认后实施；B25～B31 尚未验收。
+
 | 实验编号 | 实验内容 |
 |---|---|
 | B25 | MyBatis 默认时间类型映射 |

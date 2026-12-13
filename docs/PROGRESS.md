@@ -25,6 +25,7 @@
 | [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 已验收 | [RPT-06](reports/RPT-06-mysql-native-time.md)：12/12 基础组、384/384 正式记录、25/25 自测 |
 | [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 已验收 | [RPT-07](reports/RPT-07-mysql-field-types.md)：12/12组、2090写、11984读、25/25自测、10/10故障注入 |
 | [EXP-08](experiments/EXP-08-jdbc-native-time.md) | B16～B24 | jdbc-lab | 已验收 | [RPT-08](reports/RPT-08-jdbc-native-time.md)：7457键、15环境、12 NEG、13注入 |
+| [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab（拟新增） | 方案待确认 | [独立预期](experiments/EXP-09-persistence-framework-time-expectations.md)；未执行 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -77,7 +78,11 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 正式被测提交 `a51ac6d49e165f91fcf99bc32ee36ff69341e966`，归档 `20261213T062236Z-ec6edea8.zip`，SHA-256 `f5eeb10f673c00739ee2911bdbd769323aa1bc9cd3a34cbd1c8efcd3f1a6ddd1`。7457/7457键（2024写、5433读）、3916独立CLI写观察及1152种子观察、220批、355探索、13连接专项、15环境核心810写/4248读、27/27 Python、7/7 Java、12/12 NEG、13/13故障注入，四维PASS。执行约125秒。AI重算ZIP及461项原始哈希、核对48输入前后映射及6核心文件与GitHub被测提交一致，独立解析1394事件和全部键/CLI记录，复算核心及520精度写；用户同源重放通过，AI未重跑同源入口/故障注入。终端Cleanup OK，独立cleanup JSON未提供，限制详见报告。B16～B24通过，累计24/49，OBJ-01-B及OBJ-01整体仍未通过。
 
-正式报告：[RPT-08](reports/RPT-08-jdbc-native-time.md)。下一阶段拟 EXP-09（B25～B31，持久化框架行为），先共同讨论框架版本、原生JDBC对照、TypeHandler、创建/更新时间及连接池Session初始化/重连；暂不实现。不重跑EXP-01～08，不提前定最终规范。B32～B49及最终业务15组矩阵待验证。
+正式报告：[RPT-08](reports/RPT-08-jdbc-native-time.md)。EXP-09 已进入正式方案审查阶段，见下一节；尚未实现。不重跑EXP-01～08，不提前定最终规范。B32～B49及最终业务15组矩阵待验证。
+
+## 5.2 当前阶段：EXP-09 / B25～B31
+
+[正式设计稿](experiments/EXP-09-persistence-framework-time.md) / [独立预期](experiments/EXP-09-persistence-framework-time-expectations.md)。2026-12-13 用户确认 D01～D06：独立 persistence-lab 三模块、MyBatis 3.5.19/MP 3.5.19/MyBatis-Spring 3.0.6/HikariCP 6.3.3，保留原 Boot/Connector/J/环境；G01～G10，K3 15环境全覆盖，K1/K2 定向补充，连接初始化/复用/污染/失效/重建。设计级 G09 540写2700读核心，补充后756写3006读；G04独立180写900读；专项完整 manifest 待实现前冻结。版本待实际依赖解析；尚未创建工程/工具、未执行。下一步用户确认两份方案，之后 AI 实现并冻结完整键/预期、用户真实执行。B25～31 未验收，累计仍24/49。
 
 ## 6. 重要历史代码及报告提交
 
@@ -112,6 +117,6 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06～08（B01～B24，24/49）已验收。请读取 OBJ-01-B、RPT-05～08、EXP-08方案与独立预期、jdbc-lab和工具README，确认HEAD，接续 EXP-09（拟B25～B31，持久化框架行为）方案讨论；先研究范围、版本、对照、预期和验收，不立即写代码、不重做已验收实验。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06～08（B01～B24，24/49）已验收。请读取 OBJ-01-B、RPT-05～08、EXP-08方案与独立预期、jdbc-lab和工具README，确认HEAD，接续 EXP-09（B25～B31），读取 experiments/EXP-09-persistence-framework-time.md 与 EXP-09-persistence-framework-time-expectations.md，用户确认D01～D06、正式设计稿待审查；方案确认后才实施，不重做已验收实验。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
