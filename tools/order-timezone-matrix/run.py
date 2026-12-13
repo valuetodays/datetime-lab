@@ -104,8 +104,12 @@ def mutate(archive,kind):
     path=archive/"transcript.jsonl"
     events=[json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()]
     changed=0;rows={r["key"]:r for r in manifest()["rows"]}
+    targets=set(read(HERE/"fault-targets.json")[kind]);mutated=set()
     for ev in events:
         if ev.get("op")!="command" or not ev.get("args") or ev["args"][0]!="java" or "-cp" not in ev["args"]:continue
+        batch_events=parse(ev["stdout"])
+        batch_keys={v[0] for k,v in batch_events if k in ("OP","QUANT")}
+        if not batch_keys & targets:continue
         lines=ev["stdout"].splitlines()
         # Mutation targets actual original events, never fabricated pass summaries.
         for i,line in enumerate(lines):
@@ -113,6 +117,7 @@ def mutate(archive,kind):
             parts=line.split("\t");k=parts[1];v=[b64decode(x,validate=True).decode() for x in parts[2:]]
             row=rows.get(v[0].split("/")[0])
             core=row and row["scenario"]=="O01" and row["stage"]=="F"
+            if k!="ENV" and v[0].split("/")[0] not in targets:continue
             hit=False
             if kind=="JVM" and k=="ENV":v[0]="WRONG";hit=True
             elif kind in ("GLOBAL","SESSION") and k=="STATE" and v[1]=="W":
@@ -145,10 +150,11 @@ def mutate(archive,kind):
             if hit:
                 if kind not in ("MISSING","DUPLICATE","EXTRA","COMMIT_ORDER"):lines[i]=encode(k,v)
                 changed+=1
+                mutated.add(next(iter(batch_keys & targets)) if k=="ENV" else row["key"])
                 if kind!="ALL_RESULT":break
         ev["stdout"]="\n".join(lines)+"\n"
         if changed and kind!="ALL_RESULT":break
-    need(changed==(45 if kind=="ALL_RESULT" else 1),"fault target count "+kind+" "+str(changed))
+    need(changed==len(targets) and mutated==targets,"fault target coverage "+kind+" "+str(changed))
     path.write_text("".join(json.dumps(x,ensure_ascii=False)+"\n" for x in events),encoding="utf-8")
     if kind!="HASH":seal(archive)
 def faults(archive):
@@ -163,7 +169,7 @@ def faults(archive):
                 ok=ok and r["evidenceValid"] and r["coverage"] and r["correctness"] is False
                 if kind=="ALL_RESULT":ok=ok and r["consistency"] is True
                 elif kind in SEMANTIC_FAULTS:ok=ok and r["consistency"] is False
-            result[kind]={"passed":bool(ok),"actual":{k:v for k,v in r.items() if k!="issues"},"issues":r.get("issues",[])[:4]}
+            result[kind]={"passed":bool(ok),"targets":read(HERE/"fault-targets.json")[kind],"actual":{k:v for k,v in r.items() if k!="issues"},"issues":r.get("issues",[])[:4]}
     need(check_hashes(archive)==original,"original archive mutated")
     return result
 def full_verify(archive):

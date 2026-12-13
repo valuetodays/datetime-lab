@@ -1,6 +1,6 @@
 # EXP-10 独立预期：订单业务生命周期与时间持久化
 
-状态：运行前设计稿，待用户确认；不是实际输出。方案见 [EXP-10](EXP-10-order-time-persistence.md)。基于 OBJ-01-A 的 BusinessFixtures、Order、OrderTimeService、OrderExpirationTest、SettlementDateTest、DaylightSavingBoundaryTest 及 RPT-07～09 已验证存储机制。下述模型及固定值独立于被测Java实现。
+状态：用户已确认的运行前独立预期；不是实际输出。实际冻结清单和故障目标见 tools/order-timezone-matrix。方案见 [EXP-10](EXP-10-order-time-persistence.md)。基于 OBJ-01-A 的 BusinessFixtures、Order、OrderTimeService、OrderExpirationTest、SettlementDateTest、DaylightSavingBoundaryTest 及 RPT-07～09 已验证存储机制。下述模型及固定值独立于被测Java实现。
 
 ## 1. 固定规则
 

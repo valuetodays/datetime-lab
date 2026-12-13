@@ -1,0 +1,97 @@
+{
+  "MISSING": [
+    "j0g0-ts-O01-F"
+  ],
+  "DUPLICATE": [
+    "j0g0-ts-O01-F"
+  ],
+  "EXTRA": [
+    "j0g0-ts-O01-F"
+  ],
+  "JVM": [
+    "j0g0-ts-O01-C"
+  ],
+  "GLOBAL": [
+    "j0g0-ts-O01-C"
+  ],
+  "SESSION": [
+    "j0g0-ts-O01-C"
+  ],
+  "READER_ID": [
+    "j0g0-ts-O01-C"
+  ],
+  "COMMIT_ORDER": [
+    "j0g0-ts-O01-F"
+  ],
+  "SQL_COLUMN": [
+    "j0g0-ts-O01-F"
+  ],
+  "REJECT_MUTATION": [
+    "j0g0-ts-O04-F"
+  ],
+  "SINGLE_RESULT": [
+    "j0g0-ts-O01-F"
+  ],
+  "ALL_RESULT": [
+    "j0g0-ts-O01-F",
+    "j0g0-dt-O01-F",
+    "j0g0-us-O01-F",
+    "j0g1-ts-O01-F",
+    "j0g1-dt-O01-F",
+    "j0g1-us-O01-F",
+    "j0g2-ts-O01-F",
+    "j0g2-dt-O01-F",
+    "j0g2-us-O01-F",
+    "j1g0-ts-O01-F",
+    "j1g0-dt-O01-F",
+    "j1g0-us-O01-F",
+    "j1g1-ts-O01-F",
+    "j1g1-dt-O01-F",
+    "j1g1-us-O01-F",
+    "j1g2-ts-O01-F",
+    "j1g2-dt-O01-F",
+    "j1g2-us-O01-F",
+    "j2g0-ts-O01-F",
+    "j2g0-dt-O01-F",
+    "j2g0-us-O01-F",
+    "j2g1-ts-O01-F",
+    "j2g1-dt-O01-F",
+    "j2g1-us-O01-F",
+    "j2g2-ts-O01-F",
+    "j2g2-dt-O01-F",
+    "j2g2-us-O01-F",
+    "j3g0-ts-O01-F",
+    "j3g0-dt-O01-F",
+    "j3g0-us-O01-F",
+    "j3g1-ts-O01-F",
+    "j3g1-dt-O01-F",
+    "j3g1-us-O01-F",
+    "j3g2-ts-O01-F",
+    "j3g2-dt-O01-F",
+    "j3g2-us-O01-F",
+    "j4g0-ts-O01-F",
+    "j4g0-dt-O01-F",
+    "j4g0-us-O01-F",
+    "j4g1-ts-O01-F",
+    "j4g1-dt-O01-F",
+    "j4g1-us-O01-F",
+    "j4g2-ts-O01-F",
+    "j4g2-dt-O01-F",
+    "j4g2-us-O01-F"
+  ],
+  "UNIT": [
+    "j0g0-us-O01-F"
+  ],
+  "NULL_ZERO": [
+    "j0g0-ts-O02-F"
+  ],
+  "PRECISION": [
+    "j0g0-ts-O05-F"
+  ],
+  "SETTLEMENT": [
+    "j0g0-ts-O01-F"
+  ],
+  "HASH": [
+    "j0g0-ts-O01-F"
+  ]
+}

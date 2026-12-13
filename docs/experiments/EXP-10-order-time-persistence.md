@@ -1,6 +1,6 @@
 # EXP-10：订单业务生命周期与时间持久化实验
 
-状态：正式方案设计稿，D01～D06 已由用户确认；本方案及独立预期待用户审阅确认，尚未实施或运行。设计基于 main `cce7b60753021f3c03c12a9972de4e86a17070f3`。独立预期：[EXP-10 expectations](EXP-10-order-time-persistence-expectations.md)。
+状态：正式方案及独立预期已由用户确认；候选实现及冻结清单已提交，尚未真实运行或验收。设计基于 main `cce7b60753021f3c03c12a9972de4e86a17070f3`。独立预期：[EXP-10 expectations](EXP-10-order-time-persistence-expectations.md)。
 
 ## 1. 目标、依赖和边界
 
@@ -90,4 +90,4 @@ CLI直接检查TS列及UNIX_TIMESTAMP(ts)精确微秒、DT实际字段（按UTC�
 | AC-EXP10-12 | 工具自测、归档故障注入及同源离线重放，证据哈希、原始数据、清理全部合格 |
 | AC-EXP10-13 | 不修改历史实验、不提前验收B36～49或制定最终规范 |
 
-全部满足才正式验收B32～35。用户确认方案后方可编写实验工程与工具；首次实测前另做manifest冻结与覆盖审查。
+全部满足才正式验收B32～35。用户已确认方案，候选实现已完成；首次实测前的固定清单及静态覆盖审查见 [coverage-review](../../tools/order-timezone-matrix/coverage-review.md)。
