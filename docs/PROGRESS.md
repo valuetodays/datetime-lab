@@ -56,11 +56,11 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 正式被测提交 `d2797d272581f7426909682b3e6dad79bc6ccdbf`、归档 `20261213T050851Z-74f12efe`、ZIP SHA-256 `369d6fb760a765bf1ee391ce764a0b662dda9c58c89072b44b28915d8afa43c3`。12/12组、2090写、11984读（不含边界）、73/73边界、25/25自测、10/10 NEG、10/10故障注入，四维PASS；终端Cleanup: OK，独立cleanup JSON未上传。AI 重算ZIP及5原始哈希、41输入与GitHub被测提交一致，从5765事件独立核对11984正式读键、73边界、389连接及实际Session向量；AI未运行同源入口，用户本地同源重放通过。限制与方案实施差异见报告。
 
-EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，B16～B49及最终15组业务矩阵待验证。下一阶段拟 EXP-08（B16～B24：JDBC 驱动原生行为），先共同讨论版本、参数、实验分组、独立预期与验收；方案已编写，待审查；尚未实现。不重新执行 EXP-06/07，不提前形成最终工程规范。
+EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，B16～B49及最终15组业务矩阵待验证。下一阶段拟 EXP-08（B16～B24：JDBC 驱动原生行为），先共同讨论版本、参数、实验分组、独立预期与验收；方案已编写，实施中。不重新执行 EXP-06/07，不提前形成最终工程规范。
 
-## 5.1 当前阶段：EXP-08 方案待审查
+## 5.1 当前阶段：EXP-08 实施中（阶段1）
 
-[正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户确认后再实现 jdbc-lab 和自动化工具、冻结全部机器可读键及独立预期；尚未编写实验代码、执行或验收。B16～B24仍待验证，B01～B15状态不变。
+[正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户已确认继续实施。阶段1新增独立 jdbc-lab、输入与原始证据 Probe、Python 核心矩阵模型及自测源码（5433个计划主键：1085写、4348读），包含 G01/02、G03/04、G05 Calendar、G07。尚未实现完整环境编排、CLI独立校验、离线验收、故障注入及剩余专项；未实际编译或执行，不是正式交付，暂不要求用户运行。B16～B24仍待验证，B01～B15状态不变。
 
 ## 6. 重要历史代码及报告提交
 
@@ -94,6 +94,6 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06/07（B01～B15）已验收。请读取 OBJ-01-B、RPT-06、RPT-07 及 EXP-07 方案，确认 HEAD，接续 EXP-08（B16～B24 JDBC 驱动行为）的方案审查；先阅读 EXP-08 方案及独立预期，确认后再实施，不重做已验收实验。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06/07（B01～B15）已验收。请读取 OBJ-01-B、RPT-06、RPT-07 及 EXP-07 方案，确认 HEAD，接续 EXP-08（B16～B24 JDBC 驱动行为）实施；先阅读 EXP-08 方案及独立预期、jdbc-lab 和 tools/jdbc-timezone-matrix，完成剩余专项、编排与独立验收后再交付真实执行，不重做已验收实验。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。

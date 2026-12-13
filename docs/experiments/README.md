@@ -9,4 +9,4 @@
 | EXP-05 | [Java 多 JVM 时区自动化及综合验收](EXP-05-java-timezone-automation.md) | OBJ-01-A / A30～A34 | 已验收，详见 [RPT-05](../reports/RPT-05-java-timezone-automation.md) |
 | EXP-06 | [MySQL 原生时间机制](EXP-06-mysql-native-time.md) | OBJ-01-B / B01～B08 | 已验收，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md) |
 | EXP-07 | [MySQL 原生字段类型与时间语义](EXP-07-mysql-field-types.md)（[独立预期](EXP-07-mysql-field-types-expectations.md)） | OBJ-01-B / B09～B15 | 已验收，详见 [RPT-07](../reports/RPT-07-mysql-field-types.md) |
-| EXP-08 | [JDBC 驱动原生时间机制及时间类型映射](EXP-08-jdbc-native-time.md)（[独立预期](EXP-08-jdbc-native-time-expectations.md)） | OBJ-01-B / B16～B24 | 方案待审查，未实现 |
+| EXP-08 | [JDBC 驱动原生时间机制及时间类型映射](EXP-08-jdbc-native-time.md)（[独立预期](EXP-08-jdbc-native-time-expectations.md)） | OBJ-01-B / B16～B24 | 实施中（阶段1），未执行 |
