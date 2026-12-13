@@ -9,10 +9,10 @@
 | 覆盖范围 | B01～B08 |
 | 前置依赖 | [RPT-05](../reports/RPT-05-java-timezone-automation.md)、[FND-01](../findings/FND-01-java-timezone-independence.md) |
 | 设计基线 | a4e95a0b2680a03be24b4a06df01f1c76f26ef9f |
-| 状态 | 首版 SQL 与自动化实现已交付，待实际执行及验收 |
+| 状态 | 已验收（12/12 基础组及命名时区专项通过） |
 | 被测版本 | MySQL 8.4.11；固定 linux/amd64 与用户提供的镜像 digest，实际版本待运行验证 |
 | 部署 | Docker Compose；三种 System × 四种 Global；固定偏移及命名时区均覆盖 |
-| 正式报告 | RPT-06（待真实运行后编写） |
+| 正式报告 | [RPT-06](../reports/RPT-06-mysql-native-time.md) |
 
 本方案记录独立预期与验收条件，不是实际实验结果。用户已确认版本系列、部署方式、12 组矩阵和命名时区范围。AI 负责方案及后续实现、验收；用户执行真实实验并提供证据。本次只提交设计文档。
 
@@ -218,3 +218,8 @@ ENV：实际环境、配置、账号/授权和连接身份。RESULT：固定样�
 - [Automatic Initialization and Updating](https://dev.mysql.com/doc/refman/8.4/en/timestamp-initialization.html)
 
 方案、固定预期、独立 Compose、SQL 初始化及执行工具首版已交付。用户从 VMware 虚拟机运行工具并提供完整 ZIP；AI 验收、分析、必要时修复及重跑，最后编写 RPT-06。成功归档后只销毁本轮自建的五个实例；失败时保留环境。尚未发生任何 MySQL 实际运行，不创建空报告或最终存储规范。
+
+
+## 13. 正式执行及验收记录
+
+2026-12-13 用户在 VMware 虚拟机执行，被测提交 a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd，归档 20261213T042926Z-242cebfe。12/12 基础组、384/384 记录、25/25 工具自测、四项真实归档故障注入通过；AI 独立复核证据、记录及输入哈希通过。正式结果、验证方式和限制见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。本节记录实际结果，前述方案及预期保留为历史设计。

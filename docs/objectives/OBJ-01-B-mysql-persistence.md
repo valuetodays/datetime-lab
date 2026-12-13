@@ -9,7 +9,7 @@
 | 英文名称 | MySQL Persistence Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | [OBJ-01-A](OBJ-01-A-java-application.md) |
-| 当前状态 | 待开始（[EXP-06 首版已交付](../experiments/EXP-06-mysql-native-time.md)，待实际执行） |
+| 当前状态 | 部分通过（B01～B08，8/49；[RPT-06](../reports/RPT-06-mysql-native-time.md)） |
 | 建议实验工程 | mysql-lab、jdbc-lab、spring-boot-lab |
 
 ## 2. 研究背景
@@ -199,9 +199,11 @@ MySQL System Time Zone 作为补充实验变量进行研究。
 
 具体参数取值及组合由实验方案进一步定义。
 
-## 9. 待实施实验清单
+## 9. 实验清单及进度
 
-### 9.1 MySQL 原生时间机制
+### 9.1 MySQL 原生时间机制（已验收）
+
+B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B49 待验证。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -434,7 +436,7 @@ MySQL System Time Zone、Docker 容器时区及其他环境变量作为后续扩
 | 编号 | 验收条件 |
 |---|---|
 | AC-B01 | OBJ-01-A 的正式验收测试仍然全部通过 |
-| AC-B02 | 完成 MySQL 原生时间机制研究 |
+| AC-B02 | 完成 MySQL 原生时间机制研究（EXP-06 的 B01～B08 已通过；字段类型 B09～B15 待验证） |
 | AC-B03 | 完成 JDBC 时间转换行为研究 |
 | AC-B04 | 完成 Java 与 MySQL 时间类型映射验证 |
 | AC-B05 | 完成持久化框架时间处理验证 |
