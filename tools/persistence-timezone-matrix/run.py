@@ -9,7 +9,7 @@ from datetime import datetime,timezone
 HERE=Path(__file__).resolve().parent
 sys.path.insert(1,str(HERE.parent/"mysql-timezone-matrix"))
 from core import ROOT,need,load_spec
-from transport import Live,Replay,redact,APP_PASSWORD
+from transport import Live,Replay,redact,APP_PASSWORD,ROOT_PASSWORD
 from model import manifest
 from engine import Engine
 spec=importlib.util.spec_from_file_location("exp06_helpers",HERE.parent/"mysql-timezone-matrix/run.py")
@@ -178,7 +178,7 @@ def run_slice():
         meta["before"]=snapshot()
         dump(archive/"manifest.json",manifest());shutil.copyfile(BASELINE,archive/"environment-baseline.json")
         meta["selftests"]=selftest(archive/"selftest.log")
-        d=Live(archive/"transcript.jsonl");os.environ["EXP09_PASSWORD"]=APP_PASSWORD
+        d=Live(archive/"transcript.jsonl");os.environ["EXP09_PASSWORD"]=APP_PASSWORD;os.environ["EXP09_ROOT_PASSWORD"]=ROOT_PASSWORD
         build(d,archive,True);actual=Engine(d,load_spec(),read(BASELINE),archive,True).execute()
         d.finish();meta["after"]=snapshot()
         need(old.comparable(meta["before"])==old.comparable(meta["after"]),"inputs changed")
@@ -186,7 +186,8 @@ def run_slice():
     except Exception as e:
         meta["error"]=redact(str(e));(archive/"execution-error.txt").write_text(redact(traceback.format_exc()),encoding="utf-8")
         if d and not d.log.closed:d.finish()
-    finally:os.environ.pop("EXP09_PASSWORD",None)
+    finally:
+        for k in ("EXP09_PASSWORD","EXP09_ROOT_PASSWORD","EXP09_OWNED_M01"):os.environ.pop(k,None)
     meta["endedUtc"]=datetime.now(timezone.utc).isoformat();dump(archive/"run.json",meta);seal(archive)
     result=verify(archive)
     if actual and result.get("coverage"):

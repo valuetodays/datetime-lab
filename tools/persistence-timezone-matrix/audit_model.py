@@ -74,3 +74,7 @@ def audit_keys():
             result.append(p+"-dynamic-insert")
     if len(result)!=len(set(result)):raise ValueError("duplicate audit key")
     return result
+
+LIFE_CONFIGS=("P01","P02","P03","P05")
+def lifecycle_batches():
+    return [{"jvm":j,"global":g,"prefix":prefix("life",j,g),"next":"-05:00" if g=="+08:00" else "+08:00"} for g in GLOBALS for j in JVM]

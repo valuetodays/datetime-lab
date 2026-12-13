@@ -9,9 +9,9 @@ from core import ROOT, need
 from scenario import Scenario, SQL_MODE
 from transport import APP_PASSWORD
 import specialties
-from audit_model import audit_batches,config_batches
+from audit_model import audit_batches,config_batches,lifecycle_batches
 
-MODULES={"mybatis":("mybatis-lab","NativeMain"),"mp":("mybatis-plus-lab","MpMain"),"pool":("connection-pool-lab","PoolMain"),"config":("connection-pool-lab","PoolConfigMain")}
+MODULES={"mybatis":("mybatis-lab","NativeMain"),"mp":("mybatis-plus-lab","MpMain"),"pool":("connection-pool-lab","PoolMain"),"config":("connection-pool-lab","PoolConfigMain"),"lifecycle":("connection-pool-lab","PoolLifecycleMain")}
 PKG="io.github.valuetodays.datetime.persistence."
 INPUT="persistence-lab/mybatis-lab/target/exp09-input.tsv"
 def parse(raw):
@@ -35,7 +35,7 @@ class Engine(Scenario):
         super().__init__(driver,spec,baseline)
         self.archive=archive;self.live=live;self.issues=[];self.values=defaultdict(set);self.ids=set()
         self.seen=set();self.cli=0;self.pool_count=0;self.batch=0
-        self.audit_count=0;self.audit_cli=0;self.config_count=0;self.config_cli=0
+        self.audit_count=0;self.audit_cli=0;self.config_count=0;self.config_cli=0;self.life_count=0;self.life_cli=0
     def check(self,condition,message):
         if not condition:self.issues.append(message)
     def statecheck(self,s,c):
@@ -165,6 +165,10 @@ class Engine(Scenario):
         return [Case(key+"-"+suffix,"POOL","pool",j,g,"K3","W01","T1","W",key+"-"+suffix) for suffix in ("polluted","new")]
     def execute(self):
         self.preflight();self.start("m01","UTC",True)
+        if self.live:
+            import os
+            need("m01" in self.driver.owned,"owned m01 required for lifecycle")
+            os.environ["EXP09_OWNED_M01"]="1"
         with self.connection() as admin:
             admin.exec("CREATE USER 'lab_exp09'@'%' IDENTIFIED BY '"+APP_PASSWORD+"'")
             admin.exec("GRANT SELECT, INSERT, UPDATE, DELETE ON datetime_lab.* TO 'lab_exp09'@'%'")
@@ -188,9 +192,11 @@ class Engine(Scenario):
                 if b["global"]==g:specialties.audit(self,b,cmd,parse)
             for b in config_batches():
                 if b["global"]==g:specialties.config(self,b,cmd,parse)
+            for b in lifecycle_batches():
+                if b["global"]==g:specialties.lifecycle(self,b,cmd,parse)
         need(self.seen=={a.key for a in cases} and self.pool_count==15 and self.cli==1932,"execution totals mismatch")
-        need(self.audit_count==15*24+17*17 and self.audit_cli==15*9+17*10 and self.config_count==54 and self.config_cli==228,"specialty totals mismatch")
+        need(self.audit_count==15*24+17*17 and self.audit_cli==15*9+17*10 and self.config_count==54 and self.config_cli==228 and self.life_count==60 and self.life_cli==360,"specialty totals mismatch")
         with self.connection() as admin:
             admin.exec("SET GLOBAL time_zone='SYSTEM'");self.state(admin,global_="SYSTEM")
         return {"coverage":True,"correctness":not self.issues,"consistency":all(len(v)==1 for v in self.values.values()),
-                "issues":self.issues,"counts":{"cases":len(self.seen),"batches":self.batch,"cli":self.cli,"pool":self.pool_count,"audit":self.audit_count,"auditCli":self.audit_cli,"config":self.config_count,"configCli":self.config_cli}}
+                "issues":self.issues,"counts":{"cases":len(self.seen),"batches":self.batch,"cli":self.cli,"pool":self.pool_count,"audit":self.audit_count,"auditCli":self.audit_cli,"config":self.config_count,"configCli":self.config_cli,"lifecycle":self.life_count,"lifecycleCli":self.life_cli}}

@@ -25,7 +25,7 @@
 | [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 已验收 | [RPT-06](reports/RPT-06-mysql-native-time.md)：12/12 基础组、384/384 正式记录、25/25 自测 |
 | [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 已验收 | [RPT-07](reports/RPT-07-mysql-field-types.md)：12/12组、2090写、11984读、25/25自测、10/10故障注入 |
 | [EXP-08](experiments/EXP-08-jdbc-native-time.md) | B16～B24 | jdbc-lab | 已验收 | [RPT-08](reports/RPT-08-jdbc-native-time.md)：7457键、15环境、12 NEG、13注入 |
-| [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 实施中（核心批次） | [独立预期](experiments/EXP-09-persistence-framework-time-expectations.md)；未执行 |
+| [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 实施中（核心与时间/连接专项） | [独立预期](experiments/EXP-09-persistence-framework-time-expectations.md)；未执行 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -82,7 +82,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.2 当前阶段：EXP-09 / B25～B31
 
-[正式设计稿](experiments/EXP-09-persistence-framework-time.md) / [独立预期](experiments/EXP-09-persistence-framework-time-expectations.md)。2026-12-13 用户确认 D01～D06：独立 persistence-lab 三模块、MyBatis 3.5.19/MP 3.5.19/MyBatis-Spring 3.0.6/HikariCP 6.3.3，保留原 Boot/Connector/J/环境；G01～G10，K3 15环境全覆盖，K1/K2 定向补充，连接初始化/复用/污染/失效/重建。设计级 G09 540写2700读核心，补充后756写3006读；G04独立180写900读；专项完整 manifest 待实现前冻结。用户已确认正式方案并授权实现。第一批新增 persistence-lab 三模块、独立 Python 模型与工具：G09 756写3006读、G04普通样本180写900读（共4842框架键），15组单池复用/污染/softEvict探针、双CLI观察1932行，18类阶段性故障注入。版本待实际依赖解析；AI环境缺 Maven/依赖网络，尚未完成真实编译/运行。见 [工具README](../tools/persistence-timezone-matrix/README.md) 的缺项。无参数正式入口明确拒绝，core-slice 仅 SLICE_PASS，不能通过 B 项。下一步 AI 补齐正式 G01～G10 专项、完整 manifest、证据/故障注入及审查，然后才交付用户真实执行；当前不要求用户执行。B25～31 未验收，累计仍24/49。
+[正式设计稿](experiments/EXP-09-persistence-framework-time.md) / [独立预期](experiments/EXP-09-persistence-framework-time-expectations.md)。2026-12-13 用户确认 D01～D06：独立 persistence-lab 三模块、MyBatis 3.5.19/MP 3.5.19/MyBatis-Spring 3.0.6/HikariCP 6.3.3，保留原 Boot/Connector/J/环境；G01～G10，K3 15环境全覆盖，K1/K2 定向补充，连接初始化/复用/污染/失效/重建。设计级 G09 540写2700读核心，补充后756写3006读；G04独立180写900读；专项完整 manifest 待实现前冻结。用户已确认正式方案并授权实现。第一批新增 persistence-lab 三模块、独立 Python 模型与工具：G09 756写3006读、G04普通样本180写900读（共4842框架键），15组单池复用/污染/softEvict探针、双CLI观察1932行，18类阶段性故障注入。版本待实际依赖解析；AI环境缺 Maven/依赖网络，尚未完成真实编译/运行。见 [工具README](../tools/persistence-timezone-matrix/README.md) 的缺项。无参数正式入口明确拒绝，core-slice 仅 SLICE_PASS，不能通过 B 项。第二批补充 G05/G06 应用与DB时间（32批、649行/拒绝键、305 CLI行），G07 九配置含preserve=false及无marker对照（54配置、228 CLI行），G08 15环境×4策略 Global切换/KILL重建（60场景、360 CLI行），另双池污染/检查/恢复与init失败，19归档注入（增加FILL_EVENT）。均待构建、实测和独立复核。下一步补齐 G01/G02/G03/G04边界、完整NEG/manifest/无代理对照及证据审查，然后才交付用户真实执行；当前不要求用户执行。B25～31 未验收，累计仍24/49。
 
 ## 6. 重要历史代码及报告提交
 

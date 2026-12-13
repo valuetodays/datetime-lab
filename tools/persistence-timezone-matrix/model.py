@@ -123,9 +123,9 @@ def generate():
     if Counter((a.group,a.op) for a in cases)!=Counter({("G09","W"):756,("G09","R"):3006,("G04","W"):180,("G04","R"):900}):raise ValueError("matrix count")
     return cases
 def manifest():
-    from audit_model import audit_batches,audit_keys,config_batches,CONFIGS
+    from audit_model import audit_batches,audit_keys,config_batches,CONFIGS,lifecycle_batches,LIFE_CONFIGS
     return {"scope":"exp09-core-slice-v2","cases":[asdict(a) for a in generate()],
-            "auditBatches":audit_batches(),"auditKeys":audit_keys(),"configBatches":config_batches(),"configs":list(CONFIGS),
+            "auditBatches":audit_batches(),"auditKeys":audit_keys(),"configBatches":config_batches(),"configs":list(CONFIGS),"lifecycleBatches":lifecycle_batches(),"lifecycleConfigs":list(LIFE_CONFIGS),
             "pool":[{"jvm":j,"global":g,"id":"pool-%d-%d"%(JVM.index(j),GLOBALS.index(g))} for g in GLOBALS for j in JVM],
             "formalAcceptance":False}
 def contract(c):

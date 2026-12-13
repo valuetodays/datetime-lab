@@ -224,3 +224,60 @@ def config(e,b,cmd,parse):
                 wanted=expected_rows[key];display=datetime.fromtimestamp(wanted,zone(z)).strftime("%Y-%m-%d %H:%M:%S")+".000000"
                 e.check(Decimal(ep)==wanted and field==display,"config CLI "+key+" "+z+" "+ep+" != "+str(wanted));e.config_cli+=1
             need(seen==set(expected_rows),"config CLI missing keys")
+
+def lifecycle(e,b,cmd,parse):
+    j,g,p,n=(b[k] for k in ("jvm","global","prefix","next"))
+    events=parse(e.command(cmd("lifecycle",j,p,g),timeout=180)["stdout"])
+    need(events[0][0]=="LIFE_ENV" and events[-1]==("LIFE_BATCH_END",[p]),"lifecycle boundaries")
+    check_env(events[0][1],j)
+    i=1;expected={}
+    def state(key,label,global_,created_global):
+        nonlocal i
+        k,v=events[i];need(k=="CONFIG_STATE" and v[:2]==[key,label] and len(v)==17 and v[-1]=="initial","lifecycle state "+label)
+        c,s,raw,force,preserve,w=config_state(strategy,j,created_global)
+        check_state(e,v[2:-1],global_,s,c,raw,force,preserve)
+        i+=1;return v[2]
+    def admin(key,sql,wanted):
+        nonlocal i
+        k,v=events[i];need(k=="ADMIN" and v[:3]==[key,sql,"0"] and v[3].strip()==wanted,"lifecycle admin evidence "+sql)
+        i+=1
+    def roundtrip(key,stage,created_global):
+        nonlocal i
+        row=key+"-"+stage
+        need(events[i]==("CONFIG_BIND",[row,"com.mysql.cj.jdbc.ClientPreparedStatement","TIMESTAMP",iso(T)]) and events[i+1]==("CONFIG_READ",[row,iso(T)]),"lifecycle roundtrip "+row)
+        i+=2;expected[row]=config_epoch(strategy,j,created_global,"T1")
+    for strategy in LIFE_CONFIGS:
+        key=p+"-"+strategy
+        old=state(key,"old-before",g,g)
+        need(old not in e.ids,"old connection id reused");e.ids.add(old)
+        query="SELECT COUNT(*) FROM information_schema.processlist WHERE ID="+old
+        admin(key,query,"1");admin(key,"SET GLOBAL time_zone='"+n+"'","")
+        need(state(key,"old-after",n,g)==old,"old session not retained")
+        roundtrip(key,"old",g)
+        second=state(key,"new",n,n)
+        need(second not in e.ids,"not a new physical connection");e.ids.add(second);roundtrip(key,"new",n)
+        admin(key,"KILL CONNECTION "+old,"")
+        for _ in range(30):
+            k,v=events[i];need(k=="ADMIN" and v[:3]==[key,query,"0"] and v[3].strip() in ("0","1"),"kill poll evidence")
+            i+=1
+            if v[3].strip()=="0":break
+        else:need(False,"old connection not absent")
+        k,v=events[i];need(k=="KILLED_ERROR" and v[0]==key and len(v)==2,"killed connection did not fail")
+        e.check(any(x.startswith("08") and len(x)==5 for x in v[1].split("|")),"expected SQLState connection exception "+v[1]);i+=1
+        replacement=state(key,"replacement",n,n)
+        need(replacement not in e.ids,"replacement is not a new physical id");e.ids.add(replacement)
+        roundtrip(key,"replacement",n)
+        admin(key,"SET GLOBAL time_zone='"+g+"'","")
+        need(events[i]==("LIFE_END",[key]),"lifecycle case incomplete");i+=1
+        e.life_count+=1
+    need(i==len(events)-1,"extra lifecycle events")
+    with e.connection() as cli:
+        for z in ("+00:00","+08:00"):
+            e.set_zone(cli,z);e.state(cli,z,g)
+            data,_,_=cli.query("SELECT id,CAST(v AS CHAR),CAST(UNIX_TIMESTAMP(v) AS CHAR) FROM exp09_config WHERE id LIKE '"+p+"-%' ORDER BY id")
+            seen=set()
+            for line in data:
+                key,field,ep=line.split("\t");need(key in expected and key not in seen,"lifecycle CLI extra/duplicate");seen.add(key)
+                wanted=expected[key];display=datetime.fromtimestamp(wanted,zone(z)).strftime("%Y-%m-%d %H:%M:%S")+".000000"
+                e.check(Decimal(ep)==wanted and field==display,"lifecycle CLI "+key);e.life_cli+=1
+            need(seen==set(expected),"lifecycle CLI missing keys")

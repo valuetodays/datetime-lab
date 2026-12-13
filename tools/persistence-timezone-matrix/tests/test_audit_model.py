@@ -36,3 +36,6 @@ class AuditModelTest(unittest.TestCase):
     def test_dst_offset(self):
         self.assertEqual(config_epoch("P01","America/New_York","+00:00","T1"),seconds(T)-18000)
         self.assertEqual(config_epoch("P01","America/New_York","+00:00","T2"),seconds(dt("T2"))-14400)
+    def test_lifecycle(self):
+        self.assertEqual(len(lifecycle_batches()),15)
+        for b in lifecycle_batches():self.assertNotEqual(b["global"],b["next"])
