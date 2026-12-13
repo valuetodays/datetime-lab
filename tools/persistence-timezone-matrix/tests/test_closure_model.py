@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import unittest
 from closure_model import ROWS,POOL_KEYS,PROTOCOLS,batches,manifest,E,POLLUTED
 from datetime import datetime,timezone

@@ -44,3 +44,15 @@ python3 tools/persistence-timezone-matrix/supplement_run.py && python3 tools/per
 ```
 
 第一段仅执行补充专项，输出 SUPPLEMENT_PASS 或 FAIL。仅第一段退出码为0（包括成功清理）才执行第二段；第二段同一提交回归候选核心并输出 CANDIDATE_PASS 或 FAIL。分别上传 ZIP、完整终端、cleanup JSON（如有）。失败时保留本次实验资源，不手动删除或改预期。补充版离线验证：`python3 tools/persistence-timezone-matrix/supplement_run.py verify <archive-directory>`，须原被测 HEAD 与干净工作树。没有实际运行前不宣称通过；不自动提升 B25～31。
+
+## AC02/04/09/15 定向收尾
+
+同提交 f2c2038 的补充/核心回归均已实际通过；[第二次审查](candidate-run-02.md) 确认14项AC满足、4项待补证。[收尾冻结预期](closure-expectations.md) 和独立 closure_run.py 仅补四项证据，不扩大目标。
+
+```bash
+python3 tools/persistence-timezone-matrix/closure_run.py && \
+python3 tools/persistence-timezone-matrix/supplement_run.py && \
+python3 tools/persistence-timezone-matrix/run.py
+```
+
+先验证收尾，成功清理后才运行同最终HEAD的两段原矩阵回归。三个独立ZIP及cleanup JSON全部保留；失败即停止，提交失败原档。未真实执行前不宣称通过。RPT-09须全部正式AC复核后签发。

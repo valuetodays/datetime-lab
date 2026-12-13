@@ -37,7 +37,7 @@ class Closure(Scenario):
         need(len(sql)==1 and len(execs)==1 and execs[0][2]==expected,"actual statement class/SQL "+key)
         if column:self.check(column in sql[0],"SQL column "+key)
         wanted="READ" if read else "BIND"
-        matching=[v for v in rows if v[0]==wanted and v[1]==method and (v[3]=="v" if read else v[3]=="2")]
+        matching=[v for v in rows if v[0]==wanted and v[1]==method and (v[3].lower()=="v" if read else v[3]=="2")]
         need(len(matching)==1,"missing/extra actual method "+key+" "+method)
         return matching[0]
     def native(self,b,events):
