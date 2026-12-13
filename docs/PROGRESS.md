@@ -23,6 +23,7 @@
 | [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 已验收 | [RPT-04](reports/RPT-04-java-time-boundaries.md)：225/225（含回归），114 个新增 RESULT 一致 |
 | [EXP-05](experiments/EXP-05-java-timezone-automation.md) | A30～A34 | 两工程及独立工具 | 已验收 | [RPT-05](reports/RPT-05-java-timezone-automation.md)：300/300 Java、38/38 Python、990 RESULT 一致 |
 | [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 已验收 | [RPT-06](reports/RPT-06-mysql-native-time.md)：12/12 基础组、384/384 正式记录、25/25 自测 |
+| [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 方案待审核 | [独立预期](experiments/EXP-07-mysql-field-types-expectations.md)，尚未实现/执行 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -49,9 +50,9 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 - 验收后已同步 mysql-lab README、environment-baseline.json、自动化工具 README 及 EXP-06 方案中的遗留状态。此为文档/元数据更新，不修改实验逻辑；受控输入哈希已随文档变化，历史归档复验仍使用原始被测提交 `a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd`。
 
-## 5. 协作交接：下一阶段 EXP-07 方案讨论
+## 5. 协作交接：EXP-07 正式方案待审核
 
-下一步共同确定 B09～B15（MySQL 字段类型）的范围、显式写入/读取样本、跨 Session、精度与边界、独立预期和验收标准，再编写正式 EXP-07 方案。优先复用现有 MySQL 8.4.11 固定环境；不重跑已验收 EXP-06，除非后续需要针对性回归。用户保存正式 ZIP；当前无需重新启动 MySQL。OBJ-01 整体仍未完成。
+已编写 [EXP-07 方案](experiments/EXP-07-mysql-field-types.md) 与 [独立预期](experiments/EXP-07-mysql-field-types-expectations.md)，基线 40178e47935d17dc568521ad0ddc8e11c3a061e4。覆盖 B09～B15，复用 12 组环境、6×6 Writer/Reader、独立精度/边界/SQL mode/DST 专项。主矩阵1896写入行、11376跨连接读键；其余专项独立计数。所有预期均为待验证假设；文档明确探索范围。下一步用户审核方案及预期，确认后 AI 实现 SQL、专属预期清单、自动化与自测。尚未实现或运行 EXP-07，用户当前无需执行命令；EXP-06 既有验收不变，OBJ-01-B 仍为8/49。
 
 ## 6. 重要历史代码及报告提交
 
@@ -82,6 +83,6 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06（B01～B08）已验收。请读取 OBJ-01-B、RPT-06、EXP-06 及相关研究文档，确认 HEAD，接续 EXP-07（B09～B15：MySQL 字段类型）的方案讨论，暂不实现代码，不重做已验收实验。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06（B01～B08）已验收。请读取 OBJ-01-B、RPT-06、EXP-06、EXP-07 正式方案与独立预期，确认 HEAD 及用户审核状态；未确认前不实现代码，不重做已验收实验。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。

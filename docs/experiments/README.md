@@ -8,3 +8,4 @@
 | EXP-04 | [Java 时间边界条件](EXP-04-java-time-boundaries.md) | OBJ-01-A / A23～A29 | 五种指定时区矩阵通过，详见 [RPT-04](../reports/RPT-04-java-time-boundaries.md) |
 | EXP-05 | [Java 多 JVM 时区自动化及综合验收](EXP-05-java-timezone-automation.md) | OBJ-01-A / A30～A34 | 已验收，详见 [RPT-05](../reports/RPT-05-java-timezone-automation.md) |
 | EXP-06 | [MySQL 原生时间机制](EXP-06-mysql-native-time.md) | OBJ-01-B / B01～B08 | 已验收，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md) |
+| EXP-07 | [MySQL 原生字段类型与时间语义](EXP-07-mysql-field-types.md)（[独立预期](EXP-07-mysql-field-types-expectations.md)） | OBJ-01-B / B09～B15 | 方案待用户审核，尚未实现/执行 |
