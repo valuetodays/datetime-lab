@@ -7,8 +7,8 @@ from supplement_model import *
 class SupplementModelTest(unittest.TestCase):
     def test_counts(self):
         b=batches()
-        self.assertEqual(len(b),15)
-        self.assertEqual(sum(len(expected_rows(x)) for x in b),143)
+        self.assertEqual(len(b),18)
+        self.assertEqual(sum(len(expected_rows(x)) for x in b),215)
         self.assertEqual(sum(len(expected_rows(x)) for x in b if x["mode"]=="configs"),108)
     def test_calendar(self):
         self.assertEqual(cal_epoch("UTC","T1"),1798738200)

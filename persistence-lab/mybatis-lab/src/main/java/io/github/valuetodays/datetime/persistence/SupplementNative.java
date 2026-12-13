@@ -71,9 +71,39 @@ public final class SupplementNative {
             }
         }
     }
+    static void representative(String prefix)throws Exception{
+        if(!prefix.matches("[a-z0-9-]+"))throw new IllegalArgumentException("prefix");
+        for(String k:new String[]{"K1","K2","K3"}){
+            var ds=new UnpooledDataSource("com.mysql.cj.jdbc.Driver",Evidence.URL,Evidence.props(k));
+            try(SqlSession s=MatrixMain.factory(Trace.dataSource(ds)).openSession(true)){
+                Connection c=s.getConnection();
+                Evidence.emit("SUP_REP_STATE",k,String.join("|",Evidence.state(c)));
+                for(String method:new String[]{"mapper","raw"})for(String col:new String[]{"ts6","dt6"})for(String sample:new String[]{"2026-12-31T17:30:00Z","2026-07-01T17:30:00Z"}){
+                    String id=prefix+"-"+k+"-"+method+"-"+col+(sample.contains("-12-")?"-T1":"-T2");Instant t=Instant.parse(sample);
+                    Trace.begin(id+"-W");
+                    try{
+                        if(method.equals("mapper")){
+                            if(s.insert("matrix.wW01"+col,MatrixMain.params(id,t))!=1)throw new SQLException("insert count");
+                        }else try(PreparedStatement q=c.prepareStatement("INSERT INTO exp09_matrix(id,"+col+") VALUES (?,?)")){
+                            q.setString(1,id);q.setTimestamp(2,Timestamp.from(t));if(q.executeUpdate()!=1)throw new SQLException("insert count");
+                        }
+                    }finally{Trace.end();}
+                    Object v;Trace.begin(id+"-R");
+                    try{
+                        if(method.equals("mapper")){
+                            NativeMain.Value x=s.selectOne("matrix.rW01"+col,MatrixMain.params(id,t));if(x==null)throw new SQLException("missing row");v=x.getValue();
+                        }else try(PreparedStatement q=c.prepareStatement("SELECT "+col+" AS v FROM exp09_matrix WHERE id=?")){
+                            q.setString(1,id);try(ResultSet r=q.executeQuery()){if(!r.next())throw new SQLException("missing row");v=r.getTimestamp("v").toInstant();if(r.next())throw new SQLException("extra row");}
+                        }
+                    }finally{Trace.end();}
+                    Evidence.emit("SUP_REP_VALUE",id,Evidence.norm(v));
+                }
+            }
+        }
+    }
     public static void main(String[] a)throws Exception{
-        if(a.length!=1)throw new IllegalArgumentException("registry or calendar");env();
-        switch(a[0]){case "registry"->registry();case "calendar"->calendar();default->throw new IllegalArgumentException(a[0]);}
+        if(a.length==0||a.length>2)throw new IllegalArgumentException("registry/calendar/representative");env();
+        switch(a[0]){case "registry"->registry();case "calendar"->calendar();case "representative"->{if(a.length!=2)throw new IllegalArgumentException("prefix");representative(a[1]);}default->throw new IllegalArgumentException(a[0]);}
         Evidence.emit("SUP_END",a[0]);
     }
 }

@@ -8,14 +8,14 @@ from transport import APP_PASSWORD
 from engine import parse
 from specialties import check_env,check_state
 from audit_model import CONFIGS,config_state
-from model import PATHS,dt,seconds,iso,zone_match
+from model import PATHS,dt,seconds,iso,zone_match,zone
 from supplement_model import batches,expected_rows,manifest,ZONES,cal_key
 
 PKG="io.github.valuetodays.datetime.persistence."
 T="2026-12-31T17:30:00Z";U="2026-12-31T17:31:00Z"
 def command(b):
     mod=b["module"];cp=f"persistence-lab/{mod}/target/classes:persistence-lab/{mod}/target/dependency/*"
-    return ["java","-Duser.timezone="+b["jvm"],"-cp",cp,PKG+b["main"],b["mode"]]+([] if b["main"]=="SupplementNative" else [b["prefix"]])
+    return ["java","-Duser.timezone="+b["jvm"],"-cp",cp,PKG+b["main"],b["mode"]]+([] if b["main"]=="SupplementNative" and b["mode"]!="representative" else [b["prefix"]])
 def state(v):return v.split("|")
 def grouped(events):
     data=defaultdict(list);traces=defaultdict(list)
@@ -65,6 +65,17 @@ class Supplement(Scenario):
             self.check(any(v[0]=="BIND" and v[1]=="setTimestamp" and v[7]=="UTC" for v in w),"explicit write Calendar")
             self.check(any(v[0]=="READ" and v[1]=="getTimestamp" and v[7]=="UTC" for v in r),"explicit read Calendar")
         self.counts["calendar"]+=len(rows)
+    def representative(self,d,t,b):
+        p,j,g=b["prefix"],b["jvm"],b["global_"]
+        need(set(d)=={"SUP_REP_STATE","SUP_REP_VALUE"} and [v[0] for v in d["SUP_REP_STATE"]]==["K1","K2","K3"],"representative state keys")
+        for k,raw in d["SUP_REP_STATE"]:
+            c,s,prop,force={"K1":(g,g,"SERVER","false"),"K2":(j,j,"LOCAL","true"),"K3":("UTC","UTC","UTC","true")}[k]
+            self.fresh(self.st(raw,g,s,c,prop,force))
+        keys=list(expected_rows(b));need([v[0] for v in d["SUP_REP_VALUE"]]==keys and set(t)=={k+"-"+op for k in keys for op in ("W","R")},"representative trace coverage")
+        for key,actual in d["SUP_REP_VALUE"]:
+            self.check(actual==iso(dt(key[-2:])),"representative readback "+key)
+            self.trace(t,key+"-W","setTimestamp");self.trace(t,key+"-R","getTimestamp",True)
+        self.counts["representative"]+=len(keys)
     def mp(self,d,t,b):
         mode,p,g=b["mode"],b["prefix"],b["global_"]
         need(len(d["SUP_STATE"])==len(d["SUP_END_STATE"])==1 and d["SUP_STATE"]==d["SUP_END_STATE"] and d["SUP_STATE"][0][0]==mode,"MP state changed")
@@ -156,6 +167,21 @@ class Supplement(Scenario):
     def observe(self,b):
         rows=expected_rows(b);mode=b["mode"]
         if not rows:return
+        if mode=="representative":
+            for z in ("+00:00","+08:00"):
+                with self.connection() as cli:
+                    self.set_zone(cli,z);self.state(cli,z,b["global_"])
+                    raw,_,_=cli.query("SELECT id,CAST(ts6 AS CHAR),CAST(dt6 AS CHAR),CAST(UNIX_TIMESTAMP(ts6) AS CHAR) FROM exp09_matrix WHERE id LIKE '"+b["prefix"]+"-%' ORDER BY id")
+                    seen=set()
+                    for line in raw:
+                        key,ts,local,epoch=line.split("\t");need(key in rows and key not in seen,"representative CLI key");seen.add(key)
+                        k,method,col,sample=key[len(b["prefix"])+1:].split("-");x=dt(sample)
+                        c={"K1":b["global_"],"K2":b["jvm"],"K3":"UTC"}[k]
+                        if col=="ts6":self.check(ts==x.astimezone(zone(z)).strftime("%Y-%m-%d %H:%M:%S")+".000000" and local=="NULL" and Decimal(epoch)==rows[key],"representative TS "+key)
+                        else:self.check(ts=="NULL" and epoch=="NULL" and local==x.astimezone(zone(c)).strftime("%Y-%m-%d %H:%M:%S")+".000000","representative DT "+key)
+                        self.counts["cli"]+=1
+                    need(seen==set(rows),"representative CLI missing rows")
+            return
         col,table=("h_calendar","exp09_core") if mode=="calendar" else ("v","exp09_s_epoch") if mode=="epoch" else ("created_at","exp09_s_audit") if mode=="audit" else ("v","exp09_config") if mode in ("dual","natural") else ("v_instant","exp09_core")
         for z in ("+00:00","+08:00"):
             with self.connection() as cli:
@@ -184,11 +210,12 @@ class Supplement(Scenario):
             a.exec("GRANT SELECT, INSERT, UPDATE, DELETE ON datetime_lab.* TO 'lab_exp09'@'%'")
             a.query("SHOW GRANTS FOR 'lab_exp09'@'%'")
             a.exec("CREATE TABLE exp09_core(id VARCHAR(128) PRIMARY KEY,"+",".join(v[0]+" "+v[1]+" NULL" for v in PATHS.values())+") ENGINE=InnoDB")
+            a.exec("CREATE TABLE exp09_matrix(id VARCHAR(128) PRIMARY KEY,ts6 TIMESTAMP(6) NULL,dt6 DATETIME(6) NULL)")
             a.exec("CREATE TABLE exp09_config(id VARCHAR(128) PRIMARY KEY,v TIMESTAMP(6) NOT NULL)")
             a.exec("CREATE TABLE exp09_s_date(id VARCHAR(128) PRIMARY KEY,day DATE NOT NULL)")
             a.exec("CREATE TABLE exp09_s_epoch(id VARCHAR(128) PRIMARY KEY,v BIGINT)")
             a.exec("CREATE TABLE exp09_s_audit(id VARCHAR(128) PRIMARY KEY,created_at TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6),created_local DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6))")
-            for table in ("exp09_core","exp09_config","exp09_s_date","exp09_s_epoch","exp09_s_audit"):a.query("SHOW CREATE TABLE "+table)
+            for table in ("exp09_core","exp09_matrix","exp09_config","exp09_s_date","exp09_s_epoch","exp09_s_audit"):a.query("SHOW CREATE TABLE "+table)
             a.exec("INSERT INTO exp09_s_date VALUES('seed','2027-01-01')")
             v,_=a.row("SELECT CAST(day AS CHAR) FROM exp09_s_date WHERE id='seed'");need(v==["2027-01-01"],"date seed")
         for b in batches():
@@ -202,6 +229,6 @@ class Supplement(Scenario):
             if mode in ("epoch","audit"):self.mp(d,t,b)
             else:getattr(self,mode)(d,t,b)
             self.observe(b);self.counts["batches"]+=1
-        need(dict(self.counts)=={"registry":6,"batches":15,"calendar":12,"cli":286,"global":9,"sameTable":9,"poolMapped":108,"dual":6,"natural":2},"supplement counts "+str(dict(self.counts)))
+        need(dict(self.counts)=={"registry":6,"batches":18,"calendar":12,"cli":430,"global":9,"sameTable":9,"poolMapped":108,"dual":6,"representative":72,"natural":2},"supplement counts "+str(dict(self.counts)))
         with self.connection() as a:a.exec("SET GLOBAL time_zone='SYSTEM'");self.state(a,global_="SYSTEM")
         return {"coverage":True,"correctness":not self.issues,"consistency":all(len(v)==1 for v in self.groups.values()),"issues":self.issues,"counts":dict(self.counts),"observations":self.observations}
