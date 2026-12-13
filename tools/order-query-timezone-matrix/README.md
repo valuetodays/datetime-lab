@@ -32,3 +32,8 @@ python3 tools/order-query-timezone-matrix/run.py manifest --matrix --full-json
 positive-matrix/positive-slice --sha256 <共同预审的对应清单哈希> 仍为非正式模式；verify-matrix/verify-slice <原归档解压目录> 只能在同一被测HEAD复验。fault-suite <原完整成功矩阵归档解压目录> 需在独立审查后运行，外置报告不改原归档。recover_failed.py <失败ZIP> --sha256 <原ZIP哈希> 仅适用明确保留且拥有m01的失败运行，不手工清理其他资源。
 
 正式candidate入口尚未开放；必须先通过prepare并独立审查清单、修复可能的构建/模型缺陷、确认容量及证据覆盖、冻结具体哈希。AI沙箱Java21、无Maven、GitHub直接DNS失败，未实跑仓库Python/Java/MySQL或28种真实归档变异，不能以编写代码代替实测。
+
+
+### 2026-12-13 preparation review and pilot gate
+
+Preparation passed at ec9a9e0; independent evidence review: [preparation-review](preparation-review.md). Full review manifest SHA-256 `2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a`. Next action: run `python3 tools/order-query-timezone-matrix/run.py pilot --sha256 2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a` in the fixed VM. This is a real database pilot (one environment, all logical corpus, 3 storage contracts); `PILOT_PASS` is not formal acceptance. Send ZIP, cleanup JSON and terminal output. Do not run full matrix/fault-suite until pilot evidence/capacity reviewed. No final freeze or acceptance yet. Current B01–35 only.

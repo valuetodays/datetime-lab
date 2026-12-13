@@ -134,3 +134,8 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 > 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际HEAD、README、AGENTS、PROGRESS、OBJ-01-B、RPT-05～10及EXP-11正式方案/独立预期。A01～34与B01～35已验收，EXP-11仅B36～38，研究决策与方案已确认，第四阶段实现已提交；先读工具README及覆盖审查，补齐缺项并冻结完整清单后才正式执行。未验收B36～49，不重做已验收实验，不提前制定最终规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
+
+
+### 2026-12-13 preparation review and pilot gate
+
+Preparation passed at ec9a9e0; independent evidence review: [preparation-review](../tools/order-query-timezone-matrix/preparation-review.md). Full review manifest SHA-256 `2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a`. Next action: run `python3 tools/order-query-timezone-matrix/run.py pilot --sha256 2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a` in the fixed VM. This is a real database pilot (one environment, all logical corpus, 3 storage contracts); `PILOT_PASS` is not formal acceptance. Send ZIP, cleanup JSON and terminal output. Do not run full matrix/fault-suite until pilot evidence/capacity reviewed. No final freeze or acceptance yet. Current B01–35 only.

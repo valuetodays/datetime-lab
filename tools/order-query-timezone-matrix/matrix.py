@@ -46,6 +46,8 @@ def check_partitions(data,actual,check,role):
               "actual partition "+role+"/"+q["key"])
 
 class Matrix(Engine):
+    jvm_axes=JVM
+    global_axes=GLOBALS
     def __init__(self,*args):
         super().__init__(*args)
         self.groups_seen=set()
@@ -158,11 +160,12 @@ class Matrix(Engine):
         if x[0]!=sig:self.consistency=False
     def execute(self):
         self.start_lab();self.probe_named()
-        for ji,jvm in enumerate(JVM):
-            for gi,g in enumerate(GLOBALS):
+        for ji,jvm in enumerate(self.jvm_axes):
+            for gi,g in enumerate(self.global_axes):
                 self.group=f"j{ji}g{gi}"
                 need(self.group not in self.groups_seen,"duplicate group")
                 self.groups_seen.add(self.group)
+                if self.live:print("EXP-11 environment",self.group,jvm,g,"seed",flush=True)
                 self.set_environment(g);self.seed()
                 special_payload=app_wire(self.data,self.run_id,self.group)
                 special_path=INPUT.replace("slice",self.group+"-app")
@@ -170,6 +173,7 @@ class Matrix(Engine):
                 if self.live:
                     (ROOT/special_path).write_bytes(special_payload);special_archive.write_bytes(special_payload)
                 else:need(special_archive.read_bytes()==special_payload,"APP wire drift "+self.group)
+                if self.live:print("EXP-11",self.group,"application writes, full reads and precision",flush=True)
                 special_event=self.command(["java","-Duser.timezone="+jvm,"-cp",CP,SPECIAL_MAIN,special_path,self.run_id+"-"+self.group+"-"],timeout=1800)
                 special_ids,signatures,special_issues=verify_special(special_event["stdout"],self.data,self.run_id,self.group,jvm,g,self.uuid,self.external_ids|self.identity_groups)
                 self.identity_groups.update(special_ids)
@@ -180,7 +184,9 @@ class Matrix(Engine):
                 if self.live:
                     (ROOT/path).write_bytes(payload);archived.write_bytes(payload)
                 else:need(archived.read_bytes()==payload,"wire drift "+self.group)
+                if self.live:print("EXP-11",self.group,"independent CLI queries",flush=True)
                 cli=self.observe(requests)
+                if self.live:print("EXP-11",self.group,"Java mapper and JDBC queries",flush=True)
                 event=self.command(["java","-Duser.timezone="+jvm,"-cp",CP,MAIN,path],timeout=1800)
                 values,issues=verify_batch(event["stdout"],requests,jvm,g,self.uuid,self.external_ids | self.identity_groups)
                 # IDs are extracted from real STATE events, and must not be reused by later groups.
@@ -189,6 +195,7 @@ class Matrix(Engine):
                 need(len(ids)==2 and not (ids & self.identity_groups),"JVM reader identity reuse")
                 self.identity_groups.update(ids)
                 self.issues.extend(self.group+" "+x for x in issues)
+                if self.live:print("EXP-11",self.group,"MySQL grouping",flush=True)
                 grouped=self.grouping(requests)
                 for key,roles in values.items():
                     q,s,_=requests[key]
@@ -212,6 +219,7 @@ class Matrix(Engine):
                             else:m,n=cli[key,role]
                             observed[q["key"]]=(m,n)
                         check_partitions(self.data,observed,self.check,self.group+"/"+s+"/"+role)
+                if self.live:print("EXP-11",self.group,"negative controls and final observation",flush=True)
                 self.negative_controls(jvm)
                 self.observe(requests,query=False)
                 # Never clear a group with known evidence/semantic failure. Retain its actual rows for diagnosis.
@@ -220,11 +228,18 @@ class Matrix(Engine):
                             "counts":dict(self.data["counts"],completedEnvironments=len(self.groups_seen)),"issues":self.issues+["failed group retained "+self.group]}
                 self.clear_group()
         self.set_environment("SYSTEM")
-        need(len(self.groups_seen)==15,"environment coverage")
+        groups=len(self.jvm_axes)*len(self.global_axes)
+        combos=groups*len(CONTRACTS)
+        need(len(self.groups_seen)==groups,"environment coverage")
         n=self.data["counts"]
-        need(len(self.same_wrong)==45,"NEG14 physical coverage")
+        need(len(self.same_wrong)==combos,"NEG14 physical coverage")
         wrong_values={(ids,count) for _,ids,count in self.same_wrong}
         need(wrong_values=={(("B","C","D"),3)},"NEG14 consistency and wrong members")
-        need(len(self.equal)==4*n["logicalQueries"]+n["logicalReportsB"]+9 and all(x[1]==45 for x in self.equal.values()),"45-way actual equivalence coverage")
+        need(len(self.equal)==4*n["logicalQueries"]+n["logicalReportsB"]+9 and all(x[1]==combos for x in self.equal.values()),"actual equivalence coverage")
         return {"coverage":True,"correctness":not self.issues,"consistency":self.consistency,
-                "counts":dict(n,negativeSameWrong=45),"negativeSameWrong":{"correctness":False,"consistency":True},"issues":self.issues}
+                "counts":dict(n,executedEnvironments=groups,executedStorageCombinations=combos,negativeSameWrong=combos),"negativeSameWrong":{"correctness":False,"consistency":True},"issues":self.issues}
+
+class Pilot(Matrix):
+    """One full logical corpus, UTC JVM/+00 global; never a 45-combination candidate."""
+    jvm_axes=JVM[:1]
+    global_axes=GLOBALS[:1]

@@ -24,3 +24,8 @@
 freeze.py中的语义键是确定性业务检查点，不是SQL数、原始事件数或已通过数。完整清单压缩为共享逻辑模板与15组显式键摘要；APP/PREC/NEG及变异目标纳入。必须收到prepare真实生成的清单和哈希才能进行独立冻结审查。28种变异是已编写设计，不是实测成功；真实完整矩阵归档尚不存在。ALL_RESULT同一A查询45组同样的错误成员，验证该业务输出维度一致但不正确；绑定、种子读取等仅证据变异不自动判定查询结果不一致。需要进一步审查四维适用边界及故障变异精确判定。
 
 无数据库prepare只运行Python/Maven及源差异核对，不启动容器/数据库，失败同样保留ZIP。当前正式candidate入口仍关闭。AI沙箱Java21、无Maven、GitHub直接DNS失败，未执行仓库测试及MySQL，避免盲目继续累积未编译代码；由用户VM运行prepare后修复和最终冻结。禁止把REVIEW_READY或POSITIVE_PASS当正式验收。
+
+
+### 2026-12-13 preparation review and pilot gate
+
+Preparation passed at ec9a9e0; independent evidence review: [preparation-review](preparation-review.md). Full review manifest SHA-256 `2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a`. Next action: run `python3 tools/order-query-timezone-matrix/run.py pilot --sha256 2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a` in the fixed VM. This is a real database pilot (one environment, all logical corpus, 3 storage contracts); `PILOT_PASS` is not formal acceptance. Send ZIP, cleanup JSON and terminal output. Do not run full matrix/fault-suite until pilot evidence/capacity reviewed. No final freeze or acceptance yet. Current B01–35 only.
