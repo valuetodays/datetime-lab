@@ -26,6 +26,7 @@
 | [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 已验收 | [RPT-07](reports/RPT-07-mysql-field-types.md)：12/12组、2090写、11984读、25/25自测、10/10故障注入 |
 | [EXP-08](experiments/EXP-08-jdbc-native-time.md) | B16～B24 | jdbc-lab | 已验收 | [RPT-08](reports/RPT-08-jdbc-native-time.md)：7457键、15环境、12 NEG、13注入 |
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
+| [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab（拟） | 方案待确认、未实施 | [独立预期](experiments/EXP-10-order-time-persistence-expectations.md) |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -84,6 +85,10 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 [正式设计稿](experiments/EXP-09-persistence-framework-time.md) / [独立预期](experiments/EXP-09-persistence-framework-time-expectations.md)。2026-12-13 用户确认 D01～D06：独立 persistence-lab 三模块、MyBatis 3.5.19/MP 3.5.19/MyBatis-Spring 3.0.6/HikariCP 6.3.3，保留原 Boot/Connector/J/环境；G01～G10，K3 15环境全覆盖，K1/K2 定向补充，连接初始化/复用/污染/失效/重建。设计级 G09 540写2700读核心，补充后756写3006读；G04独立180写900读；专项完整 manifest 待实现前冻结。用户已确认正式方案并授权实现。第一批新增 persistence-lab 三模块、独立 Python 模型与工具：G09 756写3006读、G04普通样本180写900读（共4842框架键），15组单池复用/污染/softEvict探针、双CLI观察1932行，18类阶段性故障注入。版本待实际依赖解析；AI环境缺 Maven/依赖网络，尚未完成真实编译/运行。见 [工具README](../tools/persistence-timezone-matrix/README.md) 的缺项。无参数正式入口明确拒绝，core-slice 仅 SLICE_PASS，不能通过 B 项。第二批补充 G05/G06 应用与DB时间（32批、649行/拒绝键、305 CLI行），G07 九配置含preserve=false及无marker对照（54配置、228 CLI行），G08 15环境×4策略 Global切换/KILL重建（60场景、360 CLI行），另双池污染/检查/恢复与init失败，19归档注入（增加FILL_EVENT）。均待构建、实测和独立复核。第三批补充 G01 Registry、G02/G04 1178专项键及CLI种子/手写JDBC/双协议/部分无代理，G03 CRUD/Wrapper/XML/H03/H04，G05/G06 逐步CLI及动态边界，G08增加P04错误重建（75场景），G09 ODT/ZDT Reader检查，17类NEG及20归档注入。已开放首次真实环境候选版执行，入口 python3 tools/persistence-timezone-matrix/run.py；CANDIDATE_PASS 不等于正式通过。见[覆盖审查](../tools/persistence-timezone-matrix/coverage-review.md)保留AC缺项；2026-12-13 用户真实执行 aa924933325764bccb479374750febb77e65dca8，ZIP 20261213T071337Z-36d65c76.zip，CANDIDATE_PASS，23 Python/13 Java测试、21 NEG证据及20注入通过，cleanup OK。AI 重算归档哈希、复核核心4842键和1872 CLI及定向专项/生命周期原始证据，详见[运行证据审查](../tools/persistence-timezone-matrix/candidate-run-01.md)。用户已确认继续实现。新增[补充预期](../tools/persistence-timezone-matrix/supplement-expectations.md)和独立 supplement_run.py：18批、215行、430 CLI、108独立UTC JDBC Reader、5归档注入，覆盖 Registry/DATE 自动映射、MP 全局注册、三代表环境原生JDBC对照、Calendar命名Session错配、同表fill与DEFAULT、池化MyBatis trace/plain、双池正确契约、自然回收观察。未实际构建或运行。2026-12-13 用户同HEAD f2c2038f78dd8824aff1b0a9af72b38b3053ca12 执行补充及核心回归，分别 SUPPLEMENT_PASS/CANDIDATE_PASS，两次清理OK。AI 重算两ZIP与118原始哈希，独立核对215补充键/430 CLI/108独立UTC读、4842核心键/1872 CLI、1178专项及75生命周期；详见[第二次证据审查](../tools/persistence-timezone-matrix/candidate-run-02.md)。14 AC满足、AC02/04/09/15尚有原方案明文证据缺项，用户已确认继续，新增[收尾独立预期](../tools/persistence-timezone-matrix/closure-expectations.md)及 closure_run.py，5批/18行/36双CLI/8独立UTC JDBC读/6新增归档注入，原核心及补充代码不改。2026-12-13 最终被测 c8a9f359a96baf54bbff532709222d1c8110fc4b，三次同HEAD真实执行 CLOSURE_PASS/SUPPLEMENT_PASS/CANDIDATE_PASS，三个cleanup OK。AI独立重算3 ZIP/128原始哈希、108输入六快照，复核4842核心键/1872 CLI、1178专项及1060 CLI、215补充键/430 CLI/108独立UTC读、全部收尾8映射/6XML查询/4生命周期/8独立UTC读/36 CLI；客户端状态增量0/0/0、服务端8/8/8。33 Python/13 Java每次通过，17类NEG/21键，31项归档注入通过。18 AC全部满足，B25～31 正式验收，累计31/49。详见[RPT-09](reports/RPT-09-persistence-framework-time.md)，复核限制以报告为准。下一阶段 B32～B49，先讨论EXP-10方案，未经确认不实现。
 
+## 5.3 当前阶段：EXP-10 方案设计
+
+2026-12-13 用户确认D01～D06：EXP-10 B32～35、EXP-11 B36～38、EXP-12 B39～40、EXP-13 B41～42、EXP-14 B43～49；独立order-lab、三存储契约TS6/UTC DT6/BIGINT微秒、15环境×3契约=45组、继承原订单业务规则。已编写[正式方案设计稿](experiments/EXP-10-order-time-persistence.md)及[独立预期](experiments/EXP-10-order-time-persistence-expectations.md)，待用户确认方案（包括严格微秒精度契约及专项范围），之后才实现代码及冻结执行清单。未创建工程、未执行实验；正式进度仍31/49，B32～49待验收。后续不重做历史实验、不提前制定最终规范。
+
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |
@@ -117,6 +122,6 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、OBJ-01-B、RPT-05～09、相关实验方案。OBJ-01-A A01～34 与 EXP-06～09 B01～31（31/49）已正式验收，EXP-09 最终被测提交 c8a9f359a96baf54bbff532709222d1c8110fc4b，报告 RPT-09。接续 B32～B49，先讨论 EXP-10 完整业务链路的研究范围及独立预期，用户确认后再实现。保留旧实验，不重跑、不提前制定最终规范。nts/EXP-09-persistence-framework-time.md 与 EXP-09-persistence-framework-time-expectations.md，用户已确认方案，首次候选版真实通过；读取 candidate-run-01.md 与 coverage-review.md 、supplement-expectations.md 及 candidate-run-02.md 及 closure-expectations.md，接续收尾版真实执行、同最终HEAD回归与最终复核，不重做已验收实验。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际HEAD、README、AGENTS、PROGRESS、OBJ-01-B、RPT-05～09及EXP-10方案和独立预期。A01～34与B01～31已验收；D01～06已确认，EXP-10设计稿待用户确认，未实现。只开展B32～35，确认方案后实施，保留历史证据与版本，不提前验收或制定最终规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
