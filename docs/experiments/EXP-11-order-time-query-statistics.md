@@ -1,6 +1,6 @@
 # EXP-11：数据库时间查询与业务统计实验
 
-状态：2026-12-13 研究决策已共同确认，正式方案及独立预期已确认，第一阶段代码已实施；尚未完成全部实现、冻结机器清单或执行。设计基于 main `f92ebf0e6b543297369b1e49faa834b1cd570c71`，EXP-10 正式被测 `796685184ac8948442d35ee8d01b3b57d6ef1e22`。配套[独立预期](EXP-11-order-time-query-statistics-expectations.md)。
+状态：2026-12-13 研究决策已共同确认，正式方案及独立预期已确认，第二阶段正向矩阵及比较路径已实施；尚未完成全部实现、冻结机器清单或执行。设计基于 main `f92ebf0e6b543297369b1e49faa834b1cd570c71`，EXP-10 正式被测 `796685184ac8948442d35ee8d01b3b57d6ef1e22`。配套[独立预期](EXP-11-order-time-query-statistics-expectations.md)。
 
 ## 1. 目标与前置成果
 
@@ -97,4 +97,4 @@ C02：给定LocalDate/YearMonth/Year，以 DATE [startDate,endDate) 查询 settl
 | AC-EXP11-15 | 自测、冻结清单、原始归档、四维、故障注入、离线重放、清理全部合格 |
 | AC-EXP11-16 | AI独立原始证据复核、明确局限、仅验收B36～38，不制定最终规范 |
 
-全部满足后才签发RPT-11并更新至38/49；本设计提交不代表任何实验结果。用户已确认方案，第一阶段实现及缺项见 [覆盖审查](../../tools/order-query-timezone-matrix/coverage-review.md)，完整实现及冻结机器清单后才进入真实执行。
+全部满足后才签发RPT-11并更新至38/49；本设计提交不代表任何实验结果。用户已确认方案，第二阶段实现及缺项见 [覆盖审查](../../tools/order-query-timezone-matrix/coverage-review.md)，完整实现及冻结机器清单后才进入真实执行。

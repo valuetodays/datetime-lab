@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-11 stage 1: independent positive design and explicit representative slice."""
+"""EXP-11 stage 2: positive matrix and independent grouping, not formal acceptance."""
 import sys
 sys.dont_write_bytecode=True
 import argparse, importlib.util, json, os, re, shutil, subprocess, traceback, uuid
@@ -12,20 +12,40 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(1,str(HERE.parent/"mysql-timezone-matrix"))
 from core import ROOT,load_spec,need
 from transport import Live,Replay,APP_PASSWORD,redact
-from model import manifest,positive_slice,canonical,tz_evidence
+from model import manifest,positive_slice,positive_matrix,canonical,tz_evidence
 from engine import Engine
+from matrix import Matrix
 
 spec=importlib.util.spec_from_file_location("exp06_helpers",HERE.parent/"mysql-timezone-matrix/run.py")
 old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 BASELINE=ROOT/"mysql-lab/environment-baseline.json"
-SCOPE="exp11-positive-slice-v1"
+SCOPE="exp11-positive-slice-v2"
+MATRIX_SCOPE="exp11-positive-matrix-v1"
+
+def design(matrix):return positive_matrix(manifest()) if matrix else positive_slice(manifest())
+def scope(matrix):return MATRIX_SCOPE if matrix else SCOPE
+def pass_status(matrix):return "POSITIVE_PASS" if matrix else "SLICE_PASS"
+
+class StreamingReplay(Replay):
+    def __init__(self,path):
+        # Avoid loading the entire full-matrix transcript into memory.
+        self.stream=path.open(encoding="utf-8")
+        self.events=(json.loads(line) for line in self.stream)
+        self.clients=set();self.created=set();self.owned={}
+    def finish(self):
+        try:super().finish()
+        finally:self.stream.close()
 DRIVER_SHA="cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e"
 JARS=("spring-boot-3.5.16.jar","mybatis-plus-spring-boot3-starter-3.5.19.jar","mybatis-plus-core-3.5.19.jar",
       "mybatis-3.5.19.jar","mybatis-spring-3.0.6.jar","HikariCP-6.3.3.jar","mysql-connector-j-26.10.0.jar","protobuf-java-4.36.1.jar")
 def write(path,x):
     path.write_text(json.dumps(x,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
 def read(path):return json.loads(path.read_text(encoding="utf-8"))
-def digest(path):return sha256(path.read_bytes()).hexdigest()
+def digest(path):
+    h=sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
+    return h.hexdigest()
 def snapshot():
     s=old.snapshot()
     paths=old.git("ls-files","-z","--","order-lab","tools/order-query-timezone-matrix",
@@ -78,16 +98,16 @@ def build(d,archive,live):
         need(all(int(root.attrib[k])==0 for k in ("failures","errors","skipped")),"Java test failure")
         tests[root.attrib["name"].rsplit(".",1)[-1]]=int(root.attrib["tests"])
     need(tests=={"OrderContractTest":5,"OrderMapperContractTest":1,"QueryContractChecks":5},"unexpected Java methods "+str(tests))
-def invalid(e,evidence,coverage=None):
-    return {"status":"FAIL","scope":SCOPE,"formalAcceptance":False,"evidenceValid":evidence,
+def invalid(e,evidence,coverage=None,matrix=False):
+    return {"status":"FAIL","scope":scope(matrix),"formalAcceptance":False,"evidenceValid":evidence,
             "coverage":coverage,"correctness":None,"consistency":None,"issues":[str(e)]}
-def verify(archive):
+def verify(archive,matrix=False):
     try:
         need(hashes(archive)==read(archive/"evidence-hashes.json"),"evidence hash mismatch")
         meta=read(archive/"run.json")
-        need(meta["scope"]==SCOPE and meta["execution"]=="COMPLETE","incomplete slice")
+        need(meta["scope"]==scope(matrix) and meta["execution"]=="COMPLETE","incomplete slice")
         need(old.comparable(meta["before"])==old.comparable(meta["after"])==old.comparable(snapshot()),"HEAD/input mismatch")
-        data=positive_slice(manifest())
+        data=design(matrix)
         raw=canonical(data)
         need((archive/"manifest.json").read_bytes()==raw and sha256(raw).hexdigest()==meta["manifestSha256"],"slice manifest mismatch")
         need(read(archive/"python-tz.json")==tz_evidence(),"Python TZif mismatch")
@@ -96,16 +116,19 @@ def verify(archive):
         need(re.search(r"Ran "+str(meta["selftests"])+r" tests? in ",log) and re.search(r"^OK$",log,re.M),"selftest evidence")
         if (archive/"cleanup.json").exists():
             need(read(archive/"cleanup.json")["rc"]==0,"cleanup not successful")
-    except Exception as e:return invalid(e,False)
+    except Exception as e:return invalid(e,False,matrix=matrix)
+    d=None
     try:
-        d=Replay(archive/"transcript.jsonl")
+        d=StreamingReplay(archive/"transcript.jsonl")
         build(d,archive,False)
-        result=Engine(d,load_spec(),read(BASELINE),archive,False,meta["runId"],data).execute()
+        result=(Matrix if matrix else Engine)(d,load_spec(),read(BASELINE),archive,False,meta["runId"],data).execute()
         d.finish()
-        result.update(scope=SCOPE,formalAcceptance=False,evidenceValid=True)
-        result["status"]="SLICE_PASS" if all(result[k] for k in ("coverage","correctness","consistency")) else "FAIL"
+        result.update(scope=scope(matrix),formalAcceptance=False,evidenceValid=True)
+        result["status"]=pass_status(matrix) if all(result[k] for k in ("coverage","correctness","consistency")) else "FAIL"
         return result
-    except Exception as e:return invalid(e,True,False)
+    except Exception as e:
+        if d and not d.stream.closed:d.stream.close()
+        return invalid(e,True,False,matrix=matrix)
 def cleanup(owned,path):
     try:
         need(set(owned)=={"m01"},"missing owned resource")
@@ -125,15 +148,15 @@ def cleanup(owned,path):
         return ok
     except Exception as e:
         write(path,{"rc":1,"error":redact(str(e))});return False
-def run_slice(expected_sha):
+def run_positive(expected_sha,matrix=False):
     # Explicit opt-in to this non-acceptance slice; no full candidate entry.
     need(sys.platform.startswith("linux") and sys.version_info[:3]==(3,12,3)
          and not os.environ.get("DOCKER_HOST") and not os.environ.get("DOCKER_CONTEXT"),"fixed VM/local Docker required")
-    data=positive_slice(manifest());raw=canonical(data)
-    need(re.fullmatch(r"[0-9a-f]{64}",expected_sha) and sha256(raw).hexdigest()==expected_sha,"pre-reviewed slice manifest hash required")
+    data=design(matrix);raw=canonical(data)
+    need(re.fullmatch(r"[0-9a-f]{64}",expected_sha) and sha256(raw).hexdigest()==expected_sha,"pre-reviewed positive manifest hash required")
     ident=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex[:8]
     archive=ROOT/"local-reports/EXP-11"/ident;archive.mkdir(parents=True,exist_ok=False)
-    meta={"experiment":"EXP-11","scope":SCOPE,"runId":ident,"execution":"INCOMPLETE","manifestSha256":expected_sha,
+    meta={"experiment":"EXP-11","scope":scope(matrix),"runId":ident,"execution":"INCOMPLETE","manifestSha256":expected_sha,
           "startedUtc":datetime.now(timezone.utc).isoformat()}
     d=None;actual=None
     try:
@@ -143,7 +166,7 @@ def run_slice(expected_sha):
         meta["selftests"]=selftest(archive/"selftest.log")
         d=Live(archive/"transcript.jsonl");os.environ["EXP10_PASSWORD"]=APP_PASSWORD
         build(d,archive,True)
-        actual=Engine(d,load_spec(),read(BASELINE),archive,True,ident,data).execute()
+        actual=(Matrix if matrix else Engine)(d,load_spec(),read(BASELINE),archive,True,ident,data).execute()
         d.finish();meta["after"]=snapshot()
         need(old.comparable(meta["before"])==old.comparable(meta["after"]),"input drift")
         meta["execution"]="COMPLETE"
@@ -152,40 +175,44 @@ def run_slice(expected_sha):
         if d and not d.log.closed:d.finish()
     finally:os.environ.pop("EXP10_PASSWORD",None)
     meta["endedUtc"]=datetime.now(timezone.utc).isoformat();write(archive/"run.json",meta);seal(archive)
-    r=verify(archive)
+    r=verify(archive,matrix)
     if actual and r.get("coverage"):
         for k in ("coverage","correctness","consistency","counts"):
             if actual[k]!=r[k]:r["status"]="FAIL";r["issues"].append("live/replay mismatch "+k)
     cleanup_path=archive.with_name(ident+"-cleanup.json")
-    if r["status"]=="SLICE_PASS":
+    if r["status"]==pass_status(matrix):
         ok=cleanup(d.owned,cleanup_path)
         r["cleanup"]="OK" if ok else "FAILED"
         if not ok:r["status"]="FAIL";r["issues"].append("cleanup failure")
     else:
-        write(cleanup_path,{"rc":None,"status":"NOT_ATTEMPTED","owned":d.owned if d else {},"reason":"failed slice, resources retained"})
+        write(cleanup_path,{"rc":None,"status":"NOT_ATTEMPTED","owned":d.owned if d else {},"reason":"failed positive run, resources retained"})
         r["cleanup"]="NOT_ATTEMPTED"
     shutil.copyfile(cleanup_path,archive/"cleanup.json");seal(archive);write(archive/"validation.json",r)
     z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))
     print(f"{r['status']} archive: {z}\nSHA-256: {digest(z)}\nCleanup: {r['cleanup']}\nCleanup JSON: {cleanup_path}",flush=True)
-    return 0 if r["status"]=="SLICE_PASS" else 1
+    return 0 if r["status"]==pass_status(matrix) else 1
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="action",required=True)
     sub.add_parser("selftest")
-    m=sub.add_parser("manifest");m.add_argument("--slice",action="store_true");m.add_argument("--full-json",action="store_true")
-    s=sub.add_parser("positive-slice");s.add_argument("--sha256",required=True)
-    v=sub.add_parser("verify-slice");v.add_argument("archive",type=Path)
+    m=sub.add_parser("manifest");modes=m.add_mutually_exclusive_group();modes.add_argument("--slice",action="store_true");modes.add_argument("--matrix",action="store_true");m.add_argument("--full-json",action="store_true")
+    for action in ("positive-slice","positive-matrix"):
+        s=sub.add_parser(action);s.add_argument("--sha256",required=True)
+    for action in ("verify-slice","verify-matrix"):
+        v=sub.add_parser(action);v.add_argument("archive",type=Path)
     a=p.parse_args()
     if a.action=="selftest":selftest();return 0
     if a.action=="manifest":
         data=manifest()
         if a.slice:data=positive_slice(data)
+        elif a.matrix:data=positive_matrix(data)
         raw=canonical(data)
         if a.full_json:sys.stdout.buffer.write(raw+b"\n")
         else:print(json.dumps({"stage":data["stage"],"counts":data["counts"],"sha256":sha256(raw).hexdigest(),
                                "formalAcceptance":False},ensure_ascii=False,indent=2))
         return 0
-    if a.action=="verify-slice":
-        r=verify(a.archive.resolve());print(json.dumps(r,ensure_ascii=False,indent=2));return 0 if r["status"]=="SLICE_PASS" else 1
-    if a.action=="positive-slice":return run_slice(a.sha256)
+    if a.action in ("verify-slice","verify-matrix"):
+        matrix=a.action=="verify-matrix"
+        r=verify(a.archive.resolve(),matrix);print(json.dumps(r,ensure_ascii=False,indent=2));return 0 if r["status"]==pass_status(matrix) else 1
+    if a.action in ("positive-slice","positive-matrix"):return run_positive(a.sha256,a.action=="positive-matrix")
     raise AssertionError("unreachable")
 if __name__=="__main__":raise SystemExit(main())

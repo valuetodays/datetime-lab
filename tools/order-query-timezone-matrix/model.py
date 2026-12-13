@@ -205,6 +205,7 @@ def logical_queries(seeds):
         else:
             a,b=map(micros,bounds(kind,label,z))
         q=add(dataset,field,kind,label,z,a,b,filter_)
+        if expand:q["report"]=True
         children=[period(dataset,field,k,l,z,filter_,False) for k,l in buckets(kind,label)] if expand else []
         if children:
             allids=sorted(i for c in children for i in c["members"])
@@ -228,7 +229,7 @@ def logical_queries(seeds):
                     period(dataset,f,kind,label,z)
         for name,t,_,_ in DST_EVENTS.get(z,()):
             v=instant(t)
-            add("CAL-"+SHORT[z],"paid","instant","dst-"+name,None,micros(v),micros(v+US))
+            add("CAL-"+SHORT[z],"paid","instant","dst-"+name,None,micros(v),micros(v+US))["offsetZone"]=z
         for kind,labels in (("day",("2026-12-31","2027-01-01")),("month",("2026-12","2027-01")),("year",("2026","2027"))):
             for label in labels:
                 for f in ("created","paid"):
@@ -306,3 +307,22 @@ def positive_slice(data):
             "counts":{"datasets":len(seeds),"logicalSeeds":sum(map(len,seeds.values())),
                       "logicalQueries":len(chosen),"physicalSeedRows":3*sum(map(len,seeds.values())),
                       "queryExecutionsPerReader":3*len(chosen)}}
+
+def positive_matrix(data):
+    """Full positive CLI-seeded matrix; APP and PREC are separate, not silently substituted."""
+    queries=[q for q in data["queries"] if q["dataset"]!="APP"]
+    seeds={d:rows for d,rows in data["seeds"].items() if d not in ("APP","PREC")}
+    need({q["dataset"] for q in queries}<=set(seeds),"unseeded query")
+    keys={q["key"] for q in queries}
+    need(all(set(q.get("buckets",[]))<=keys for q in queries),"missing child")
+    reports=[q for q in queries if q.get("report")]
+    need(all(q["kind"]!="instant" for q in reports),"invalid report")
+    return {"schema":2,"experiment":"EXP-11","stage":"positive-matrix",
+            "axes":{"jvm":list(JVM),"global":list(GLOBALS),"storage":list(CONTRACTS),"business":list(JVM)},
+            "seeds":seeds,"queries":queries,
+            "counts":{"environments":15,"storageCombinations":45,"businessCombinations":225,
+                      "datasets":len(seeds),"logicalSeeds":sum(map(len,seeds.values())),
+                      "logicalQueries":len(queries),"logicalReportsB":len(reports),
+                      "physicalSeedRows":45*sum(map(len,seeds.values())),
+                      "queryExecutionsPerReader":45*len(queries),
+                      "reportExecutionsB":45*len(reports)}}

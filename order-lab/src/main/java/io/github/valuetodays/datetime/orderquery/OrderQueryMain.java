@@ -96,6 +96,12 @@ public class OrderQueryMain {
     }
     static void result(String role,Input i,QueryRequest p,List<String> ids,long count){
         emit("RANGE",i.key,role,p.start.toString(),p.end.toString());
+        if(i.zone!=null && p.start instanceof Instant start && p.end instanceof Instant end){
+            ZoneId zone=ZoneId.of(i.zone);
+            emit("ZONE",i.key,role,zone.getId(),Integer.toString(zone.getRules().getOffset(start).getTotalSeconds()),
+                    Integer.toString(zone.getRules().getOffset(end).getTotalSeconds()),
+                    start.atZone(zone).toLocalDateTime().toString(),end.atZone(zone).toLocalDateTime().toString());
+        }
         emit("COUNT",i.key,role,Long.toString(count));
         // Each row is read from actual ResultSet/Mapper, not generated from expected IDs.
         for(String id:ids)emit("MEMBER",i.key,role,id);

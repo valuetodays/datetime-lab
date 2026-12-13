@@ -26,14 +26,14 @@ def field(storage,n,offset):
     if storage=="ts":t+=timedelta(hours=offset)
     return t.strftime("%Y-%m-%d %H:%M:%S.%f")
 
-def prefix(run_id,storage,dataset):
-    return run_id+"-j0g0-"+storage+"-"+dataset+"-"
+def prefix(run_id,storage,dataset,group="j0g0"):
+    return run_id+"-"+group+"-"+storage+"-"+dataset+"-"
 
-def physical_row(run_id,storage,dataset,r,offset):
-    return [prefix(run_id,storage,dataset)+r["id"],*[field(storage,r[k],offset) for k in FIELDS],r["settlement"],r["zone"]]
+def physical_row(run_id,storage,dataset,r,offset,group="j0g0"):
+    return [prefix(run_id,storage,dataset,group)+r["id"],*[field(storage,r[k],offset) for k in FIELDS],r["settlement"],r["zone"]]
 
-def observed_row(run_id,storage,dataset,r,offset):
-    row=physical_row(run_id,storage,dataset,r,offset)
+def observed_row(run_id,storage,dataset,r,offset,group="j0g0"):
+    row=physical_row(run_id,storage,dataset,r,offset,group)
     if storage=="ts":row.extend(r[k] for k in FIELDS)
     return "\t".join("NULL" if v is None else str(v) for v in row)
 
@@ -47,15 +47,15 @@ def full_select(storage):
         cols += [f"CAST(UNIX_TIMESTAMP({f}_at)*1000000 AS DECIMAL(30,0))" for f in FIELDS]
     return "SELECT "+",".join(cols)+" FROM exp11_order_"+storage+" ORDER BY order_id"
 
-def wire(run_id,data):
+def wire(run_id,data,group="j0g0"):
     requests={}
     lines=[]
     for s in CONTRACTS:
         for q in data["queries"]:
-            key=s+"/"+q["key"];pattern=prefix(run_id,s,q["dataset"])+"%"
+            key=s+"/"+q["key"];pattern=prefix(run_id,s,q["dataset"],group)+"%"
             need(key not in requests,"duplicate wire key")
             requests[key]=(q,s,pattern)
-            lines.append("\t".join([key,s,q["field"],pattern,q["zoneFilter"] or NIL,q["kind"],q["label"],q["zone"] or NIL,q["start"],q["end"]]))
+            lines.append("\t".join([key,s,q["field"],pattern,q["zoneFilter"] or NIL,q["kind"],q["label"],q["zone"] or q.get("offsetZone") or NIL,q["start"],q["end"]]))
     return ("\n".join(lines)+"\n").encode("utf-8"),requests
 
 class Engine(Scenario):
@@ -63,6 +63,7 @@ class Engine(Scenario):
         super().__init__(d,spec,baseline)
         self.archive,self.live,self.run_id,self.data=archive,live,run_id,data
         self.issues=[];self.external_ids=set();self.actual={}
+        self.group="j0g0";self.global_="+00:00"
     def check(self,ok,msg):
         if not ok:self.issues.append(msg)
     def identify(self,r):
@@ -100,11 +101,11 @@ class Engine(Scenario):
             self.state(r,"SYSTEM","+00:00")
     def seed(self):
         with self.connection() as r:
-            self.identify(r);self.set_zone(r,"+00:00");self.state(r,"+00:00","+00:00")
+            self.identify(r);self.set_zone(r,"+00:00");self.state(r,"+00:00",self.global_)
             r.exec("START TRANSACTION")
             for s in CONTRACTS:
                 n,_=r.row("SELECT COUNT(*) FROM exp11_order_"+s);need(n==["0"],"nonempty table")
-                rows=[physical_row(self.run_id,s,d,x,0) for d,rs in self.data["seeds"].items() for x in rs]
+                rows=[physical_row(self.run_id,s,d,x,0,self.group) for d,rs in self.data["seeds"].items() for x in rs]
                 need(all(len(x[0])<=128 for x in rows),"physical ID overflow")
                 for i in range(0,len(rows),100):
                     batch=rows[i:i+100]
@@ -116,11 +117,11 @@ class Engine(Scenario):
         for offset,zone in ((0,"+00:00"),(8,"+08:00")):
             role="CLI0" if offset==0 else "CLI8"
             with self.connection() as r:
-                self.identify(r);self.set_zone(r,zone);self.state(r,zone,"+00:00")
+                self.identify(r);self.set_zone(r,zone);self.state(r,zone,self.global_)
                 r.exec("START TRANSACTION READ ONLY")
                 for s in CONTRACTS:
                     actual,_,_=r.query(full_select(s))
-                    want=[observed_row(self.run_id,s,d,x,offset) for d,rs in self.data["seeds"].items() for x in rs]
+                    want=[observed_row(self.run_id,s,d,x,offset,self.group) for d,rs in self.data["seeds"].items() for x in rs]
                     self.check(sorted(actual)==sorted(want),role+" full seed "+s)
                 if query:
                     for key,(q,s,pattern) in requests.items():

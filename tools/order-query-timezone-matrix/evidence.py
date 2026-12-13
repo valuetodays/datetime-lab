@@ -2,7 +2,7 @@
 from collections import defaultdict
 from base64 import b64decode
 from datetime import date, datetime, timezone
-from model import instant,micros,iso,need
+from model import instant,micros,iso,need,ZoneInfo
 
 NS="io.github.valuetodays.datetime.orderquery.OrderQueryMapper."
 HANDLER={"ts":"TimestampInstant","dt":"UtcDatetime","us":"EpochMicros"}
@@ -16,6 +16,8 @@ def parse(raw):
             continue
         parts=line.split("\t")
         need(len(parts)>=3,"malformed evidence")
+        # Per-row READ events remain sealed in the raw transcript. MEMBER records carry the actual result.
+        if parts[1]=="TRACE" and len(parts)>3 and parts[3]=="UkVBRA==":continue
         fields=[b64decode(v,validate=True).decode("utf-8") for v in parts[2:]]
         yield parts[1],fields
 
@@ -84,6 +86,14 @@ def verify_batch(stdout,requests,jvm,global_,server_uuid,external_ids):
             expected=[expected_bound(q,q["start"]),expected_bound(q,q["end"])]
             got=[canonical_range(q,t) for t in rng[0]]
             check(got==expected,"range "+key+"/"+role)
+            z=q["zone"] or q.get("offsetZone")
+            zones=[v[1:] for k,v in rows if k=="ZONE" and v[0]==role]
+            if z:
+                need(len(zones)==1 and len(zones[0])==5,"offset evidence coverage "+key+"/"+role)
+                za,zb=(instant(q[k]).astimezone(ZoneInfo(z)) for k in ("start","end"))
+                o=zones[0]
+                check(o[:3]==[z,str(int(za.utcoffset().total_seconds())),str(int(zb.utcoffset().total_seconds()))] and datetime.fromisoformat(o[3])==za.replace(tzinfo=None) and datetime.fromisoformat(o[4])==zb.replace(tzinfo=None),"actual offset/local boundary "+key+"/"+role)
+            else:need(not zones,"unexpected offset evidence "+key)
             check(ids==q["members"],"members "+key+"/"+role)
             check(n==q["count"] and n==len(ids),"count "+key+"/"+role)
             roles[role]=(got,ids,n)
