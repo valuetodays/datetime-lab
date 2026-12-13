@@ -21,14 +21,16 @@ public class MpMain {
         return new HikariDataSource(c);
     }
     @Bean @org.springframework.context.annotation.Primary public DataSource dataSource(HikariDataSource p){return Trace.dataSource(p);}
+    @Bean public AuditFill auditFill(){return new AuditFill();}
     public static void main(String[] args)throws Exception{
-        if(args.length!=2)throw new IllegalArgumentException("usage: CONTRACT INPUT_TSV");
+        if(args.length!=2 && args.length!=4)throw new IllegalArgumentException("usage: CONTRACT INPUT_TSV | CONTRACT app|db PREFIX SESSION");
         contract=args[0];SpringApplication app=new SpringApplication(MpMain.class);app.setWebApplicationType(WebApplicationType.NONE);
         app.setDefaultProperties(Map.of("spring.main.banner-mode","off","logging.level.root","ERROR",
             "mybatis-plus.global-config.banner","false","mybatis-plus.configuration.cache-enabled","false",
             "mybatis-plus.configuration.local-cache-scope","STATEMENT"));
         try(var context=app.run()){
             var f=context.getBean(SqlSessionFactory.class);
+            if(args.length==4){AuditMain.run(f,context.getBean(AuditFill.class),args[1],args[2],args[3]);return;}
             NativeMain.run(f,new NativeMain.Store(){
                 public void write(SqlSession s,Paths p,String id,Object v){
                     if(s.getMapper(TimeMapper.class).insert(TimeEntity.of(id,p,v))!=1)throw new IllegalStateException("insert count");
