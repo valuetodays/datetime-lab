@@ -1,6 +1,6 @@
 # EXP-09 独立预期与实验样本
 
-状态：设计级独立预期，用户已确认；核心批次实施中，完整机器清单尚未冻结；不含实测结果。依据 [主方案](EXP-09-persistence-framework-time.md)、[EXP-08 独立预期](EXP-08-jdbc-native-time-expectations.md)、固定源码及 MySQL 手册。实现前必须展开每个正式键的数值/规则、观察键和证据约束，冻结 manifest；本稿不是已经生成的全量机器清单。未确定的诊断细节可先列 OBSERVE，正式语义不可在运行后按输出学习。
+状态：设计级独立预期，用户已确认；候选版机器清单由固定提交展开，完整正式机器清单仍需补齐；不含实测结果。依据 [主方案](EXP-09-persistence-framework-time.md)、[EXP-08 独立预期](EXP-08-jdbc-native-time-expectations.md)、固定源码及 MySQL 手册。实现前必须展开每个正式键的数值/规则、观察键和证据约束，冻结 manifest；本稿不是已经生成的全量机器清单。未确定的诊断细节可先列 OBSERVE，正式语义不可在运行后按输出学习。
 
 ## 1. 固定值与模型
 

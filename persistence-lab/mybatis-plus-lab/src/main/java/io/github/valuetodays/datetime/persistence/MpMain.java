@@ -26,7 +26,7 @@ public class MpMain {
         if(args.length!=2 && args.length!=4)throw new IllegalArgumentException("usage: CONTRACT INPUT_TSV | CONTRACT app|db PREFIX SESSION");
         contract=args[0];SpringApplication app=new SpringApplication(MpMain.class);app.setWebApplicationType(WebApplicationType.NONE);
         app.setDefaultProperties(Map.of("spring.main.banner-mode","off","logging.level.root","ERROR",
-            "mybatis-plus.global-config.banner","false","mybatis-plus.configuration.cache-enabled","false",
+            "mybatis-plus.global-config.banner","false","mybatis-plus.mapper-locations","classpath*:/mapper/**/*.xml","mybatis-plus.configuration.cache-enabled","false",
             "mybatis-plus.configuration.local-cache-scope","STATEMENT"));
         try(var context=app.run()){
             var f=context.getBean(SqlSessionFactory.class);

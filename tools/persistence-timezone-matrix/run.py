@@ -33,11 +33,13 @@ def selftest(log=None):
 def build(driver,archive,live):
     for args,expected in ((["java","-version"],"25.0.2"),(["mvn","-version"],"Apache Maven 3.9.11")):
         e=driver.command(args);need(e["rc"]==0 and expected in e["stdout"]+e["stderr"],"build version mismatch")
-    e=driver.command(["mvn","-B","-ntp","-f","persistence-lab/pom.xml","clean","install","dependency:copy-dependencies","-DincludeScope=runtime"],timeout=900)
+    e=driver.command(["mvn","-B","-ntp","-f","persistence-lab/pom.xml","clean","install"],timeout=900)
     need(e["rc"]==0 and "BUILD SUCCESS" in e["stdout"],"Maven build failed")
     modules=("mybatis-lab","mybatis-plus-lab","connection-pool-lab")
     for m in modules:
         p=f"persistence-lab/{m}/pom.xml"
+        copy=driver.command(["mvn","-B","-ntp","-f",p,"dependency:copy-dependencies","-DincludeScope=runtime"],timeout=600)
+        need(copy["rc"]==0 and "BUILD SUCCESS" in copy["stdout"],"runtime dependency copy failed")
         for goal in ("dependency:tree","help:effective-pom"):
             e=driver.command(["mvn","-B","-ntp","-f",p,goal],timeout=300)
             need(e["rc"]==0 and "BUILD SUCCESS" in e["stdout"],"dependency metadata failed")
@@ -198,7 +200,7 @@ def run_slice():
     meta["endedUtc"]=datetime.now(timezone.utc).isoformat();dump(archive/"run.json",meta);seal(archive)
     result=verify(archive)
     if actual and result.get("coverage"):
-        for k in ("coverage","correctness","consistency","counts"):
+        for k in ("coverage","correctness","consistency","counts","negatives","observations"):
             if result[k]!=actual[k]:result["status"]="FAIL";result["issues"].append("live/replay mismatch "+k)
     injections={}
     if result["status"]=="CANDIDATE_PASS":
@@ -208,7 +210,7 @@ def run_slice():
         except Exception as e:result["status"]="FAIL";result["issues"].append("slice fault injection error: "+redact(str(e)))
     dump(archive/"fault-injection.json",injections)
     dump(archive/"validation.json",result)
-    (archive/"report.md").write_text("# EXP-09 core slice\n\n"+result["status"]+"\n\nCandidate execution only; not formal EXP-09 acceptance.\n",encoding="utf-8")
+    (archive/"report.md").write_text("# EXP-09 candidate\n\n"+result["status"]+"\n\nCandidate execution only; not formal EXP-09 acceptance.\n",encoding="utf-8")
     z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))
     print(f"{result['status']} archive: {z}\nSHA-256: {sha(z)}",flush=True)
     if result["status"]=="CANDIDATE_PASS":

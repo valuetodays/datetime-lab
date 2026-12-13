@@ -116,6 +116,13 @@ class Engine(Scenario):
                 self.sql_trace(a,traces,v)
                 if a.op=="R":
                     self.check(v[8]==PATHS[a.path][2] and v[9]==semantic(a.path,a.sample),"read value/type differs "+a.key+" "+str(v[8:]))
+                    if a.path in ("W04","W05"):
+                        raw=v[10];clock,sep,region=raw.partition("[");region=region.rstrip("]") if sep else ""
+                        try:
+                            shown=datetime.fromisoformat(clock.replace("Z","+00:00"));expected_offset=dt(a.sample).astimezone(zone(st[7])).utcoffset()
+                            self.check(shown.utcoffset()==expected_offset and shown.astimezone(timezone.utc)==dt(a.sample),"ODT/ZDT actual Reader offset differs "+a.key+" "+raw)
+                            if a.path=="W05":self.check(zone_match(region or ("UTC" if clock.endswith("Z") else clock[-6:]),st[7]),"ZDT Reader zone identity differs "+a.key+" "+raw)
+                        except (ValueError,TypeError):self.check(False,"invalid ODT/ZDT representation "+a.key+" "+raw)
                     self.values[("R",a.path,a.sample)].add(v[9])
                 else:self.check(v[8:10]==["<NULL>","<NULL>"],"write returned unexpected value")
             traces=[]

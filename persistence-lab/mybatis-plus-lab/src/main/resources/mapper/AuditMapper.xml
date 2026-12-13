@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.valuetodays.datetime.persistence.AuditMapper">
+  <insert id="customInsert">INSERT INTO exp09_app_audit(id,payload,created_at,updated_at,created_local,updated_local) VALUES(#{et.id},#{et.payload},#{et.createdAt},#{et.updatedAt},#{et.createdLocal},#{et.updatedLocal})</insert>
+  <update id="customUpdate">UPDATE exp09_app_audit SET payload=#{et.payload}, updated_at=#{et.updatedAt}, updated_local=#{et.updatedLocal} WHERE id=#{et.id}</update>
+  <update id="withoutEntity">UPDATE exp09_app_audit SET payload=#{payload} WHERE id=#{id}</update>
+</mapper>

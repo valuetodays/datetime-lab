@@ -161,7 +161,7 @@ def special(e,b,cmd,parse):
     for k,v in nomap.items():
         need(v[0] in ("OK","ERROR") and len(v)==2,"MP no-map status")
         e.observations.append({"key":k,"status":v[0],"value":v[1]})
-        need(any(t[0] in ("READ","ERROR") and t[1]=="getTimestamp" for t in traces[k]),"no-map default getter evidence")
+        need(any(t[0] in ("READ","ERROR") and t[1]=="getTimestamp" and (t[3] if t[0]=="READ" else t[2]).lower()=="epoch_ms" for t in traces[k]),"no-map default getter evidence")
     expected_trace=set(expected)|set(query)|set(nomap)|{p+"-"+x+"-"+op for x in ("base","entity","wrapper","xml") for op in ("insert","update")}|{p+"-nomap-insert"}
     need(set(traces)==expected_trace,"MP specialty SQL coverage")
     for k,t in traces.items():
@@ -187,7 +187,7 @@ def special(e,b,cmd,parse):
     e.special_count+=len(expected_trace)
     if j=="Asia/Shanghai" and g=="-05:00":
         nm=nomap[p+"-nomap-read"];qd=query[p+"-eq-default"]
-        e.neg("NEG10",any(t[0] in ("READ","ERROR") and t[1]=="getTimestamp" for t in traces[p+"-nomap-read"]) and rows[p+"-nomap-correct"][-1]==T,{"default":nm,"correct":rows[p+"-nomap-correct"]})
+        e.neg("NEG10",any(t[0] in ("READ","ERROR") and t[1]=="getTimestamp" and (t[3] if t[0]=="READ" else t[2]).lower()=="epoch_ms" for t in traces[p+"-nomap-read"]) and rows[p+"-nomap-correct"][-2:]==[T,T],{"default":nm,"correct":rows[p+"-nomap-correct"]})
         e.neg("NEG11",any(t[0]=="BIND" and t[1] in ("setTimestamp","setObject") for t in traces[p+"-eq-default"]) and query[p+"-eq-explicit"]==["OK","1"],{"default":qd,"explicit":query[p+"-eq-explicit"]})
 
 def negative(e,cmd,parse):
