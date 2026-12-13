@@ -1,6 +1,6 @@
 # EXP-09 独立预期与实验样本
 
-状态：设计级独立预期，用户已确认；候选版机器清单由固定提交展开，完整正式机器清单仍需补齐；不含实测结果。依据 [主方案](EXP-09-persistence-framework-time.md)、[EXP-08 独立预期](EXP-08-jdbc-native-time-expectations.md)、固定源码及 MySQL 手册。实现前必须展开每个正式键的数值/规则、观察键和证据约束，冻结 manifest；本稿不是已经生成的全量机器清单。未确定的诊断细节可先列 OBSERVE，正式语义不可在运行后按输出学习。
+状态：用户确认的设计级独立预期，保留运行前规则；完整执行清单由固定提交的 model/matrix_model/audit_model、supplement_model、closure_model 展开并分别归档。实测结论见 [RPT-09](../reports/RPT-09-persistence-framework-time.md)，补充及收尾独立预期见工具目录。
 
 ## 1. 固定值与模型
 

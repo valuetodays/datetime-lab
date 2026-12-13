@@ -10,5 +10,6 @@
 | RPT-06 | [MySQL 原生时间机制](RPT-06-mysql-native-time.md) | 12/12 基础组、384/384 正式记录、25/25 Python，B01～B08 通过 |
 | RPT-07 | [MySQL 原生字段类型与时间语义](RPT-07-mysql-field-types.md) | 12/12 基础组、2090写、11984读、25/25 Python、10/10注入，B09～B15通过 |
 | RPT-08 | [JDBC 驱动原生时间机制及时间类型映射](RPT-08-jdbc-native-time.md) | 7457/7457键、15环境、12/12 NEG、13/13注入，B16～B24通过 |
+| RPT-09 | [持久化框架时间处理机制及连接池时区一致性](RPT-09-persistence-framework-time.md) | 18/18 AC、4842核心键、215补充行、18收尾行、31注入，B25～B31通过 |
 
 实验结果以实际运行记录为依据，保留限制及待验证内容。

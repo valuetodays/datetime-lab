@@ -1,6 +1,6 @@
-# EXP-09 persistence timezone matrix — execution candidate
+# EXP-09 persistence timezone matrix — 正式验收通过
 
-**首次候选版已真实通过；补充执行版已交付，正式验收仍待真实运行与复核。** 参见 [实验方案](../../docs/experiments/EXP-09-persistence-framework-time.md)、[独立预期](../../docs/experiments/EXP-09-persistence-framework-time-expectations.md) 和[覆盖审查](coverage-review.md)。
+**EXP-09 已正式验收：18/18 AC、B25～B31通过。** [RPT-09](../../docs/reports/RPT-09-persistence-framework-time.md) 为最终结论；以下历史候选/补充/收尾执行说明及阶段状态保留用于证据追溯。
 
 三个模块及 G01～G10 主路径已经接入同一执行器：MyBatis 默认/自定义 Handler、独立 JDBC 种子普查、MP CRUD/Wrapper/XML、应用/数据库时间、连接池配置及物理重建、跨环境矩阵、反面对照和归档注入。当前候选版仍有覆盖审查列出的正式缺项，未实测，不能据此验收 B25～31。
 
@@ -56,3 +56,5 @@ python3 tools/persistence-timezone-matrix/run.py
 ```
 
 先验证收尾，成功清理后才运行同最终HEAD的两段原矩阵回归。三个独立ZIP及cleanup JSON全部保留；失败即停止，提交失败原档。未真实执行前不宣称通过。RPT-09须全部正式AC复核后签发。
+
+最终被测提交 c8a9f359a96baf54bbff532709222d1c8110fc4b；三个入口的 PASS 仍为机器判定，正式结论见报告。重放需相应原被测HEAD；无需重新执行已验收实验。

@@ -1,6 +1,6 @@
 # EXP-09：持久化框架时间处理机制及连接池时区一致性
 
-状态：正式设计稿，D01～D06 已由用户确认；本稿及[独立预期](EXP-09-persistence-framework-time-expectations.md)已由用户确认，首次真实执行候选版已交付（正式验收缺项保留）。首次候选版已真实通过；补充版尚未执行，见工具目录 candidate-run-01.md、supplement-expectations.md。设计基于 main 2e963e8ed622ae095c117b15765f059aafbf03f2。
+状态：已正式验收，详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md)；最终被测 c8a9f359a96baf54bbff532709222d1c8110fc4b。以下保留原设计级规则与版本范围。设计基于 main 2e963e8ed622ae095c117b15765f059aafbf03f2。
 
 ## 1. 目标与继承关系
 
@@ -118,6 +118,6 @@ LC01 首建；LC02 同物理归还再借；LC03 改 G 后旧连接；LC04 同池
 - [Boot 3.5.16 BOM](https://central.sonatype.com/artifact/org.springframework.boot/spring-boot-dependencies/3.5.16)，[系统要求](https://docs.spring.io/spring-boot/3.5/system-requirements.html)。
 - [MySQL 8.4 自动初始化/更新](https://dev.mysql.com/doc/refman/8.4/en/timestamp-initialization.html)，[时间类型](https://dev.mysql.com/doc/refman/8.4/en/date-and-time-types.html)。
 
-## 9. 下一步
+## 9. 验收与后续
 
-用户已确认本稿及独立预期。AI 已交付首次真实执行候选版，见 [工具README](../../tools/persistence-timezone-matrix/README.md) 与 [覆盖审查](../../tools/persistence-timezone-matrix/coverage-review.md)。首次候选版已真实通过。补充实现及独立预期已交付，用户在原环境执行补充版及同一HEAD的候选核心回归并上传原始ZIP，AI复核全部正式AC；不提前创建RPT-09。
+2026-12-13，三个同提交最终归档全部通过，18项AC满足，B25～B31正式验收。详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md)。后续 B32～B49 待讨论，不重跑旧实验、不提前确定最终工程规范。

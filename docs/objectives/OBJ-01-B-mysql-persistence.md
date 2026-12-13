@@ -9,7 +9,7 @@
 | 英文名称 | MySQL Persistence Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | [OBJ-01-A](OBJ-01-A-java-application.md) |
-| 当前状态 | 部分通过（B01～B24，24/49；[RPT-06](../reports/RPT-06-mysql-native-time.md)、[RPT-07](../reports/RPT-07-mysql-field-types.md)、[RPT-08](../reports/RPT-08-jdbc-native-time.md)） |
+| 当前状态 | 部分通过（B01～B31，31/49；[RPT-06](../reports/RPT-06-mysql-native-time.md)、[RPT-07](../reports/RPT-07-mysql-field-types.md)、[RPT-08](../reports/RPT-08-jdbc-native-time.md)、[RPT-09](../reports/RPT-09-persistence-framework-time.md)） |
 | 建议实验工程 | mysql-lab、jdbc-lab、spring-boot-lab |
 
 ## 2. 研究背景
@@ -203,7 +203,7 @@ MySQL System Time Zone 作为补充实验变量进行研究。
 
 ### 9.1 MySQL 原生时间机制（已验收）
 
-B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B15 已由 EXP-07 验收，B16～B24 已由 EXP-08 验收，B25～B49 待验证。
+B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B15 已由 EXP-07 验收，B16～B24 已由 EXP-08 验收，B25～B31 已由 EXP-09 验收，B32～B49 待验证。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -246,9 +246,9 @@ B16～B24 在 EXP-08 指定范围通过，详见 [RPT-08](../reports/RPT-08-jdbc
 | B23 | Java 与 MySQL 时间类型组合验证 |
 | B24 | 不同 JVM 默认时区下 JDBC 行为 |
 
-### 9.4 持久化框架行为
+### 9.4 持久化框架行为（已验收）
 
-[EXP-09 正式设计稿](../experiments/EXP-09-persistence-framework-time.md) 与 [独立预期](../experiments/EXP-09-persistence-framework-time-expectations.md) 已由用户确认并进入实施，首次候选版、补充及同提交核心回归均真实通过；[第二次证据审查](../../tools/persistence-timezone-matrix/candidate-run-02.md) 记录14项AC满足、4项待补证；B25～B31 尚未验收。
+B25～B31 在 EXP-09 指定范围正式通过，18项 AC 全部满足，详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md)。15环境持久化框架矩阵通过，不等于完整业务15组矩阵通过。
 
 | 实验编号 | 实验内容 |
 |---|---|
