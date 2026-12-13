@@ -19,7 +19,7 @@ class FreezeTest(unittest.TestCase):
         self.assertEqual(p["semanticKeys"],sum(g["count"] for g in p["groups"].values()))
         self.assertEqual(set(self.data["specials"]["negativeCases"]),set(JVM))
     def test_key_hash(self):
-        d=self.data;g=d["coveragePlan"]["j0g0"]
+        d=self.data;g=d["coveragePlan"]["groups"]["j0g0"]
         keys=list(logical_keys(d,JVM[0],GLOBALS[0]))
         self.assertEqual(len(keys),len(set(keys)))
         self.assertEqual(g["count"],len(keys))
