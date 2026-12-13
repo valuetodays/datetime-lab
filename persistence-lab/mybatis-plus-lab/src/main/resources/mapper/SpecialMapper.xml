@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.valuetodays.datetime.persistence.SpecialMapper">
+  <resultMap id="special" type="io.github.valuetodays.datetime.persistence.SpecialEntity">
+    <id column="id" property="id"/>
+    <result column="payload" property="payload"/>
+    <result column="ts" property="ts" javaType="java.time.Instant"/>
+    <result column="epoch_ms" property="epochMs" javaType="java.time.Instant" jdbcType="BIGINT" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$EpochMillis"/>
+  </resultMap>
+  <insert id="xmlInsert">INSERT INTO exp09_special(id,payload,ts,epoch_ms) VALUES(#{et.id},#{et.payload},#{et.ts},#{et.epochMs,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMillis})</insert>
+  <update id="xmlUpdate">UPDATE exp09_special SET payload=#{et.payload},ts=#{et.ts},epoch_ms=#{et.epochMs,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMillis} WHERE id=#{et.id}</update>
+  <select id="xmlRead" resultMap="special">SELECT id,payload,ts,epoch_ms FROM exp09_special WHERE id=#{id}</select>
+</mapper>

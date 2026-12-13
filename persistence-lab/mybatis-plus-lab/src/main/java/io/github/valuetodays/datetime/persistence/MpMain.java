@@ -30,7 +30,10 @@ public class MpMain {
             "mybatis-plus.configuration.local-cache-scope","STATEMENT"));
         try(var context=app.run()){
             var f=context.getBean(SqlSessionFactory.class);
-            if(args.length==4){AuditMain.run(f,context.getBean(AuditFill.class),args[1],args[2],args[3]);return;}
+            if(args.length==4){
+                if(args[1].equals("special"))SpecialMain.run(f,args[2]);
+                else AuditMain.run(f,context.getBean(AuditFill.class),args[1],args[2],args[3]);return;
+            }
             NativeMain.run(f,new NativeMain.Store(){
                 public void write(SqlSession s,Paths p,String id,Object v){
                     if(s.getMapper(TimeMapper.class).insert(TimeEntity.of(id,p,v))!=1)throw new IllegalStateException("insert count");

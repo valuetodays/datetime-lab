@@ -52,6 +52,7 @@ public final class MatrixMain {
             if(p!=Paths.H04&&p!=Paths.H05)throw new IllegalArgumentException("range path");
             return Handlers.decode(sample.equals("MIN")?Long.MIN_VALUE:Long.MAX_VALUE,p==Paths.H04?1000:1000000);
         }
+        if(sample.startsWith("NY:") && p==Paths.H06)return LocalDateTime.ofInstant(Instant.parse(sample.substring(3)),ZoneId.of("America/New_York"));
         return p.input(sample);
     }
     static void bind(PreparedStatement s,Paths p,Object v)throws SQLException{
@@ -78,6 +79,12 @@ public final class MatrixMain {
             case W09 -> {long x=r.getLong("v");yield r.wasNull()?null:x;}
             default -> throw new IllegalArgumentException("raw default paths only");
         };
+    }
+    static String epoch(Object v){
+        Instant t=null;
+        if(v instanceof Instant x)t=x;else if(v instanceof Timestamp x)t=x.toInstant();else if(v instanceof java.util.Date x)t=x.toInstant();
+        else if(v instanceof OffsetDateTime x)t=x.toInstant();else if(v instanceof ZonedDateTime x)t=x.toInstant();
+        return t==null?"-":t.getEpochSecond()+":"+String.format(java.util.Locale.ROOT,"%09d",t.getNano());
     }
     public static void main(String[] args)throws Exception{
         if(args.length!=4||!Set.of("mapper","raw","plain").contains(args[0])||!Set.of("client","server").contains(args[1])||!Set.of("round","truncate").contains(args[2]))throw new IllegalArgumentException("mode protocol precision input");
@@ -117,7 +124,7 @@ public final class MatrixMain {
                     }
                 }catch(Exception ex){status="ERROR";diagnostic=Evidence.diagnostics(ex);session.rollback(true);}
                 finally{Trace.end();session.clearCache();}
-                Evidence.emit("MATRIX_CASE",key,op,row,p.name(),col,Evidence.cls(v),Evidence.norm(v),handler,status,Evidence.cls(result),Evidence.norm(result),Evidence.raw(result),diagnostic);
+                Evidence.emit("MATRIX_CASE",key,op,row,p.name(),col,Evidence.cls(v),Evidence.norm(v),handler,status,Evidence.cls(result),Evidence.norm(result),Evidence.raw(result),diagnostic,epoch(v),epoch(result));
                 count++;
             }
             Evidence.emit("MATRIX_END_STATE",Evidence.state(c));Evidence.emit("MATRIX_END",Integer.toString(count));

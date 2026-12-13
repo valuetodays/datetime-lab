@@ -26,6 +26,7 @@ public enum Paths {
     }
     public Object input(String sample) {
         Instant t=Instant.parse(sample);
+        if(this==W01||this==H01||this==H02||this==H03||this==H04||this==H05)return t;
         ZonedDateTime b=t.atZone(ZoneId.of("Asia/Shanghai"));
         return switch(this) {
             case W02 -> Timestamp.from(t);
