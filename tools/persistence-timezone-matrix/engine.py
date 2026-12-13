@@ -37,7 +37,7 @@ class Engine(Scenario):
         super().__init__(driver,spec,baseline)
         self.archive=archive;self.live=live;self.issues=[];self.values=defaultdict(set);self.ids=set()
         self.seen=set();self.cli=0;self.pool_count=0;self.batch=0
-        self.audit_count=0;self.audit_cli=0;self.config_count=0;self.config_cli=0;self.life_count=0;self.life_cli=0
+        self.audit_count=0;self.audit_cli=0;self.audit_step_cli=0;self.config_count=0;self.config_cli=0;self.life_count=0;self.life_cli=0
         self.matrix_batches=0;self.matrix_count=0;self.matrix_cli=0;self.special_count=0;self.special_cli=0
         self.observations=[];self.negatives={};self.neg_values={}
     def neg(self,key,condition,detail):
@@ -210,11 +210,11 @@ class Engine(Scenario):
             for b in lifecycle_batches():
                 if b["global"]==g:specialties.lifecycle(self,b,cmd,parse)
         need(self.seen=={a.key for a in cases} and self.pool_count==15 and self.cli==1932,"execution totals mismatch")
-        need(self.audit_count==15*24+17*17 and self.audit_cli==15*9+17*10 and self.config_count==54 and self.config_cli==228 and self.life_count==75 and self.life_cli==450,"specialty totals mismatch")
+        need(self.audit_count==15*24+17*17 and self.audit_cli==15*9+17*10 and self.audit_step_cli==15*15+17*14 and self.config_count==54 and self.config_cli==228 and self.life_count==75 and self.life_cli==450,"specialty totals mismatch")
         need(self.matrix_count==len(matrix_cases()) and self.special_count==60 and self.special_cli==18,"mapping specialty totals mismatch")
         expected_neg={"NEG%02d"%n for n in range(1,18) if n!=7}|{"NEG07-"+j for j in JVM}
         need(set(self.negatives)==expected_neg,"negative evidence missing or extra "+str(expected_neg-set(self.negatives)))
         with self.connection() as admin:
             admin.exec("SET GLOBAL time_zone='SYSTEM'");self.state(admin,global_="SYSTEM")
         return {"coverage":True,"correctness":not self.issues,"consistency":all(len(v)==1 for v in self.values.values()),
-                "issues":self.issues,"counts":{"cases":len(self.seen),"batches":self.batch,"cli":self.cli,"pool":self.pool_count,"audit":self.audit_count,"auditCli":self.audit_cli,"config":self.config_count,"configCli":self.config_cli,"lifecycle":self.life_count,"lifecycleCli":self.life_cli,"matrix":self.matrix_count,"matrixBatches":self.matrix_batches,"matrixCli":self.matrix_cli,"mpSpecialty":self.special_count,"mpCli":self.special_cli},"negatives":self.negatives,"observations":self.observations}
+                "issues":self.issues,"counts":{"cases":len(self.seen),"batches":self.batch,"cli":self.cli,"pool":self.pool_count,"audit":self.audit_count,"auditCli":self.audit_cli,"auditStepCli":self.audit_step_cli,"config":self.config_count,"configCli":self.config_cli,"lifecycle":self.life_count,"lifecycleCli":self.life_cli,"matrix":self.matrix_count,"matrixBatches":self.matrix_batches,"matrixCli":self.matrix_cli,"mpSpecialty":self.special_count,"mpCli":self.special_cli},"negatives":self.negatives,"observations":self.observations}

@@ -55,14 +55,21 @@ def create(e,admin):
         admin.exec(f"CREATE TABLE {table}(id VARCHAR(128) PRIMARY KEY,payload VARCHAR(8) NOT NULL,"+",".join(cols)+") ENGINE=InnoDB")
     admin.exec("CREATE TABLE exp09_config(id VARCHAR(128) PRIMARY KEY,v TIMESTAMP(6) NOT NULL) ENGINE=InnoDB")
     for table in ("exp09_app_audit","exp09_db_audit","exp09_db_required","exp09_config"):admin.query("SHOW CREATE TABLE "+table)
+def clock_probe(e,g):
+    with e.connection() as c:
+        e.set_zone(c,"+00:00");e.state(c,"+00:00",g)
+        v,ev=c.row("SELECT CAST(UNIX_TIMESTAMP(UTC_TIMESTAMP(6)) AS CHAR)")
+        t=Decimal(v[0]);need(Decimal(str(ev["before"]))-Decimal("1.0")<=t<=Decimal(str(ev["after"]))+Decimal("1.0"),"database/host clock skew exceeds bound")
 def audit(e,b,cmd,parse):
     mode,j,g,s,p=(b[k] for k in ("mode","jvm","global","session","prefix"))
-    event=e.command(cmd("mp",j,"K3",mode,p,s),timeout=240);events=parse(event["stdout"])
+    clock_probe(e,g)
+    event=e.command(cmd("mp",j,"K3",mode,p,s),timeout=360);events=parse(event["stdout"])
+    clock_probe(e,g)
     need(events[0][0]=="AUDIT_ENV" and events[1][0]=="AUDIT_START" and events[-2][0]=="AUDIT_END_STATE" and events[-1]==("AUDIT_END",[p,mode]),"audit event boundaries")
     check_env(events[0][1],j);start,end=events[1][1],events[-2][1]
     check_state(e,start,g,"UTC");check_state(e,end,g,"UTC")
     need(start==end and start[0] not in e.ids,"audit connection changed/reused");e.ids.add(start[0])
-    rows={};fill=defaultdict(list);traces=defaultdict(list);clocks=[];session=[];reject=[];now=[]
+    rows={};fill=defaultdict(list);traces=defaultdict(list);clocks=[];session=[];reject=[];now=[];step_cli={};marks=defaultdict(list)
     for k,v in events[2:-2]:
         if k in ("APP_ROW","DB_ROW"):
             need(k==("APP_ROW" if mode=="app" else "DB_ROW") and len(v)==(9 if mode=="app" else 7) and v[0] not in rows,"duplicate or wrong audit row")
@@ -73,6 +80,10 @@ def audit(e,b,cmd,parse):
         elif k=="DB_SESSION":session.append(v)
         elif k=="DB_REJECT":reject.append(v)
         elif k=="APP_NOW":now.append(v)
+        elif k=="AUDIT_CLI":
+            need(len(v)==4 and v[0] not in step_cli and v[2]=="0","invalid audit step CLI")
+            step_cli[v[0]]=v[1:]
+        elif k=="DYNAMIC_MARK":marks[v[0]].append(v[1:])
         else:need(False,"unknown audit event "+k)
     expected={};storage={};expected_trace=set();expected_fill=set()
     scenarios=APP_SCENARIOS if mode=="app" else DB_SCENARIOS+("dynamic",)
@@ -98,12 +109,33 @@ def audit(e,b,cmd,parse):
             if scenario in updates and scenario!="wrapper":expected_fill.add(rid+"-update")
     need(set(rows)==set(expected) and set(traces)==expected_trace,"audit row/SQL keys missing or extra")
     need(set(fill)==expected_fill,"fill event keys differ")
+    dynamic=p+"-dynamic-insert"
+    need(set(marks)=={dynamic} and len(marks[dynamic])==2 and [v[0] for v in marks[dynamic]]==["before","after"],"dynamic timing markers missing")
+    before,after=[int(v[1])/1000 for v in marks[dynamic]]
+    need(event["before"]-0.1<=before<=after<=event["after"]+0.1,"Java dynamic timing markers outside host command")
+    dynamic_event={"before":before,"after":after}
+    need(set(step_cli)=={k for k in expected if not k.endswith("-memory")},"audit step CLI keys missing/extra")
+    for key,(query,rc,raw) in step_cli.items():
+        rid=expected[key][0];table="exp09_app_audit" if mode=="app" else "exp09_db_audit"
+        wanted="SET SESSION time_zone='+00:00'; SELECT id,payload,CAST(created_at AS CHAR),CAST(updated_at AS CHAR),CAST(created_local AS CHAR),CAST(updated_local AS CHAR)"+(",CAST(wrong_type AS CHAR),CAST(no_fill AS CHAR)" if mode=="app" else "")+" FROM datetime_lab."+table+" WHERE id='"+rid+"'"
+        need(query==wanted and len(raw.splitlines())==1,"audit independent step query differs")
+        v=raw.splitlines()[0].split("\t");need(len(v)==(8 if mode=="app" else 6) and v[0]==rid,"audit step CLI row shape")
+        actual=cli_values(v,mode=="app")
+        scenario=next(x for x in scenarios if key.startswith(p+"-"+x+"-"));stage=key.rsplit("-",1)[1]
+        val=app_values(scenario,stage,j) if mode=="app" else db_values(scenario,stage,s,storage=True)
+        if val is None:
+            if mode=="app":
+                e.check(cli_dynamic(actual,rows[key+"-memory"][1:],True),"dynamic step CLI differs "+key)
+            else:
+                e.check(bracket(actual[1],dynamic_event) and bracket(actual[2],dynamic_event),"dynamic DB step outside clock bracket "+key)
+        else:e.check(actual==val,"audit independent intermediate storage "+key+" actual="+str(actual)+" expected="+str(val))
+        e.audit_step_cli+=1
     for k,(rid,val) in expected.items():
         actual=rows[k];need(actual[0]==rid,"audit row identity differs")
         if val is not None:e.check(actual[1:]==val,"audit row "+k+" actual="+str(actual[1:])+" expected="+str(val))
         else:
             shift=0 if mode=="app" else offsets(s)[0]
-            e.check(bracket(actual[2],event,shift) and bracket(actual[3],event,shift) and local_bracket(actual[4],event,B if mode=="app" else s) and local_bracket(actual[5],event,B if mode=="app" else s),"dynamic audit outside time bracket "+k)
+            e.check(bracket(actual[2],dynamic_event,shift) and bracket(actual[3],dynamic_event,shift) and local_bracket(actual[4],dynamic_event,B if mode=="app" else s) and local_bracket(actual[5],dynamic_event,B if mode=="app" else s),"dynamic audit outside time bracket "+k)
             if mode=="app":e.check(actual[6:]==[N,N],"unexpected dynamic auxiliary fill")
     for k,v in fill.items():
         stage="UPDATE" if k.endswith("-update") else "INSERT"
@@ -165,7 +197,7 @@ def audit(e,b,cmd,parse):
                     recorded=rows[rid+"-insert-memory"][1:]
                     e.check(cli_dynamic(actual,recorded,True),"dynamic application CLI differs")
                 else:
-                    e.check(bracket(actual[1],event) and bracket(actual[2],event) and local_bracket(actual[3],event,s) and local_bracket(actual[4],event,s),"dynamic DB CLI outside bracket")
+                    e.check(bracket(actual[1],dynamic_event) and bracket(actual[2],dynamic_event) and local_bracket(actual[3],dynamic_event,s) and local_bracket(actual[4],dynamic_event,s),"dynamic DB CLI outside bracket")
                     shift=offsets(s)[0]
                     recorded=rows[rid+"-insert"][1:]
                     converted=[actual[0],iso(instant(actual[1])+timedelta(seconds=shift)),iso(instant(actual[2])+timedelta(seconds=shift)),*actual[3:]]

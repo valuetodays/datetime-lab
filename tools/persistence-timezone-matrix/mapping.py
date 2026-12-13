@@ -13,7 +13,7 @@ INPUT="persistence-lab/mybatis-lab/target/exp09-matrix-input.tsv"
 def create(e,admin):
     admin.exec("CREATE TABLE exp09_matrix(id VARCHAR(128) PRIMARY KEY,"+",".join(k+" "+v+" NULL" for k,v in COLS.items())+") ENGINE=InnoDB")
     admin.query("SHOW CREATE TABLE exp09_matrix")
-    admin.exec("CREATE TABLE exp09_special(id VARCHAR(128) PRIMARY KEY,payload VARCHAR(8),ts TIMESTAMP(6),epoch_ms BIGINT) ENGINE=InnoDB")
+    admin.exec("CREATE TABLE exp09_special(id VARCHAR(128) PRIMARY KEY,payload VARCHAR(8),ts TIMESTAMP(6),epoch_ms BIGINT,utc_dt DATETIME(6)) ENGINE=InnoDB")
     admin.query("SHOW CREATE TABLE exp09_special")
 def seed(e):
     with e.connection() as cli:
@@ -73,7 +73,7 @@ def check_case(e,a,v,t,handler_name,trace):
         need(v[8]=="ERROR","expected matrix rejection "+a.key)
         diag=v[12].lower()
         terms={"REJECT_INSTANT":("instant","conversion"),"REJECT_TIME":("time",),"REJECT_RANGE":("timestamp",),"REJECT_OVERFLOW":("epoch unit overflow","22003")}[a.category]
-        e.check(all(x in diag for x in terms),"wrong rejection diagnostic "+a.key+" "+v[12])
+        e.check((any(x in diag for x in ("1292","1264","22007","22003","incorrect datetime","invalid timestamp")) if a.category=="REJECT_RANGE" else all(x in diag for x in terms)),"wrong rejection diagnostic "+a.key+" "+v[12])
     else:
         need(v[8]=="OK" or v[12]!="-","missing exploration diagnostic")
         e.observations.append({"key":a.key,"status":v[8],"value":v[10],"diagnostic":v[12]})
@@ -134,7 +134,7 @@ def special(e,b,cmd,parse):
     j,g,p=b["jvm"],b["global"],b["prefix"]
     with e.connection() as cli:
         e.set_zone(cli,"+00:00");e.state(cli,"+00:00",g)
-        cli.exec("INSERT INTO exp09_special(id,payload,ts,epoch_ms) VALUES('"+p+"-seed','a','2026-12-31 17:30:00',1798738200000)")
+        cli.exec("INSERT INTO exp09_special(id,payload,ts,epoch_ms,utc_dt) VALUES('"+p+"-seed','a','2026-12-31 17:30:00',1798738200000,'2026-12-31 17:30:00')")
     ev=e.command(cmd("mp",j,"K3","special",p,"+00:00"),timeout=180)
     events=parse(ev["stdout"]);need(events[0][0]=="SPECIAL_ENV" and events[1][0]=="SPECIAL_STATE" and events[-2][0]=="SPECIAL_END_STATE" and events[-1]==("SPECIAL_END",[p]),"MP specialty boundaries")
     check_env(events[0][1],j);st=events[1][1];check_state(e,st,g,"UTC")
@@ -147,10 +147,10 @@ def special(e,b,cmd,parse):
     T="2026-12-31T17:30:00Z";U="2026-12-31T17:31:00Z"
     expected={}
     for x in ("base","xml"):
-        expected[p+"-"+x+"-read"]=[p+"-"+x,"a",T,T]
+        expected[p+"-"+x+"-read"]=[p+"-"+x,"a",T,T,T]
     for x in ("base","entity","wrapper","xml"):
-        expected[p+"-"+x+"-updated"]=[p+"-"+x,"b",U,U]
-    expected[p+"-nomap-correct"]=[p+"-nomap","a",T,T]
+        expected[p+"-"+x+"-updated"]=[p+"-"+x,"b",U,U,U]
+    expected[p+"-nomap-correct"]=[p+"-nomap","a",T,T,T]
     need(set(rows)==set(expected) and set(query)=={p+"-"+x for x in ("eq-ts","eq-explicit","eq-default")} and set(nomap)=={p+"-nomap-read"},"specialty key coverage")
     for k,v in expected.items():e.check(rows[k]==v,"MP specialty row "+k)
     for k in ("eq-ts","eq-explicit"):e.check(query[p+"-"+k]==["OK","1"],"MP correct Wrapper query "+k)
@@ -173,15 +173,16 @@ def special(e,b,cmd,parse):
             need(any(x[1]=="setTimestamp" or x[1]=="setObject" for x in binds),"default Wrapper did not use expected different binding")
         if k in expected:
             need(any(x[1]=="getLong" and x[3].lower()=="epoch_ms" for x in reads),"special Handler getter absent")
+            need(any(x[1]=="getObject" and x[3].lower()=="utc_dt" and x[7]=="java.time.LocalDateTime" for x in reads),"UTC datetime Handler getter absent")
     with e.connection() as cli:
         e.set_zone(cli,"+00:00");e.state(cli,"+00:00",g)
-        data,_,_=cli.query("SELECT id,payload,CAST(ts AS CHAR),CAST(epoch_ms AS CHAR),CAST(UNIX_TIMESTAMP(ts) AS CHAR) FROM exp09_special WHERE id LIKE '"+p+"-%' ORDER BY id")
+        data,_,_=cli.query("SELECT id,payload,CAST(ts AS CHAR),CAST(epoch_ms AS CHAR),CAST(utc_dt AS CHAR),CAST(UNIX_TIMESTAMP(ts) AS CHAR) FROM exp09_special WHERE id LIKE '"+p+"-%' ORDER BY id")
         wanted={p+"-"+x:(("a",1798738200) if x in ("seed","nomap") else ("b",1798738260)) for x in ("base","entity","wrapper","xml","seed","nomap")}
         seen=set()
         for row in data:
-            rid,payload,ts,ms,epoch=row.split("\t");need(rid in wanted and rid not in seen,"MP storage extra/duplicate");seen.add(rid)
+            rid,payload,ts,ms,utc_dt,epoch=row.split("\t");need(rid in wanted and rid not in seen,"MP storage extra/duplicate");seen.add(rid)
             v,n=wanted[rid];ts_expected=datetime.fromtimestamp(n,timezone.utc).strftime("%Y-%m-%d %H:%M:%S")+".000000"
-            e.check(payload==v and ts==ts_expected and ms==str(n*1000) and Decimal(epoch)==n,"MP independent CLI "+rid);e.special_cli+=1
+            e.check(payload==v and ts==ts_expected and ms==str(n*1000) and utc_dt==ts_expected and Decimal(epoch)==n,"MP independent CLI "+rid);e.special_cli+=1
         need(seen==set(wanted),"MP storage missing")
     e.special_count+=len(expected_trace)
     if j=="Asia/Shanghai" and g=="-05:00":

@@ -11,7 +11,7 @@ import java.sql.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
-class RegistryTest {
+public class RegistryTest {
     static class Marker {}
     static class MarkerHandler extends BaseTypeHandler<Marker>{
         @Override public void setNonNullParameter(PreparedStatement s,int i,Marker v,JdbcType t)throws SQLException{s.setLong(i,11);}

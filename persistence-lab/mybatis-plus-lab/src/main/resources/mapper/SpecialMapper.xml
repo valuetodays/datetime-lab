@@ -6,8 +6,9 @@
     <result column="payload" property="payload"/>
     <result column="ts" property="ts" javaType="java.time.Instant"/>
     <result column="epoch_ms" property="epochMs" javaType="java.time.Instant" jdbcType="BIGINT" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$EpochMillis"/>
+    <result column="utc_dt" property="utcDt" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime"/>
   </resultMap>
-  <insert id="xmlInsert">INSERT INTO exp09_special(id,payload,ts,epoch_ms) VALUES(#{et.id},#{et.payload},#{et.ts},#{et.epochMs,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMillis})</insert>
-  <update id="xmlUpdate">UPDATE exp09_special SET payload=#{et.payload},ts=#{et.ts},epoch_ms=#{et.epochMs,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMillis} WHERE id=#{et.id}</update>
-  <select id="xmlRead" resultMap="special">SELECT id,payload,ts,epoch_ms FROM exp09_special WHERE id=#{id}</select>
+  <insert id="xmlInsert">INSERT INTO exp09_special(id,payload,ts,epoch_ms,utc_dt) VALUES(#{et.id},#{et.payload},#{et.ts},#{et.epochMs,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMillis},#{et.utcDt,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime})</insert>
+  <update id="xmlUpdate">UPDATE exp09_special SET payload=#{et.payload},ts=#{et.ts},epoch_ms=#{et.epochMs,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMillis},utc_dt=#{et.utcDt,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime} WHERE id=#{et.id}</update>
+  <select id="xmlRead" resultMap="special">SELECT id,payload,ts,epoch_ms,utc_dt FROM exp09_special WHERE id=#{id}</select>
 </mapper>

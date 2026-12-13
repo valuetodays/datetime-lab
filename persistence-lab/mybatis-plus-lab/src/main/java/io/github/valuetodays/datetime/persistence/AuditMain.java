@@ -20,16 +20,31 @@ public final class AuditMain {
             if(r.next())throw new SQLException("extra scalar");return v;
         }
     }
-    private static void appRow(String key,AuditEntity e){
+    private static void appRow(String key,AuditEntity e)throws Exception{
         if(e==null)throw new IllegalStateException("missing app row "+key);
         Evidence.emit("APP_ROW",key,e.getId(),e.getPayload(),Evidence.norm(e.getCreatedAt()),Evidence.norm(e.getUpdatedAt()),
             Evidence.norm(e.getCreatedLocal()),Evidence.norm(e.getUpdatedLocal()),Evidence.norm(e.getWrongType()),Evidence.norm(e.getNoFill()));
+        if(!key.endsWith("-memory"))cli(key,e.getId(),true);
     }
-    private static void dbRow(String key,DbEntity e){
+    private static void dbRow(String key,DbEntity e)throws Exception{
         if(e==null)throw new IllegalStateException("missing db row "+key);
         Evidence.emit("DB_ROW",key,e.getId(),e.getPayload(),Evidence.norm(e.getCreatedAt()),Evidence.norm(e.getUpdatedAt()),
             Evidence.norm(e.getCreatedLocal()),Evidence.norm(e.getUpdatedLocal()));
+        if(!key.endsWith("-memory"))cli(key,e.getId(),false);
     }
+    private static void cli(String key,String id,boolean app)throws Exception{
+        if(!id.matches("[a-z0-9-]+")||!"1".equals(System.getenv("EXP09_OWNED_M01")))throw new IllegalStateException("owned lab required");
+        String password=java.util.Objects.requireNonNull(System.getenv("EXP09_ROOT_PASSWORD"));
+        String query="SET SESSION time_zone='+00:00'; SELECT id,payload,CAST(created_at AS CHAR),CAST(updated_at AS CHAR),CAST(created_local AS CHAR),CAST(updated_local AS CHAR)"+(app?",CAST(wrong_type AS CHAR),CAST(no_fill AS CHAR)":"")+" FROM datetime_lab."+(app?"exp09_app_audit":"exp09_db_audit")+" WHERE id='"+id+"'";
+        ProcessBuilder pb=new ProcessBuilder("docker","exec","-e","MYSQL_PWD","datetime-lab-m01","mysql","--no-defaults","--no-login-paths","--protocol=socket","--batch","--raw","--skip-column-names","--connect-timeout=5","-u","root","--execute="+query);
+        pb.environment().put("MYSQL_PWD",password);pb.redirectErrorStream(true);Process process=pb.start();
+        if(!process.waitFor(15,java.util.concurrent.TimeUnit.SECONDS)){process.destroyForcibly();throw new SQLException("audit CLI timeout");}
+        String raw=new String(process.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+        if(raw.contains(password))throw new IllegalStateException("unexpected credential in CLI output");
+        Evidence.emit("AUDIT_CLI",key,query,String.valueOf(process.exitValue()),raw);
+        if(process.exitValue()!=0)throw new SQLException("audit CLI failure");
+    }
+    private static void dynamicMark(String key,String stage){Evidence.emit("DYNAMIC_MARK",key,stage,Long.toString(System.currentTimeMillis()));}
     @FunctionalInterface interface Action{void run()throws Exception;}
     private static void trace(String key,Action x)throws Exception{
         Trace.begin(key);try{x.run();}finally{Trace.end();}
@@ -58,8 +73,10 @@ public final class AuditMain {
             cfg(f,key,T,z,enabled,false);
             if(scenario.equals("explicit")){e.setCreatedAt(T.minusSeconds(30));e.setCreatedLocal(LocalDateTime.ofInstant(T.minusSeconds(30),B));}
             if(scenario.equals("dynamic"))f.configure(key,Clock.system(B),true,false);
+            if(scenario.equals("dynamic"))dynamicMark(key,"before");
             if(scenario.equals("custom"))trace(key,()->count(m.customInsert(e)));
             else trace(key,()->count(m.insert(e)));
+            if(scenario.equals("dynamic"))dynamicMark(key,"after");
             appRow(key+"-memory",e);appRow(key,m.selectById(id));
             String update=id+"-update";
             if(Set.of("fresh","loaded","overwrite","wrapper","custom").contains(scenario)){
@@ -121,7 +138,7 @@ public final class AuditMain {
             }
             sql(c,"SET TIMESTAMP=0");
             String id=p+"-dynamic",key=id+"-insert";
-            trace(key,()->count(m.insert(DbEntity.of(id))));dbRow(key,m.selectById(id));
+            dynamicMark(key,"before");trace(key,()->count(m.insert(DbEntity.of(id))));dynamicMark(key,"after");dbRow(key,m.selectById(id));
         }finally{sql(c,"SET TIMESTAMP=0");sql(c,"SET SESSION time_zone='+00:00'");}
     }
 }

@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 public final class SpecialMain {
     private static final Instant T=Instant.parse("2026-12-31T17:30:00Z"), U=T.plusSeconds(60);
     private static final String MAPPING="javaType=java.time.Instant,jdbcType=BIGINT,typeHandler="+Handlers.EpochMillis.class.getName();
+    private static final String DT_MAPPING="javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler="+Handlers.UtcDatetime.class.getName();
     private SpecialMain(){}
     private static void count(int n){if(n!=1)throw new IllegalStateException("count "+n);}
     private static void step(String key,Runnable x){
@@ -18,7 +19,7 @@ public final class SpecialMain {
     private static void read(String key,Supplier<SpecialEntity> read){
         Trace.begin(key);
         try{SpecialEntity e=read.get();if(e==null)throw new IllegalStateException("missing "+key);
-            Evidence.emit("SPECIAL_ROW",key,e.getId(),e.getPayload(),Evidence.norm(e.getTs()),Evidence.norm(e.getEpochMs()));
+            Evidence.emit("SPECIAL_ROW",key,e.getId(),e.getPayload(),Evidence.norm(e.getTs()),Evidence.norm(e.getEpochMs()),Evidence.norm(e.getUtcDt()));
         }finally{Trace.end();}
     }
     private static void query(String key,Supplier<Long> query,boolean control){
@@ -44,7 +45,7 @@ public final class SpecialMain {
             read(b+"-updated",()->m.selectById(b));
             step(c+"-insert",()->count(m.insert(SpecialEntity.of(c,"a",T))));
             step(c+"-update",()->count(m.update(null,new UpdateWrapper<SpecialEntity>().eq("id",c)
-                    .set("payload","b").set("ts",U).set("epoch_ms",U,MAPPING))));
+                    .set("payload","b").set("ts",U).set("epoch_ms",U,MAPPING).set("utc_dt",U,DT_MAPPING))));
             read(c+"-updated",()->m.selectById(c));
             query(prefix+"-eq-ts",()->m.selectCount(new QueryWrapper<SpecialEntity>().eq("id",seed).eq("ts",T)),false);
             query(prefix+"-eq-explicit",()->m.selectCount(new QueryWrapper<SpecialEntity>().eq("id",seed).apply("epoch_ms = {0,"+MAPPING+"}",T)),false);
