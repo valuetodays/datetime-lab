@@ -1,16 +1,15 @@
 # EXP-11 order query timezone matrix
 
-状态：无数据库准备及全语料单环境预演通过，独立预期清单已冻结；开放正式候选矩阵阶段，尚未正式验收。见[准备审查](preparation-review.md)、[预演审查与冻结](pilot-review.md)及[覆盖审查](coverage-review.md)。
+状态：完整候选矩阵POSITIVE_PASS、28项冻结归档故障注入全部通过且已独立核对。最终审查发现原方案少量明文专项证据缺口，已新增独立收尾工具，尚未正式验收。见[candidate-review](candidate-review.md)、[closure manifest](closure-manifest.json)。
 
-## 当前下一步：完整候选矩阵
-
-在固定VMware Ubuntu、干净main受控工作树、仓库文件系统可用空间至少20 GiB：
+## 当前下一步：针对性收尾，不重跑完整矩阵
 
 ```bash
-python3 tools/order-query-timezone-matrix/run.py candidate
+python3 tools/order-query-timezone-matrix/closure_run.py
+python3 tools/order-query-timezone-matrix/closure_fault.py local-reports/EXP-11/20261213T135508Z-937df9b0
 ```
 
-冻结manifest SHA-256 `2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a`。入口重新执行32 Python自测、Maven/12 Java测试、固定依赖检查，核对清单哈希，再启动实际MySQL；15环境×3存储，五业务区，全部专项与实际错误查询，实际执行及离线重放、清理。成功输出POSITIVE_PASS（完整矩阵阶段通过，formalAcceptance=false），非最终验收。发送完整终端、ZIP及外置cleanup JSON。保留原目录及被测HEAD，待AI独立审查后才运行28项fault-suite；失败保留归档和资源，不擅自清理。预计约7.8 GB原始转录、~280 MB ZIP，45–65分钟执行加离线重放，均为预演推算而非保证。
+先确认CLOSURE_PASS、cleanup OK，后执行单桶离线补充；它自动用临时历史worktree复验原HEAD，不改变当前main及原归档。保留原ZIP、完整目录、28项故障JSON、所有历史证据。提交收尾ZIP/cleanup和closure-fault.json及终端。新代码尚未实跑；不重做原15环境及28故障。固定预期与剩余AC详见candidate-review。
 
 ## 实现组成
 
@@ -32,4 +31,4 @@ python3 tools/order-query-timezone-matrix/run.py manifest --matrix --full-json
 positive-matrix/positive-slice --sha256 <共同预审的对应清单哈希> 为直接调试模式，不替代冻结candidate；verify-matrix/verify-slice <原归档解压目录> 只能在同一被测HEAD复验。fault-suite <原完整成功矩阵归档解压目录> 需在独立审查后运行，外置报告不改原归档。recover_failed.py <失败ZIP> --sha256 <原ZIP哈希> 仅适用明确保留且拥有m01的失败运行，不手工清理其他资源。
 
 
-准备入口 `prepare`、单环境入口 `pilot --sha256 <预审哈希>` 仍可用于历史诊断；不要重复已通过的预演。28种真实归档故障注入尚未执行，完整矩阵及全部AC尚未验收。
+准备入口 `prepare`、单环境入口 `pilot --sha256 <预审哈希>` 仍可用于历史诊断；不要重复已通过的预演。28种真实归档故障注入和完整矩阵已通过，仍需上述收尾证据及正式AC审查。

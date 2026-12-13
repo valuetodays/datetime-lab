@@ -12,4 +12,4 @@
 | EXP-08 | [JDBC 驱动原生时间机制及时间类型映射](EXP-08-jdbc-native-time.md)（[独立预期](EXP-08-jdbc-native-time-expectations.md)） | OBJ-01-B / B16～B24 | 已验收，详见 [RPT-08](../reports/RPT-08-jdbc-native-time.md) |
 | EXP-09 | [持久化框架时间处理机制及连接池时区一致性](EXP-09-persistence-framework-time.md)（[独立预期](EXP-09-persistence-framework-time-expectations.md)） | OBJ-01-B / B25～B31 | 已验收，详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md) |
 | EXP-10 | [订单业务生命周期与时间持久化](EXP-10-order-time-persistence.md)（[独立预期](EXP-10-order-time-persistence-expectations.md)） | OBJ-01-B / B32～B35 | 已验收，详见 [RPT-10](../reports/RPT-10-order-time-persistence.md) |
-| EXP-11 | [数据库时间查询与业务统计](EXP-11-order-time-query-statistics.md)（[独立预期](EXP-11-order-time-query-statistics-expectations.md)） | OBJ-01-B / B36～B38 | 方案已确认，准备及预演通过，清单冻结，完整候选矩阵待执行 |
+| EXP-11 | [数据库时间查询与业务统计](EXP-11-order-time-query-statistics.md)（[独立预期](EXP-11-order-time-query-statistics-expectations.md)） | OBJ-01-B / B36～B38 | 方案已确认，完整矩阵及28故障通过，独立收尾待执行 |

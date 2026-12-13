@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "experiment": "EXP-11",
+  "stage": "closure",
+  "originalHead": "d82986edaad87822c1a068686f0af3143457f918",
+  "originalManifestSha256": "2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a",
+  "originalZipSha256": "cf065301a84598c29bb2c7101dec88c72143337bb5fcf2e773405e413f86ce56",
+  "originalFaultReportSha256": "92418d451c8c01ef8b182468015a190b54f94ee27899e235d76f8476f9c45da6",
+  "environments": [
+    {
+      "key": "j0g1",
+      "jvm": "UTC",
+      "global": "+08:00"
+    },
+    {
+      "key": "j1g2",
+      "jvm": "Asia/Shanghai",
+      "global": "-05:00"
+    },
+    {
+      "key": "j2g0",
+      "jvm": "America/New_York",
+      "global": "+00:00"
+    }
+  ],
+  "rangeCases": [
+    {
+      "dataset": "NEG05-NY-SP",
+      "zone": "America/New_York",
+      "storage": "all",
+      "correctBounds": [
+        "2026-03-08T05:00:00Z",
+        "2026-03-09T04:00:00Z"
+      ],
+      "wrongBounds": [
+        "2026-03-08T05:00:00Z",
+        "2026-03-09T05:00:00Z"
+      ],
+      "paid": [
+        {
+          "id": "A",
+          "instant": "2026-03-08T05:00:00Z"
+        },
+        {
+          "id": "B",
+          "instant": "2026-03-09T03:59:59.999999Z"
+        },
+        {
+          "id": "C",
+          "instant": "2026-03-09T04:00:00Z"
+        },
+        {
+          "id": "D",
+          "instant": "2026-03-09T04:59:59.999999Z"
+        }
+      ],
+      "correctMembers": [
+        "A",
+        "B"
+      ],
+      "wrongMembers": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "dataset": "NEG05-NY-FA",
+      "zone": "America/New_York",
+      "storage": "all",
+      "correctBounds": [
+        "2026-11-01T04:00:00Z",
+        "2026-11-02T05:00:00Z"
+      ],
+      "wrongBounds": [
+        "2026-11-01T04:00:00Z",
+        "2026-11-02T04:00:00Z"
+      ],
+      "paid": [
+        {
+          "id": "A",
+          "instant": "2026-11-01T04:00:00Z"
+        },
+        {
+          "id": "B",
+          "instant": "2026-11-02T03:59:59.999999Z"
+        },
+        {
+          "id": "C",
+          "instant": "2026-11-02T04:00:00Z"
+        },
+        {
+          "id": "D",
+          "instant": "2026-11-02T04:59:59.999999Z"
+        }
+      ],
+      "correctMembers": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "wrongMembers": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "dataset": "NEG05-LON-SP",
+      "zone": "Europe/London",
+      "storage": "all",
+      "correctBounds": [
+        "2026-03-29T00:00:00Z",
+        "2026-03-29T23:00:00Z"
+      ],
+      "wrongBounds": [
+        "2026-03-29T00:00:00Z",
+        "2026-03-30T00:00:00Z"
+      ],
+      "paid": [
+        {
+          "id": "A",
+          "instant": "2026-03-29T00:00:00Z"
+        },
+        {
+          "id": "B",
+          "instant": "2026-03-29T22:59:59.999999Z"
+        },
+        {
+          "id": "C",
+          "instant": "2026-03-29T23:00:00Z"
+        },
+        {
+          "id": "D",
+          "instant": "2026-03-29T23:59:59.999999Z"
+        }
+      ],
+      "correctMembers": [
+        "A",
+        "B"
+      ],
+      "wrongMembers": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "dataset": "NEG05-LON-FA",
+      "zone": "Europe/London",
+      "storage": "all",
+      "correctBounds": [
+        "2026-10-24T23:00:00Z",
+        "2026-10-26T00:00:00Z"
+      ],
+      "wrongBounds": [
+        "2026-10-24T23:00:00Z",
+        "2026-10-25T23:00:00Z"
+      ],
+      "paid": [
+        {
+          "id": "A",
+          "instant": "2026-10-24T23:00:00Z"
+        },
+        {
+          "id": "B",
+          "instant": "2026-10-25T22:59:59.999999Z"
+        },
+        {
+          "id": "C",
+          "instant": "2026-10-25T23:00:00Z"
+        },
+        {
+          "id": "D",
+          "instant": "2026-10-25T23:59:59.999999Z"
+        }
+      ],
+      "correctMembers": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "wrongMembers": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "dataset": "NEG09",
+      "zone": "Asia/Shanghai",
+      "storage": "ts",
+      "correctBounds": [
+        "2026-12-31T16:00:00Z",
+        "2027-01-01T16:00:00Z"
+      ],
+      "wrongBounds": [
+        "2026-12-31T21:00:00Z",
+        "2027-01-01T21:00:00Z"
+      ],
+      "paid": [
+        {
+          "id": "A",
+          "instant": "2026-12-31T16:00:00Z"
+        },
+        {
+          "id": "B",
+          "instant": "2026-12-31T20:59:59.999999Z"
+        },
+        {
+          "id": "C",
+          "instant": "2026-12-31T21:00:00Z"
+        },
+        {
+          "id": "D",
+          "instant": "2027-01-01T15:59:59.999999Z"
+        },
+        {
+          "id": "E",
+          "instant": "2027-01-01T16:00:00Z"
+        },
+        {
+          "id": "F",
+          "instant": "2027-01-01T20:59:59.999999Z"
+        }
+      ],
+      "correctMembers": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "wrongMembers": [
+        "C",
+        "D",
+        "E",
+        "F"
+      ]
+    },
+    {
+      "dataset": "NEG10",
+      "zone": "Asia/Shanghai",
+      "storage": "dt",
+      "correctBounds": [
+        "2026-12-31T16:00:00Z",
+        "2027-01-01T16:00:00Z"
+      ],
+      "wrongBounds": [
+        "2027-01-01T00:00:00Z",
+        "2027-01-02T00:00:00Z"
+      ],
+      "paid": [
+        {
+          "id": "A",
+          "instant": "2026-12-31T16:00:00Z"
+        },
+        {
+          "id": "B",
+          "instant": "2026-12-31T23:59:59.999999Z"
+        },
+        {
+          "id": "C",
+          "instant": "2027-01-01T00:00:00Z"
+        },
+        {
+          "id": "D",
+          "instant": "2027-01-01T15:59:59.999999Z"
+        },
+        {
+          "id": "E",
+          "instant": "2027-01-01T16:00:00Z"
+        },
+        {
+          "id": "F",
+          "instant": "2027-01-01T23:59:59.999999Z"
+        }
+      ],
+      "correctMembers": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "wrongMembers": [
+        "C",
+        "D",
+        "E",
+        "F"
+      ]
+    }
+  ],
+  "foldCases": [
+    {
+      "dataset": "NEG12-NY",
+      "zone": "America/New_York",
+      "paid": [
+        {
+          "id": "A",
+          "instant": "2026-11-01T05:30:00Z"
+        },
+        {
+          "id": "B",
+          "instant": "2026-11-01T06:30:00Z"
+        }
+      ],
+      "local": "2026-11-01T01:30:00.000000",
+      "correctMembers": [
+        "A",
+        "B"
+      ],
+      "wrongMembers": [
+        "A"
+      ]
+    },
+    {
+      "dataset": "NEG12-LON",
+      "zone": "Europe/London",
+      "paid": [
+        {
+          "id": "A",
+          "instant": "2026-10-25T00:30:00Z"
+        },
+        {
+          "id": "B",
+          "instant": "2026-10-25T01:30:00Z"
+        }
+      ],
+      "local": "2026-10-25T01:30:00.000000",
+      "correctMembers": [
+        "A",
+        "B"
+      ],
+      "wrongMembers": [
+        "A"
+      ]
+    }
+  ],
+  "adjacent": {
+    "dataset": "NEG03",
+    "zone": "Asia/Shanghai",
+    "paid": [
+      {
+        "id": "A",
+        "instant": "2027-01-01T00:00:00Z"
+      },
+      {
+        "id": "B",
+        "instant": "2027-01-01T23:59:59.999999Z"
+      },
+      {
+        "id": "C",
+        "instant": "2027-01-02T00:00:00Z"
+      },
+      {
+        "id": "D",
+        "instant": "2027-01-02T00:00:00.000001Z"
+      }
+    ],
+    "start": "2027-01-01T00:00:00Z",
+    "end": "2027-01-02T00:00:00Z",
+    "nextEnd": "2027-01-03T00:00:00Z",
+    "correct": [
+      "A",
+      "B"
+    ],
+    "inclusive": [
+      "A",
+      "B",
+      "C"
+    ],
+    "next": [
+      "C",
+      "D"
+    ],
+    "overlap": [
+      "C"
+    ]
+  },
+  "mutation": {
+    "name": "SINGLE_BUCKET",
+    "target": "ts/SPARSE-Shanghai/paid/day/2027-01-03/Shanghai/-",
+    "role": "A",
+    "group": "j0g0",
+    "oldCount": 1,
+    "newCount": 2,
+    "hits": 1,
+    "expected": {
+      "evidenceValid": true,
+      "coverage": true,
+      "correctness": false,
+      "consistency": false
+    }
+  },
+  "counts": {
+    "environments": 3,
+    "storageCombinations": 9,
+    "logicalSeeds": 36,
+    "physicalSeeds": 324,
+    "rangeComparisons": 42,
+    "foldComparisons": 18,
+    "adjacentComparisons": 9,
+    "tsGuardComparisons": 3,
+    "additionalMutations": 1
+  }
+}
