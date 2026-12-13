@@ -2,7 +2,7 @@
 
 MySQL 原生时间机制实验的独立部署环境。关联 [EXP-06](../docs/experiments/EXP-06-mysql-native-time.md)。
 
-本阶段先提供部署配置，SQL 实验、普通账号初始化、自动化编排和正式验收尚未实现。用户已安装 MySQL 8.4.11，故预部署镜像选定 mysql:8.4.11；正式运行前仍须核对并固定 digest、平台及实际 MySQL/客户端版本。所有配置沿用用户提供的字符集 utf8mb4、排序规则 utf8mb4_0900_ai_ci，并明确固定 SQL mode 等控制项。不会修改用户原先的 MySQL 容器或导入其密码。全部配置为一次性本地实验使用：镜像、容器名、端口、数据卷及公开的测试凭证固定，不使用 .env 或 Compose 参数覆盖。测试密码不是生产秘密，禁止复用于真实环境。
+本阶段先提供部署配置，SQL 实验、普通账号初始化、自动化编排和正式验收尚未实现。用户已提供 VMware Ubuntu 虚拟机的环境及 MySQL 8.4.11 本地镜像 inspect 输出；已按该输出固定镜像 digest 与 linux/amd64，实际 MySQL 服务端及客户端版本、时区规则和配置仍需真实启动后验证。详见 [environment-baseline.json](environment-baseline.json)。所有配置沿用用户提供的字符集 utf8mb4、排序规则 utf8mb4_0900_ai_ci，并明确固定 SQL mode 等控制项。不会修改用户原先的 MySQL 容器或导入其密码。全部配置为一次性本地实验使用：镜像、容器名、端口、数据卷及公开的测试凭证固定，不使用 .env 或 Compose 参数覆盖。测试密码不是生产秘密，禁止复用于真实环境。
 
 ## 环境清单
 
@@ -29,6 +29,20 @@ N01/N02 是命名时区专项，不计入 12 组基础矩阵。官方镜像在�
 
 每份配置启动时的 Global 值由 --default-time-zone 指定；TZ 控制容器进程环境，两者独立。正式自动化仍按 EXP-06 使用管理员动态设置 Global、读回确认、创建真实新连接。M01/M05/M09 的 SYSTEM 启动基线用于 B02 重启和 B04 继承专项；可在三实例内串行覆盖 12 组。其余九份配置提供单独启动固定 Global 的便利，不以跨实例切换替代同实例的动态实验，也不改变原定验收数量。
 
+## 已记录的实验宿主环境
+
+| 项目 | 实际预检输出 |
+|---|---|
+| VMware 虚拟机 | Ubuntu 24.04.4 LTS / x86_64 |
+| Docker | 29.5.2 (79eb04c) |
+| Docker Compose | v5.1.4 |
+| Python | 3.12.3 |
+| Git | 2.43.0 |
+| 镜像平台 | linux/amd64 |
+| RepoDigest / image ID | `sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364` |
+
+预检信息由用户于 2026-12-13 提供，属于环境选择依据，不是正式运行证据。EXP-06 原生 SQL 与 Docker 编排均在虚拟机内执行，Windows 物理机不需要远程访问容器。宿主机工具版本在正式执行时重新采集并核对，差异应记录；镜像及平台须符合固定基线。
+
 ## 本地启动
 
 在仓库根目录选择一个实验目录，例如 M07（上海 System，+08:00 Global）：
@@ -42,7 +56,7 @@ docker compose logs --tail 50 mysql
 
 每份配置可直接启动，不需要准备 .env、设置环境变量或指定 -f 参数。所有实例统一固定：
 
-- 镜像：mysql:8.4.11。
+- 镜像：`mysql:8.4.11@sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364`，固定平台 `linux/amd64`。
 - 数据库：datetime_lab。
 - root 实验密码：lab-root-test-only（公开的一次性测试凭证，禁止生产复用）。
 - 端口：127.0.0.1:19001～19014，容器内部均为 3306。
@@ -74,7 +88,7 @@ docker image inspect mysql:8.4.11 --format '{{json .RepoDigests}}'
 docker image inspect mysql:8.4.11 --format '{{.Id}} {{.Os}}/{{.Architecture}}'
 ```
 
-正式运行前核对镜像 digest 和平台；后续在仓库固定镜像引用或由验收工具校验固定的 digest，不通过用户配置项选择镜像。仅凭标签不能证明镜像内容一致。
+当前 14 份 Compose 已按用户提供的 RepoDigests 固定引用和平台，后续工具需核对实际容器镜像、服务端及客户端版本是否与基线一致。不需要另设变量或手工选择镜像；仅有 inspect 输出不能证明 MySQL 已启动或通过实验。
 
 ## 停止和销毁
 

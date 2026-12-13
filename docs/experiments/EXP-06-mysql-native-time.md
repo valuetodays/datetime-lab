@@ -10,7 +10,7 @@
 | 前置依赖 | [RPT-05](../reports/RPT-05-java-timezone-automation.md)、[FND-01](../findings/FND-01-java-timezone-independence.md) |
 | 设计基线 | a4e95a0b2680a03be24b4a06df01f1c76f26ef9f |
 | 状态 | 方案已确认，待实现、执行及验收 |
-| 被测版本 | MySQL 8.4.11；平台及镜像 digest 待正式运行前锁定 |
+| 被测版本 | MySQL 8.4.11；固定 linux/amd64 与用户提供的镜像 digest，实际版本待运行验证 |
 | 部署 | Docker Compose；三种 System × 四种 Global；固定偏移及命名时区均覆盖 |
 | 正式报告 | RPT-06（待真实运行后编写） |
 
@@ -35,7 +35,7 @@
 
 ## 3. 技术环境、安全及控制变量
 
-已提供 [mysql-lab 独立部署配置](../../mysql-lab/README.md)：M01～M12 及 N01/N02 各有完整 Compose 文件。正式自动化仍可使用 M01/M05/M09 三套 SYSTEM 启动基线并动态切换 Global；固定 Global 的其余配置供单独启动及后续复用。B02 重启和 B04 继承专项必须在同一实例内执行。所有实例使用同一官方 mysql 镜像。可串行启动以节省资源；每种 System 必须是真实独立启动的 mysqld，不通过修改 Session 假冒 System 变化。用户已选定并安装 8.4.11；实现阶段核对并锁定平台、镜像 digest 与客户端版本，提交固定基线；未锁定或实际版本不符不得正式 PASS。不使用浮动 latest 或仅凭 8.4 标签验收。
+已提供 [mysql-lab 独立部署配置](../../mysql-lab/README.md)：M01～M12 及 N01/N02 各有完整 Compose 文件。正式自动化仍可使用 M01/M05/M09 三套 SYSTEM 启动基线并动态切换 Global；固定 Global 的其余配置供单独启动及后续复用。B02 重启和 B04 继承专项必须在同一实例内执行。所有实例使用同一官方 mysql 镜像。可串行启动以节省资源；每种 System 必须是真实独立启动的 mysqld，不通过修改 Session 假冒 System 变化。用户已选定并安装 8.4.11，并提供 VMware Ubuntu 24.04.4 LTS/x86_64 预检及镜像 inspect 输出。14 份 Compose 已固定镜像引用 `mysql:8.4.11@sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364` 和平台 `linux/amd64`；详见 [环境基线](../../mysql-lab/environment-baseline.json)。正式运行仍须检查实际容器镜像、MySQL 服务端及客户端版本、时区规则与配置；实际版本不符不得正式 PASS。不使用浮动 latest 或仅凭 8.4 标签验收。
 
 实例拥有独立数据目录、容器、网络和项目标识；优先通过 docker compose exec -T 运行镜像中的 mysql CLI，无需向外部网络公开宿主机端口；独立 Compose 默认绑定本机 127.0.0.1，固定端口 19001～19014。仅操作本实验自建实例及数据卷，不连接共享/生产数据库，不清理非本项目资源。按用户确认采用一次性本地实验配置，固定镜像、容器、端口、卷及公开测试凭证，不使用 .env 或可覆盖参数；公开实验凭证只用于隔离实验，不得复用于真实环境。真实密码、带秘密环境变量或连接串不得写入 Git、报告或日志；原始证据采集采用不含秘密的命令和选择性环境字段。完成实验并归档后可销毁对应实验容器及卷；B02 重启专项保留数据卷。
 
@@ -217,4 +217,4 @@ ENV：实际环境、配置、账号/授权和连接身份。RESULT：固定样�
 - [DATE, DATETIME, and TIMESTAMP Types](https://dev.mysql.com/doc/refman/8.4/en/datetime.html)
 - [Automatic Initialization and Updating](https://dev.mysql.com/doc/refman/8.4/en/timestamp-initialization.html)
 
-方案及独立 Compose 部署配置已交付，尚未实测。下一阶段 AI 核对并锁定镜像 digest、平台、配置与时区规则基线，编写固定预期及 SQL/自动化实现、工具自测，提交并更新 PROGRESS；用户实际执行并提供完整归档；AI 验收、分析、必要时修复及重跑，最后编写 RPT-06 并更新目标状态。尚未发生任何 MySQL 实际运行，不创建空报告或最终存储规范。
+方案及独立 Compose 部署配置已交付，尚未实测。下一阶段 AI 根据已固定的镜像 digest 和平台，核对实际配置与时区规则，编写固定预期及 SQL/自动化实现、工具自测，提交并更新 PROGRESS；用户实际执行并提供完整归档；AI 验收、分析、必要时修复及重跑，最后编写 RPT-06 并更新目标状态。尚未发生任何 MySQL 实际运行，不创建空报告或最终存储规范。

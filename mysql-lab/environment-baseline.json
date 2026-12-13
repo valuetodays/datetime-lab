@@ -1,0 +1,29 @@
+{
+  "experiment": "EXP-06",
+  "status": "selected-from-user-preflight-not-server-verified",
+  "observedDate": "2026-12-13",
+  "host": {
+    "virtualization": "VMware",
+    "os": "Ubuntu 24.04.4 LTS",
+    "architecture": "x86_64",
+    "dockerVersion": "29.5.2",
+    "dockerBuild": "79eb04c",
+    "composeVersion": "v5.1.4",
+    "pythonVersion": "3.12.3",
+    "gitVersion": "2.43.0"
+  },
+  "image": {
+    "tag": "mysql:8.4.11",
+    "repoDigest": "mysql@sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364",
+    "imageId": "sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364",
+    "platform": "linux/amd64",
+    "composeReference": "mysql:8.4.11@sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364"
+  },
+  "pendingVerification": [
+    "digest-pinned image resolves and starts",
+    "server and mysql CLI actual versions",
+    "container zoneinfo and MySQL time-zone table state",
+    "effective SQL configuration",
+    "formal execution and evidence"
+  ]
+}
