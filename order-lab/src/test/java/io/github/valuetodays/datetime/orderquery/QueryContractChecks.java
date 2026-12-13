@@ -69,6 +69,14 @@ class QueryContractChecks {
         }
         assertEquals(24,n);
     }
+    @Test void finalReportCalendar()throws Exception{
+        assertEquals(29,QueryReport.labels("month","2028-02").size());
+        assertEquals("2028-02-29",QueryReport.labels("month","2028-02").getLast());
+        assertEquals(12,QueryReport.labels("year","2027").size());
+        assertEquals("2027-12",QueryReport.labels("year","2027").getLast());
+        assertEquals(QueryReport.digest(List.of("b","a")),QueryReport.digest(List.of("a","b")));
+        assertNotEquals(QueryReport.digest(List.of("a","a")),QueryReport.digest(List.of("a")));
+    }
     @Test void scopeAndDates(){
         var d=LocalDate.of(2027,1,1);
         assertThrows(IllegalArgumentException.class,()->QueryRequest.dates("bad%scope-%",null,d,d));

@@ -31,7 +31,10 @@ class MatrixTest(unittest.TestCase):
         self.assertEqual(set(d["axes"]["jvm"]),set(JVM))
         self.assertEqual(c["logicalQueries"],len(self.queries))
         self.assertEqual(c["reportExecutionsB"],45*sum(bool(q.get("report")) for q in self.queries.values()))
-        self.assertTrue({"APP","PREC"}.isdisjoint(d["seeds"]))
+        self.assertTrue({"APP","PREC"}<=set(d["seeds"]))
+        self.assertEqual(c["appWrites"],180)
+        self.assertEqual(c["precisionRejects"],270)
+        self.assertEqual(c["precisionQueries"],405)
         for q in self.queries.values():
             self.assertTrue(set(q.get("buckets",[]))<=set(self.queries))
     def test_slice_stays_bounded(self):

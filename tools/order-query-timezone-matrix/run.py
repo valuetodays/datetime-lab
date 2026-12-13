@@ -19,8 +19,8 @@ from matrix import Matrix
 spec=importlib.util.spec_from_file_location("exp06_helpers",HERE.parent/"mysql-timezone-matrix/run.py")
 old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 BASELINE=ROOT/"mysql-lab/environment-baseline.json"
-SCOPE="exp11-positive-slice-v2"
-MATRIX_SCOPE="exp11-positive-matrix-v1"
+SCOPE="exp11-positive-slice-v3"
+MATRIX_SCOPE="exp11-positive-matrix-specials-v2"
 
 def design(matrix):return positive_matrix(manifest()) if matrix else positive_slice(manifest())
 def scope(matrix):return MATRIX_SCOPE if matrix else SCOPE
@@ -97,7 +97,7 @@ def build(d,archive,live):
         root=ET.parse(p).getroot()
         need(all(int(root.attrib[k])==0 for k in ("failures","errors","skipped")),"Java test failure")
         tests[root.attrib["name"].rsplit(".",1)[-1]]=int(root.attrib["tests"])
-    need(tests=={"OrderContractTest":5,"OrderMapperContractTest":1,"QueryContractChecks":5},"unexpected Java methods "+str(tests))
+    need(tests=={"OrderContractTest":5,"OrderMapperContractTest":1,"QueryContractChecks":6},"unexpected Java methods "+str(tests))
 def invalid(e,evidence,coverage=None,matrix=False):
     return {"status":"FAIL","scope":scope(matrix),"formalAcceptance":False,"evidenceValid":evidence,
             "coverage":coverage,"correctness":None,"consistency":None,"issues":[str(e)]}
@@ -115,7 +115,8 @@ def verify(archive,matrix=False):
         log=(archive/"selftest.log").read_text()
         need(re.search(r"Ran "+str(meta["selftests"])+r" tests? in ",log) and re.search(r"^OK$",log,re.M),"selftest evidence")
         if (archive/"cleanup.json").exists():
-            need(read(archive/"cleanup.json")["rc"]==0,"cleanup not successful")
+            c=read(archive/"cleanup.json")
+            need(c.get("rc")==0 or (c.get("rc") is None and c.get("status")=="NOT_ATTEMPTED"),"cleanup evidence invalid")
     except Exception as e:return invalid(e,False,matrix=matrix)
     d=None
     try:
@@ -176,8 +177,9 @@ def run_positive(expected_sha,matrix=False):
     finally:os.environ.pop("EXP10_PASSWORD",None)
     meta["endedUtc"]=datetime.now(timezone.utc).isoformat();write(archive/"run.json",meta);seal(archive)
     r=verify(archive,matrix)
-    if actual and r.get("coverage"):
-        for k in ("coverage","correctness","consistency","counts"):
+    if actual and r.get("evidenceValid") and r.get("coverage") is not None:
+        for k in ("coverage","correctness","consistency","counts","negativeSameWrong"):
+            if k not in actual and k not in r:continue
             if actual[k]!=r[k]:r["status"]="FAIL";r["issues"].append("live/replay mismatch "+k)
     cleanup_path=archive.with_name(ident+"-cleanup.json")
     if r["status"]==pass_status(matrix):

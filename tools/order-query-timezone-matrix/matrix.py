@@ -5,6 +5,9 @@ from model import JVM,GLOBALS,CONTRACTS,DST_EVENTS,from_us,instant,micros,ZoneIn
 from engine import Engine,ROOT,MAIN,CP,INPUT,wire,observed_row,full_select,quote,field
 from evidence import sql,verify_batch
 from grouping import compare_conversion,report
+from specials import app_wire,verify_special,MAIN as SPECIAL_MAIN
+from negatives import run_negatives
+from engine import physical_row
 from core import need
 
 BATCH=24
@@ -49,6 +52,7 @@ class Matrix(Engine):
         self.equal={}
         self.consistency=True
         self.identity_groups=set()
+        self.same_wrong=[]
     def set_environment(self,g):
         with self.connection() as r:
             self.identify(r)
@@ -113,6 +117,27 @@ class Matrix(Engine):
             r.exec("ROLLBACK")
         need(len(out)==3*self.data["counts"]["logicalReportsB"],"B report coverage")
         return out
+    def negative_controls(self,jvm):
+        with self.connection() as r:
+            self.identify(r);self.set_zone(r,"+00:00");self.state(r,"+00:00",self.global_)
+            r.exec("START TRANSACTION READ ONLY")
+            observed=run_negatives(r,self.data,self.run_id,self.group,jvm,self.check)
+            r.exec("ROLLBACK")
+            self.same_wrong.extend(observed)
+            # Invalid business date exists only in a separately named rolled-back transaction.
+            r.exec("START TRANSACTION")
+            for s in CONTRACTS:
+                x=self.data["seeds"]["SAMECOUNT"][0]
+                row=physical_row(self.run_id,s,"NEGDATE",x,0,self.group)
+                row[4]="2026-12-31"
+                r.exec("INSERT INTO exp11_order_"+s+"(order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone) VALUES ("+",".join(quote(v) for v in row)+")")
+                actual,_=r.row("SELECT settlement_date,business_time_zone FROM exp11_order_"+s+" WHERE order_id="+quote(row[0]))
+                self.check(actual==["2026-12-31","Asia/Shanghai"] and actual[0]!=x["settlement"],"NEG16 actual invalid settlement "+s)
+            r.exec("ROLLBACK")
+            for s in CONTRACTS:
+                row=physical_row(self.run_id,s,"NEGDATE",self.data["seeds"]["SAMECOUNT"][0],0,self.group)
+                actual,_=r.row("SELECT COUNT(*) FROM exp11_order_"+s+" WHERE order_id="+quote(row[0]))
+                self.check(actual==["0"],"NEG16 rollback "+s)
     def clear_group(self):
         # These are only the run-owned, newly created experiment tables.
         with self.connection() as r:
@@ -139,6 +164,17 @@ class Matrix(Engine):
                 need(self.group not in self.groups_seen,"duplicate group")
                 self.groups_seen.add(self.group)
                 self.set_environment(g);self.seed()
+                special_payload=app_wire(self.data,self.run_id,self.group)
+                special_path=INPUT.replace("slice",self.group+"-app")
+                special_archive=self.archive/(self.group+"-app.tsv")
+                if self.live:
+                    (ROOT/special_path).write_bytes(special_payload);special_archive.write_bytes(special_payload)
+                else:need(special_archive.read_bytes()==special_payload,"APP wire drift "+self.group)
+                special_event=self.command(["java","-Duser.timezone="+jvm,"-cp",CP,SPECIAL_MAIN,special_path,self.run_id+"-"+self.group+"-"],timeout=1800)
+                special_ids,signatures,special_issues=verify_special(special_event["stdout"],self.data,self.run_id,self.group,jvm,g,self.uuid,self.external_ids|self.identity_groups)
+                self.identity_groups.update(special_ids)
+                self.issues.extend(self.group+" "+x for x in special_issues)
+                for key,signature in signatures.items():self.remember(key.split("/",1)[1],"PREC",signature)
                 payload,requests=wire(self.run_id,self.data,self.group)
                 path=INPUT.replace("slice",self.group);archived=self.archive/(self.group+".tsv")
                 if self.live:
@@ -176,11 +212,19 @@ class Matrix(Engine):
                             else:m,n=cli[key,role]
                             observed[q["key"]]=(m,n)
                         check_partitions(self.data,observed,self.check,self.group+"/"+s+"/"+role)
+                self.negative_controls(jvm)
                 self.observe(requests,query=False)
+                # Never clear a group with known evidence/semantic failure. Retain its actual rows for diagnosis.
+                if self.issues or not self.consistency:
+                    return {"coverage":False,"correctness":False if self.issues else None,"consistency":False if not self.consistency else None,
+                            "counts":dict(self.data["counts"],completedEnvironments=len(self.groups_seen)),"issues":self.issues+["failed group retained "+self.group]}
                 self.clear_group()
         self.set_environment("SYSTEM")
         need(len(self.groups_seen)==15,"environment coverage")
         n=self.data["counts"]
-        need(len(self.equal)==4*n["logicalQueries"]+n["logicalReportsB"] and all(x[1]==45 for x in self.equal.values()),"45-way actual equivalence coverage")
+        need(len(self.same_wrong)==45,"NEG14 physical coverage")
+        wrong_values={(ids,count) for _,ids,count in self.same_wrong}
+        need(wrong_values=={(("B","C","D"),3)},"NEG14 consistency and wrong members")
+        need(len(self.equal)==4*n["logicalQueries"]+n["logicalReportsB"]+9 and all(x[1]==45 for x in self.equal.values()),"45-way actual equivalence coverage")
         return {"coverage":True,"correctness":not self.issues,"consistency":self.consistency,
-                "counts":dict(n),"issues":self.issues}
+                "counts":dict(n,negativeSameWrong=45),"negativeSameWrong":{"correctness":False,"consistency":True},"issues":self.issues}

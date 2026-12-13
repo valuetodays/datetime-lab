@@ -2,6 +2,7 @@
 from collections import defaultdict
 from base64 import b64decode
 from datetime import date, datetime, timezone
+from hashlib import sha256
 from model import instant,micros,iso,need,ZoneInfo
 
 NS="io.github.valuetodays.datetime.orderquery.OrderQueryMapper."
@@ -136,4 +137,28 @@ def verify_batch(stdout,requests,jvm,global_,server_uuid,external_ids):
                     want=expected_bound(q,q["start" if pos==1 else "end"])
                     check(x[1]==method and y[2]==method and value(q["field"],storage,x[5])==value(q["field"],storage,y[4])==want,"actual endpoint bind "+key)
         actual[key]=roles
+    # Final Java report is assembled from real query results; verify against the independent calendar,
+    # each frozen child, and actual application output. Digest is over sorted physical IDs (including duplicates).
+    def digest(ids,prefix):
+        return sha256("\n".join(sorted(prefix+x for x in ids)).encode("utf-8")).hexdigest()
+    for key,(q,storage,pattern) in requests.items():
+        rows=by[key]
+        buckets=[v for k,v in rows if k=="REPORT_BUCKET"]
+        totals=[v for k,v in rows if k=="REPORT_TOTAL"]
+        if not q.get("report"):
+            need(not buckets and not totals,"unexpected assembled report "+key)
+            continue
+        childkeys=q.get("buckets") or [q["key"]]
+        p=pattern[:-1]
+        need(len(totals)==1 and len(buckets)==len(childkeys),"assembled report shape "+key)
+        want=[]
+        for logical in childkeys:
+            ck=storage+"/"+logical
+            child,_,cp=requests[ck]
+            got=actual[ck]["A"]
+            check(cp==pattern,"child report scope "+key)
+            check(got[1]==child["members"] and got[2]==child["count"],"assembled child actual "+ck)
+            want.append([child["label"],str(child["count"]),str(len(child["members"])),digest(child["members"],p)])
+        check(buckets==want,"assembled buckets "+key)
+        check(totals==[[str(len(childkeys)),str(q["count"]),str(len(q["members"])),digest(q["members"],p),"true"]],"assembled total "+key)
     return actual,issues

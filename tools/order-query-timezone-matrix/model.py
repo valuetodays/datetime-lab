@@ -163,6 +163,7 @@ def data_sets():
     out["SAMECOUNT"]=[at(id,"Asia/Shanghai",instant(t),"paid") for id,t in zip("ABCD",(
         "2026-12-31T16:00:00Z","2027-01-01T00:00:00Z","2027-01-01T08:00:00Z","2027-01-01T20:00:00Z"))]
     out["PREC"]=[at("P"+str(i+1),"Asia/Shanghai",instant("2027-01-01T12:00:00."+f"{456+i+123000:06d}"+"Z"),"paid") for i in range(3)]
+    out["PREC"] += [at("MID-"+str(i),"Asia/Shanghai",instant(t),"paid") for i,t in enumerate(("2027-01-01T23:59:59.999999Z","2027-01-02T00:00:00Z","2027-01-02T00:00:00.000001Z","2027-01-02T00:00:00.000002Z"))]
     c=instant("2026-12-31T15:50:00Z")
     out["APP"]=[order("APP-T0","Asia/Shanghai",T0,T0+timedelta(minutes=15)),
                 order("APP-U","Asia/Shanghai",T0),
@@ -309,15 +310,15 @@ def positive_slice(data):
                       "queryExecutionsPerReader":3*len(chosen)}}
 
 def positive_matrix(data):
-    """Full positive CLI-seeded matrix; APP and PREC are separate, not silently substituted."""
-    queries=[q for q in data["queries"] if q["dataset"]!="APP"]
-    seeds={d:rows for d,rows in data["seeds"].items() if d not in ("APP","PREC")}
+    """Positive matrix plus explicit APP and precision supplements."""
+    queries=data["queries"]
+    seeds=data["seeds"]
     need({q["dataset"] for q in queries}<=set(seeds),"unseeded query")
     keys={q["key"] for q in queries}
     need(all(set(q.get("buckets",[]))<=keys for q in queries),"missing child")
     reports=[q for q in queries if q.get("report")]
     need(all(q["kind"]!="instant" for q in reports),"invalid report")
-    return {"schema":2,"experiment":"EXP-11","stage":"positive-matrix",
+    return {"schema":2,"experiment":"EXP-11","stage":"positive-matrix-specials",
             "axes":{"jvm":list(JVM),"global":list(GLOBALS),"storage":list(CONTRACTS),"business":list(JVM)},
             "seeds":seeds,"queries":queries,
             "counts":{"environments":15,"storageCombinations":45,"businessCombinations":225,
@@ -325,4 +326,4 @@ def positive_matrix(data):
                       "logicalQueries":len(queries),"logicalReportsB":len(reports),
                       "physicalSeedRows":45*sum(map(len,seeds.values())),
                       "queryExecutionsPerReader":45*len(queries),
-                      "reportExecutionsB":45*len(reports)}}
+                      "reportExecutionsB":45*len(reports),"appWrites":45*len(seeds["APP"]),"precisionRejects":45*6,"precisionQueries":45*9}}

@@ -55,7 +55,7 @@ def wire(run_id,data,group="j0g0"):
             key=s+"/"+q["key"];pattern=prefix(run_id,s,q["dataset"],group)+"%"
             need(key not in requests,"duplicate wire key")
             requests[key]=(q,s,pattern)
-            lines.append("\t".join([key,s,q["field"],pattern,q["zoneFilter"] or NIL,q["kind"],q["label"],q["zone"] or q.get("offsetZone") or NIL,q["start"],q["end"]]))
+            lines.append("\t".join([key,s,q["field"],pattern,q["zoneFilter"] or NIL,q["kind"],q["label"],q["zone"] or q.get("offsetZone") or NIL,q["start"],q["end"],"1" if q.get("report") else "0"]))
     return ("\n".join(lines)+"\n").encode("utf-8"),requests
 
 class Engine(Scenario):
@@ -105,7 +105,7 @@ class Engine(Scenario):
             r.exec("START TRANSACTION")
             for s in CONTRACTS:
                 n,_=r.row("SELECT COUNT(*) FROM exp11_order_"+s);need(n==["0"],"nonempty table")
-                rows=[physical_row(self.run_id,s,d,x,0,self.group) for d,rs in self.data["seeds"].items() for x in rs]
+                rows=[physical_row(self.run_id,s,d,x,0,self.group) for d,rs in self.data["seeds"].items() if d!="APP" for x in rs]
                 need(all(len(x[0])<=128 for x in rows),"physical ID overflow")
                 for i in range(0,len(rows),100):
                     batch=rows[i:i+100]

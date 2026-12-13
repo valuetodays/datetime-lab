@@ -69,12 +69,12 @@ public class OrderQueryMain {
         return NS+operation+s+Character.toUpperCase(field.charAt(0))+field.substring(1);
     }
     record Input(String key,String storage,String field,String pattern,String zoneFilter,String kind,
-                 String label,String zone,String frozenStart,String frozenEnd){
+                 String label,String zone,String frozenStart,String frozenEnd,boolean report){
         static Input parse(String line){
             var a=line.split("\t",-1);
-            if(a.length!=10)throw new IllegalArgumentException("WIRE_FIELDS");
+            if(a.length!=11)throw new IllegalArgumentException("WIRE_FIELDS");
             return new Input(a[0],a[1],a[2],a[3],a[4].equals(NIL)?null:a[4],a[5],a[6],
-                    a[7].equals(NIL)?null:a[7],a[8],a[9]);
+                    a[7].equals(NIL)?null:a[7],a[8],a[9],a[10].equals("1"));
         }
         QueryRequest app(){
             if(field.equals("settlement")){
@@ -107,13 +107,15 @@ public class OrderQueryMain {
         for(String id:ids)emit("MEMBER",i.key,role,id);
         emit("DONE",i.key,role,Integer.toString(ids.size()));
     }
-    static void app(SqlSession session,Input i){
+    record Result(List<String> ids,long count){}
+    static Result app(SqlSession session,Input i){
         QueryRequest p=i.app();
         Trace.begin(i.key+"/A");
         try {
             List<String> ids=session.selectList(statement("ids",i.storage,i.field),p);
             Long count=session.selectOne(statement("count",i.storage,i.field),p);
             result("A",i,p,ids,Objects.requireNonNull(count));
+            return new Result(List.copyOf(ids),count);
         }finally{Trace.end();}
     }
     static void bind(PreparedStatement p,int index,Object v,String storage,String key,String op)throws SQLException{
@@ -173,12 +175,16 @@ public class OrderQueryMain {
             var a=state(session.getConnection(),"A");var j=state(raw,"J");
             if(a[0].equals(j[0]))throw new IllegalStateException("READER_ID");
             int n=0;
+            Map<String,Result> actual=new HashMap<>();List<Input> reports=new ArrayList<>();
             try(var lines=Files.lines(Path.of(args[0]),StandardCharsets.UTF_8)){
                 for(var it=lines.iterator();it.hasNext();){
                     var q=Input.parse(it.next());
-                    app(session,q);raw(raw,q);n++;
+                    if(actual.put(q.key,app(session,q))!=null)throw new IllegalStateException("DUPLICATE_QUERY");
+                    if(q.report)reports.add(q);
+                    raw(raw,q);n++;
                 }
             }
+            for(Input q:reports)QueryReport.emit(q,actual);
             session.rollback(true);raw.rollback();
             emit("END",Integer.toString(n),a[0],j[0]);
         }
