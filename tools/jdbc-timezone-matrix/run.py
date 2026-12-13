@@ -61,7 +61,7 @@ def build(driver,archive,live):
         r=ET.parse(path).getroot()
         need(r.tag=="testsuite" and all(int(r.attrib[x])==0 for x in ("failures","errors","skipped")),"test failure/skip")
         tests+=int(r.attrib["tests"])
-    need(tests==6,"unexpected Java unit-test count")
+    need(tests==7,"unexpected Java unit-test count")
     deps=read(archive/"dependency-hashes.json")
     need("mysql-connector-j-26.10.0.jar" in deps and all(re.fullmatch("[0-9a-f]{64}",v) for v in deps.values()),"driver dependency hash missing")
     check_artifacts(driver,archive)

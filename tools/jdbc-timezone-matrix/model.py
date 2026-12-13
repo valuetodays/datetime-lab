@@ -282,16 +282,16 @@ def generate():
             col=family+str(fsp);inp=base_dt.isoformat(timespec="seconds")+f".{n:09d}"+("Z" if t=="timestamp" else "")
             candidates=precision_candidates(base_dt,n,fsp,mode==TRUNCATE)
             cat="RESULT" if len(candidates)==1 else "OBSERVE"
-            add("G06_PREC",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inp,cat,candidates[0] if cat=="RESULT" else "")
+            add("G06_PREC",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inp,cat,candidates[0] if cat=="RESULT" else "",mode=mode)
             # Both possible values get independently generated read seeds.
             for candidate in candidates:
                 row="seed-prec-"+str(len(seeds)+1)
                 s(g,col,row,candidate)
-                add("G06_PREC",j,g,c,server,"R",col,row,t,"typed","", "RESULT",typed_sql(t,candidate),CLASS[t])
+                add("G06_PREC",j,g,c,server,"R",col,row,t,"typed","", "RESULT",typed_sql(t,candidate),CLASS[t],mode=mode)
     for server,mode,t,n in product((False,True),(MODE,TRUNCATE),("timestamp","ldt"),(123456000,999999500)):
         base_dt=datetime(2026,12,31,17,30,0) if n==123456000 else datetime(2026,12,31,23,59,59);col="ts6" if t=="timestamp" else "dt6"
         inp=base_dt.isoformat(timespec="seconds")+f".{n:09d}"+("Z" if t=="timestamp" else "")
-        add("G06_NOFRAC",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inp,"RESULT",precision_value(base_dt,0,6),extra="sendFractionalSeconds=false")
+        add("G06_NOFRAC",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inp,"RESULT",precision_value(base_dt,0,6),mode=mode,extra="sendFractionalSeconds=false")
     # TIME and Duration. LocalTime has a distinct domain; preserve unsupported
     # legacy behavior as observation rather than accepting data loss.
     times=(("00:00:00",0),("09:30:00",34200),("23:59:59",86399),("24:00:00",86400),("36:30:00",131400),("-01:30:00",-5400),("12:30:00.123456",45000))
@@ -419,9 +419,9 @@ def generate():
             # A separate typed read from another JVM for every core ODT/ZDT row.
             reader=JVM[(JVM.index(j)+1)%len(JVM)]
             conn,_,_=config(reader,g,c)
-            val=enc(e)+"|"+offset_text(e,conn)
-            if t=="zdt":val+="|"+conn
-            add("G07_TYPED",reader,g,c,False,"R",col,w.row,t,"typed","","RESULT",val,CLASS[t])
+            typed_value=enc(e)+"|"+offset_text(e,conn)
+            if t=="zdt":typed_value+="|"+conn
+            add("G07_TYPED",reader,g,c,False,"R",col,w.row,t,"typed","","RESULT",typed_value,CLASS[t])
         if g=="+08:00" and sample=="T1":
             if j=="Asia/Shanghai" and k=="K2":
                 add("G07_X","UTC",g,"C07",False,"R",col,w.row,rt,rapi,"","RESULT",val,cl,semantic=sk)
@@ -438,6 +438,11 @@ def generate():
       ("G06_TIME_PREC","W"):48,("G06_ZERO","R"):24,("G07_W","W"):810,("G07_R","R"):4050,("G07_X","R"):18,("G07_TYPED","R"):180}
     if counts!=expected or len({x.key for x in cases})!=len(cases) or len(cases)!=7457:
         raise ValueError(f"matrix drift: {counts}")
+    mode_counts=Counter((x.group,x.direction,x.mode) for x in cases if x.group in ("G06_PREC","G06_NOFRAC"))
+    fixed_modes={("G06_PREC","W",MODE):252,("G06_PREC","W",TRUNCATE):252,
+                 ("G06_PREC","R",MODE):260,("G06_PREC","R",TRUNCATE):252,
+                 ("G06_NOFRAC","W",MODE):8,("G06_NOFRAC","W",TRUNCATE):8}
+    if mode_counts!=fixed_modes:raise ValueError(f"precision SQL mode coverage drift: {mode_counts}")
     return cases,seeds
 
 # Configuration-specialty cases do not rely on the ordinary Probe completing

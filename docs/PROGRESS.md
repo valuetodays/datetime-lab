@@ -66,6 +66,12 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 首次被测提交 `a8f5d161338876816a978f300c8cdbea290a3f36`，归档 `20261213T060720Z-ec3772e4.zip`，SHA-256 `799bdc1566ea226fb7c9ffc731fcfb1c24debd32b3fa75354a3b69e82a34f634`。AI独立重算ZIP及11个原始证据文件哈希均匹配，715条事件。Ubuntu实测版本符合基线；23/23 Python自测、5/5 Java测试、Maven构建及m01初始化成功。首批C01默认配置采集ENV时 Probe.emit 抛NPE，尚无正式JDBC CASE事件；本轮保留FAIL，B进度不变。源码显示 connectionTimeZone 原始属性默认null（PropertyDefinitions），NativeProtocol将null按LOCAL行为处理；此次NPE最有依据的原因是原始属性未设置，不能冒充显式LOCAL。修订 Probe/ConfigProbe 对此字段以<UNSET>保留原始null，验收分别断言C01与C02，实际驱动区/Session及所有语义预期不变；其他null仍报带字段索引的异常。新增1项Java及1项Python自测，待真实复验。失败容器m01保留，复验前核对所有权后只清理该实例，保留原始ZIP。
 
+### EXP-08 第二次执行完整但正确性失败（2026-12-13）
+
+被测提交 `0665d1c93929548c4bbe6fd28974797a5598c99a`，归档 `20261213T061353Z-c8cd77fc.zip`，SHA-256 `29197b2feadd7c1e6e058098e33e6e226ca8e64b5e3b996c9531e3c883d2715b`。执行COMPLETE，24/24 Python、6/6 Java自测，7457/7457 JDBC键（2024写、5433读）、3916 CLI写观察、214批、355探索、13配置专项、12/12 NEG；coverage/consistency/evidenceValid=true，correctness=false；未启动归档故障注入。AI独立校验ZIP及449证据文件哈希，解析1385条事件和全部7457个唯一CASE键。保留FAIL及5个实例。 
+
+329条失败定位：324条精度观察不符（108个独立写键），清单及原始ENV证明G06_PREC全部1016写读键及G06_NOFRAC全部16写键均误用MODE，驱动缓存和实际Session均未启用TRUNCATE；生成器循环mode未传入add。4条G07_X错误源于typed ODT/ZDT分支覆写Instant的val；1条INVALID_ZONE只有外层08001，未采集Java cause。修订传入原计划mode，冻结各模式数量（PREC写252/252，读260/252；NOFRAC写8/8），typed_value独立局部变量，采集SQL nextException及Throwable cause图；非法时区要求具体ID及原因，不以任意连接失败代替。增加3项Python及1项Java回归自测，保持7457键及原数学公式/原计划环境、读类型和所有语义要求。修订后待真实复跑，B16～B24不验收。AI未执行同源Python/Maven或MySQL复验。
+
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |

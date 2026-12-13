@@ -153,3 +153,7 @@ NEG09/11 不要求某个具体驱动必然合并/截断，要求验证器能区�
 ## 10. 首次失败后的证据表示修订（2026-12-13）
 
 Connector/J 26.10.0 的 PropertyDefinitions 将 connectionTimeZone 原始默认属性定义为 null；NativeProtocol.configureTimeZone 按 LOCAL 处理 null/空白/LOCAL。故 C01（完全不指定）的原始属性证据用 `<UNSET>` 表示 null；C02（显式LOCAL）须为 `LOCAL`。两者的有效连接区、Force/Preserve默认布尔值、Session及语义结果仍需独立验证等价。不得通过显式设置LOCAL替代C01。此为ENV证据编码修订，不改变任何正式实验键或时间值预期。
+
+## 11. 第二次失败后的执行参数与诊断修订（2026-12-13）
+
+第二次原始归档执行完整但FAIL。G06_PREC原计划对MODE/TRUNCATE分别执行，实际生成器遗漏mode参数；修订传入原计划值，不根据实测结果改写精度公式。每种Mode的独立数量固定：精度写252/252、读260/252（含舍入双候选额外8读），关闭小数秒写8/8。G07_X仍按Instant输出比较epoch/nano；G07_TYPED的offset/zone独立保存，不覆盖前者。非法时区拒绝必须保留Java cause及SQL nextException证据且能指向Lab/Invalid_Zone；不接受通用08001作为充分依据。7457主键及既有正式覆盖不变，新增回归自测，失败原档保留。

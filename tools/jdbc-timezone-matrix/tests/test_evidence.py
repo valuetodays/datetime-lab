@@ -5,7 +5,7 @@ from base64 import b64encode
 from decimal import Decimal
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(1,str(Path(__file__).resolve().parents[2]/"mysql-timezone-matrix"))
-from engine import parse_probe, equivalent, epoch_sql, timestamp_at, batches, raw_zone_matches
+from engine import parse_probe, equivalent, epoch_sql, timestamp_at, batches, raw_zone_matches, config_rejection_matches
 from model import generate
 
 def line(kind,*fields):
@@ -20,6 +20,14 @@ class EvidenceTest(unittest.TestCase):
         self.assertTrue(raw_zone_matches("C02","LOCAL"))
         self.assertFalse(raw_zone_matches("C02","<UNSET>"))
         self.assertFalse(raw_zone_matches("C01",""))
+    def test_invalid_zone_requires_specific_cause(self):
+        outer="java.sql.SQLNonTransientConnectionException|08001|0|Could not create connection to database server."
+        cause="java.time.zone.ZoneRulesException|<NO_SQLSTATE>|<NO_VENDOR_CODE>|Unknown time-zone ID: Lab/Invalid_Zone"
+        self.assertFalse(config_rejection_matches("INVALID_ZONE","connect",outer))
+        self.assertFalse(config_rejection_matches("INVALID_ZONE","connect",outer+" Access denied"))
+        self.assertTrue(config_rejection_matches("INVALID_ZONE","connect",outer+"\n"+cause))
+        self.assertFalse(config_rejection_matches("INVALID_ZONE","write",cause))
+        self.assertTrue(config_rejection_matches("NO_TABLE_NAMED","connect","SQLException|HY000|1298|Unknown or incorrect time zone"))
     def test_missing_end(self):
         with self.assertRaises(Exception):parse_probe(line("ENV","x"))
     def test_unknown_line(self):

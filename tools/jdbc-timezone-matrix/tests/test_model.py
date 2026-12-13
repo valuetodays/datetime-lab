@@ -60,6 +60,29 @@ class MatrixTest(unittest.TestCase):
                          ("2026-12-31 23:59:59.123","2026-12-31 23:59:59.124"))
         self.assertEqual(precision_candidates(d,999999500,6,False),("2027-01-01 00:00:00.000000",))
         self.assertEqual(precision_candidates(d,999999500,6,True),("2026-12-31 23:59:59.999999",))
+    def test_precision_modes_reach_cases_and_connection(self):
+        xs=[x for x in self.cases if x.group in ("G06_PREC","G06_NOFRAC")]
+        self.assertEqual(Counter((x.group,x.direction,x.mode) for x in xs),
+            {("G06_PREC","W",MODE):252,("G06_PREC","W",TRUNCATE):252,
+             ("G06_PREC","R",MODE):260,("G06_PREC","R",TRUNCATE):252,
+             ("G06_NOFRAC","W",MODE):8,("G06_NOFRAC","W",TRUNCATE):8})
+        for x in xs:
+            self.assertEqual(props(x.config,x.server,x.mode,x.extra)["lab.sqlMode"],x.mode)
+        ys=[x for x in xs if x.group=="G06_PREC" and x.direction=="W"
+            and x.java_type=="timestamp" and x.column=="dt0" and not x.server
+            and x.input=="2026-12-31T23:59:59.999999500Z"]
+        self.assertEqual({x.mode:x.expected for x in ys},
+            {MODE:"2027-01-01 00:00:00",TRUNCATE:"2026-12-31 23:59:59"})
+    def test_cross_contract_instant_does_not_inherit_typed_metadata(self):
+        xs=[x for x in self.cases if x.group=="G07_X"]
+        self.assertEqual(len(xs),18)
+        by_row={x.row:x for x in self.cases if x.group=="G07_W"}
+        for x in xs:
+            writer=by_row[x.row]
+            value,cls=core_expected(writer.java_type,T["T1"])
+            self.assertEqual((x.expected,x.expected_class),(value,cls))
+            if x.java_type=="instant":self.assertNotIn("|",x.expected)
+        self.assertEqual(sum(by_row[x.row].java_type in ("odt","zdt") for x in xs),4)
     def test_dst_fold_reference(self):
         self.assertEqual(instant(datetime(2026,11,1,1,30),"-04:00"),1793511000)
         self.assertEqual(instant(datetime(2026,11,1,1,30),"-05:00"),1793514600)

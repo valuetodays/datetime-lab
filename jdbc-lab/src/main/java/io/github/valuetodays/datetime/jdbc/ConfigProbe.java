@@ -93,7 +93,7 @@ public final class ConfigProbe {
             status("CONFIG_END",id,c,ci);
         }catch(SQLException | DateTimeException | com.mysql.cj.exceptions.CJException ex){
             Probe.emit("CONFIG_ERROR",id,stage,ex.getClass().getName(),String.valueOf(ex.getMessage()),
-                ex instanceof SQLException se ? Probe.diagnostics(se) : "");
+                Probe.diagnostics(ex));
         }
     }
 }

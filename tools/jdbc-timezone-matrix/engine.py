@@ -57,6 +57,19 @@ def raw_zone_matches(config_id,raw):
     # Source-defined distinction: omitted C01 is null, explicit C02 is LOCAL.
     return raw==("<UNSET>" if config_id=="C01" else CONFIG[config_id][0])
 
+def config_rejection_matches(key,stage,detail):
+    if stage not in ("connect","detect"):return False
+    detail=detail.lower()
+    if key=="INVALID_ZONE":
+        # Generic 08001 is insufficient: the actual invalid identifier and
+        # a zone-related cause must be present in the diagnostic graph.
+        return "lab/invalid_zone" in detail and ("zonerulesexception" in detail or
+            "unknown time-zone" in detail or "unknown time zone" in detail or
+            "invalid time-zone" in detail or "invalid time zone" in detail)
+    if key=="NO_TABLE_NAMED":
+        return "1298" in detail or "unknown or incorrect time zone" in detail
+    return False
+
 def epoch_sql(value):
     d=datetime.fromisoformat(value)
     diff=d.replace(tzinfo=timezone.utc)-EPOCH
@@ -296,10 +309,7 @@ class CoreExperiment(Scenario):
         if error:
             need(kinds[-1]=="CONFIG_ERROR" and len(error)==5 and error[2] and error[3],"incomplete connect diagnostics")
             if category=="REJECT":
-                valid=error[1] in ("connect","detect")
-                detail=" ".join(error[2:]).lower()
-                if key=="INVALID_ZONE":valid=valid and ("invalid_zone" in detail or "zone" in detail and ("invalid" in detail or "unknown" in detail))
-                if key=="NO_TABLE_NAMED":valid=valid and ("1298" in detail or "unknown or incorrect time zone" in detail)
+                valid=config_rejection_matches(key,error[1]," ".join(error[2:]))
                 self.check(valid,key+": wrong rejection cause "+str(error))
             elif category!="OBSERVE":self.check(False,key+": unexpected connection failure "+str(error))
             else:

@@ -24,6 +24,17 @@ class ProbeTest {
         assertEquals("",Probe.rawConnectionZone(""));
         assertEquals("UTC",Probe.rawConnectionZone("UTC"));
     }
+    @Test void wrappedConnectionErrorRetainsBothExceptionLinks() {
+        var cause=new java.time.zone.ZoneRulesException("Unknown time-zone ID: Lab/Invalid_Zone");
+        var root=new java.sql.SQLNonTransientConnectionException("Could not create connection to database server.","08001",0,cause);
+        var next=new java.sql.SQLException("server detail","HY000",1298,cause);
+        root.setNextException(next);
+        String detail=Probe.diagnostics(root);
+        assertTrue(detail.startsWith("java.sql.SQLNonTransientConnectionException|08001|0|"));
+        assertTrue(detail.contains("java.sql.SQLException|HY000|1298|server detail"));
+        assertTrue(detail.contains("java.time.zone.ZoneRulesException|<NO_SQLSTATE>|<NO_VENDOR_CODE>|Unknown time-zone ID: Lab/Invalid_Zone"));
+        assertEquals(3,detail.lines().count());
+    }
     @Test void nullAndZeroAreDistinct() {
         assertNotEquals(Probe.normalize(null),Probe.normalize(0L));
     }

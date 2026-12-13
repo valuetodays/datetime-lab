@@ -149,11 +149,24 @@ public final class Probe {
         }
         return j.toString();
     }
-    static String diagnostics(SQLException e) {
+    // Include both JDBC next-exception links and Java cause links, with
+    // identity-based deduplication (some drivers link the same exception twice).
+    static String diagnostics(Throwable root) {
         StringJoiner j=new StringJoiner("\n");
-        for(int n=0;e!=null;e=e.getNextException()) {
-            if(++n>100) throw new IllegalStateException("exception chain loop");
-            j.add(e.getClass().getName()+"|"+e.getSQLState()+"|"+e.getErrorCode()+"|"+e.getMessage());
+        Deque<Throwable> pending=new ArrayDeque<>();
+        Set<Throwable> seen=Collections.newSetFromMap(new IdentityHashMap<>());
+        pending.add(root);
+        while(!pending.isEmpty()){
+            Throwable e=pending.removeFirst();
+            if(!seen.add(e))continue;
+            if(seen.size()>100)throw new IllegalStateException("exception graph too large");
+            if(e instanceof SQLException se){
+                j.add(se.getClass().getName()+"|"+se.getSQLState()+"|"+se.getErrorCode()+"|"+se.getMessage());
+                if(se.getNextException()!=null)pending.addLast(se.getNextException());
+            }else{
+                j.add(e.getClass().getName()+"|<NO_SQLSTATE>|<NO_VENDOR_CODE>|"+e.getMessage());
+            }
+            if(e.getCause()!=null)pending.addLast(e.getCause());
         }
         return j.toString();
     }
