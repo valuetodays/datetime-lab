@@ -24,7 +24,6 @@
 | [EXP-05](experiments/EXP-05-java-timezone-automation.md) | A30～A34 | 两工程及独立工具 | 已验收 | [RPT-05](reports/RPT-05-java-timezone-automation.md)：300/300 Java、38/38 Python、990 RESULT 一致 |
 | [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 已验收 | [RPT-06](reports/RPT-06-mysql-native-time.md)：12/12 基础组、384/384 正式记录、25/25 自测 |
 | [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 已验收 | [RPT-07](reports/RPT-07-mysql-field-types.md)：12/12组、2090写、11984读、25/25自测、10/10故障注入 |
-
 | [EXP-08](experiments/EXP-08-jdbc-native-time.md) | B16～B24 | jdbc-lab | 已验收 | [RPT-08](reports/RPT-08-jdbc-native-time.md)：7457键、15环境、12 NEG、13注入 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
@@ -100,12 +99,9 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 | [524aed1](https://github.com/valuetodays/datetime-lab/commit/524aed10359dcb51c94285766da33f8f136409be) | EXP-05 执行与验收核心 |
 | [dead3bb](https://github.com/valuetodays/datetime-lab/commit/dead3bb10215f5670472cdfb151db0c881027f71) | EXP-05 首次交付及失败归档对应代码 |
 | [bf72c8d](https://github.com/valuetodays/datetime-lab/commit/bf72c8d8de7a9af2e9ae799de201e98fb5e7e951) | EXP-05 修复及正式被测代码 |
-
 | [a4b44a6](https://github.com/valuetodays/datetime-lab/commit/a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd) | EXP-06 正式被测代码 |
-
 | [60af0f5](https://github.com/valuetodays/datetime-lab/commit/60af0f5e88f9bf8f121898784dbc4d7e49cf66a9) | EXP-07 首次失败被测提交 |
 | [d2797d2](https://github.com/valuetodays/datetime-lab/commit/d2797d272581f7426909682b3e6dad79bc6ccdbf) | EXP-07 正式被测提交 |
-
 | [a8f5d16](https://github.com/valuetodays/datetime-lab/commit/a8f5d161338876816a978f300c8cdbea290a3f36) | EXP-08 首次失败被测提交 |
 | [0665d1c](https://github.com/valuetodays/datetime-lab/commit/0665d1c93929548c4bbe6fd28974797a5598c99a) | EXP-08 第二次失败被测提交 |
 | [a51ac6d](https://github.com/valuetodays/datetime-lab/commit/a51ac6d49e165f91fcf99bc32ee36ff69341e966) | EXP-08 正式被测提交 |

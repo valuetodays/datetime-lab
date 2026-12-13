@@ -9,7 +9,6 @@
 | RPT-05 | [Java 多 JVM 时区自动化及综合验收](RPT-05-java-timezone-automation.md) | 300/300 Java、38/38 Python、990 RESULT 一致，OBJ-01-A 通过 |
 | RPT-06 | [MySQL 原生时间机制](RPT-06-mysql-native-time.md) | 12/12 基础组、384/384 正式记录、25/25 Python，B01～B08 通过 |
 | RPT-07 | [MySQL 原生字段类型与时间语义](RPT-07-mysql-field-types.md) | 12/12 基础组、2090写、11984读、25/25 Python、10/10注入，B09～B15通过 |
-
 | RPT-08 | [JDBC 驱动原生时间机制及时间类型映射](RPT-08-jdbc-native-time.md) | 7457/7457键、15环境、12/12 NEG、13/13注入，B16～B24通过 |
 
 实验结果以实际运行记录为依据，保留限制及待验证内容。
