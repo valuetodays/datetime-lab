@@ -9,9 +9,11 @@ from core import ROOT, need
 from scenario import Scenario, SQL_MODE
 from transport import APP_PASSWORD
 import specialties
+import mapping
+from matrix_model import cases as matrix_cases
 from audit_model import audit_batches,config_batches,lifecycle_batches
 
-MODULES={"mybatis":("mybatis-lab","NativeMain"),"mp":("mybatis-plus-lab","MpMain"),"pool":("connection-pool-lab","PoolMain"),"config":("connection-pool-lab","PoolConfigMain"),"lifecycle":("connection-pool-lab","PoolLifecycleMain")}
+MODULES={"mybatis":("mybatis-lab","NativeMain"),"mp":("mybatis-plus-lab","MpMain"),"pool":("connection-pool-lab","PoolMain"),"config":("connection-pool-lab","PoolConfigMain"),"lifecycle":("connection-pool-lab","PoolLifecycleMain"),"matrix":("mybatis-lab","MatrixMain"),"negative":("mybatis-lab","NegativeMain")}
 PKG="io.github.valuetodays.datetime.persistence."
 INPUT="persistence-lab/mybatis-lab/target/exp09-input.tsv"
 def parse(raw):
@@ -36,6 +38,12 @@ class Engine(Scenario):
         self.archive=archive;self.live=live;self.issues=[];self.values=defaultdict(set);self.ids=set()
         self.seen=set();self.cli=0;self.pool_count=0;self.batch=0
         self.audit_count=0;self.audit_cli=0;self.config_count=0;self.config_cli=0;self.life_count=0;self.life_cli=0
+        self.matrix_batches=0;self.matrix_count=0;self.matrix_cli=0;self.special_count=0;self.special_cli=0
+        self.observations=[];self.negatives={};self.neg_values={}
+    def neg(self,key,condition,detail):
+        need(key not in self.negatives,"duplicate NEG evidence "+key)
+        self.negatives[key]={"passed":bool(condition),"detail":detail}
+        self.check(condition,"negative control did not detect intended difference "+key)
     def check(self,condition,message):
         if not condition:self.issues.append(message)
     def statecheck(self,s,c):
@@ -142,6 +150,8 @@ class Engine(Scenario):
                             ep=seconds(dt(a.sample))+(18000 if pool and rid.endswith("-polluted") else 0)
                             self.check(actual!="NULL" and Decimal(actual)==ep,"CLI epoch differs "+rid)
                         else:self.check(actual=="NULL","unexpected timestamp epoch "+rid)
+                    if pool and g=="+00:00" and z=="+00:00" and rid=="pool-0-0-polluted":
+                        self.neg("NEG12",v[i]=="2026-12-31 22:30:00.000000",{"actual":v[i],"target":"2026-12-31 17:30:00.000000"})
                     if not pool:self.values[("W",a.path,a.sample,z)].add(v[i])
                     self.cli+=1
                 need(seen==set(expected),"CLI missing rows")
@@ -174,11 +184,14 @@ class Engine(Scenario):
             admin.exec("GRANT SELECT, INSERT, UPDATE, DELETE ON datetime_lab.* TO 'lab_exp09'@'%'")
             admin.query("SHOW GRANTS FOR 'lab_exp09'@'%'")
             ddl="CREATE TABLE exp09_core (id VARCHAR(128) PRIMARY KEY,"+",".join(v[0]+" "+v[1]+" NULL" for v in PATHS.values())+") ENGINE=InnoDB"
-            admin.exec(ddl);admin.query("SHOW CREATE TABLE exp09_core");specialties.create(self,admin)
+            admin.exec(ddl);admin.query("SHOW CREATE TABLE exp09_core");specialties.create(self,admin);mapping.create(self,admin)
         cases=generate()
         for g in GLOBALS:
             with self.connection() as admin:
                 self.set_global(admin,g);self.state(admin,global_=g);admin.exec("TRUNCATE TABLE exp09_core")
+            if g=="+00:00":
+                mapping.matrix(self,cmd,parse,handler_name)
+                mapping.negative(self,cmd,parse)
             for op in ("W","R"):
                 groups=defaultdict(list)
                 for a in cases:
@@ -192,11 +205,16 @@ class Engine(Scenario):
                 if b["global"]==g:specialties.audit(self,b,cmd,parse)
             for b in config_batches():
                 if b["global"]==g:specialties.config(self,b,cmd,parse)
+            for b in mapping.special_batches():
+                if b["global"]==g:mapping.special(self,b,cmd,parse)
             for b in lifecycle_batches():
                 if b["global"]==g:specialties.lifecycle(self,b,cmd,parse)
         need(self.seen=={a.key for a in cases} and self.pool_count==15 and self.cli==1932,"execution totals mismatch")
-        need(self.audit_count==15*24+17*17 and self.audit_cli==15*9+17*10 and self.config_count==54 and self.config_cli==228 and self.life_count==60 and self.life_cli==360,"specialty totals mismatch")
+        need(self.audit_count==15*24+17*17 and self.audit_cli==15*9+17*10 and self.config_count==54 and self.config_cli==228 and self.life_count==75 and self.life_cli==450,"specialty totals mismatch")
+        need(self.matrix_count==len(matrix_cases()) and self.special_count==60 and self.special_cli==18,"mapping specialty totals mismatch")
+        expected_neg={"NEG%02d"%n for n in range(1,18) if n!=7}|{"NEG07-"+j for j in JVM}
+        need(set(self.negatives)==expected_neg,"negative evidence missing or extra "+str(expected_neg-set(self.negatives)))
         with self.connection() as admin:
             admin.exec("SET GLOBAL time_zone='SYSTEM'");self.state(admin,global_="SYSTEM")
         return {"coverage":True,"correctness":not self.issues,"consistency":all(len(v)==1 for v in self.values.values()),
-                "issues":self.issues,"counts":{"cases":len(self.seen),"batches":self.batch,"cli":self.cli,"pool":self.pool_count,"audit":self.audit_count,"auditCli":self.audit_cli,"config":self.config_count,"configCli":self.config_cli,"lifecycle":self.life_count,"lifecycleCli":self.life_cli}}
+                "issues":self.issues,"counts":{"cases":len(self.seen),"batches":self.batch,"cli":self.cli,"pool":self.pool_count,"audit":self.audit_count,"auditCli":self.audit_cli,"config":self.config_count,"configCli":self.config_cli,"lifecycle":self.life_count,"lifecycleCli":self.life_cli,"matrix":self.matrix_count,"matrixBatches":self.matrix_batches,"matrixCli":self.matrix_cli,"mpSpecialty":self.special_count,"mpCli":self.special_cli},"negatives":self.negatives,"observations":self.observations}

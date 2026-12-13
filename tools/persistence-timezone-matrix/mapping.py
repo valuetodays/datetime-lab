@@ -59,7 +59,7 @@ def check_case(e,a,v,t,handler_name,trace):
                 need(len(binds)==1 and any(x[1]=="next" and x[5]=="true" for x in reads),"missing actual seed result "+a.key)
                 method=PATHS[a.path][6]
                 need(any(x[1]==method and x[3].lower()=="v" for x in reads),"missing mapped getter "+a.key)
-                if a.path in ("W09","H04","H05"):need(any(x[1]=="wasNull" for x in reads),"missing wasNull "+a.key)
+                if a.path in ("H04","H05") or (a.path=="W09" and (a.expected in (N,"0") or a.mode=="raw")):need(any(x[1]=="wasNull" for x in reads),"missing wasNull "+a.key)
         elif a.category!="REJECT_OVERFLOW":need(bool(errors),"failed matrix operation lacks JDBC error evidence "+a.key)
     else:need(not t,"no-proxy control unexpectedly traced")
     if a.category=="RESULT":
@@ -77,6 +77,10 @@ def check_case(e,a,v,t,handler_name,trace):
     else:
         need(v[8]=="OK" or v[12]!="-","missing exploration diagnostic")
         e.observations.append({"key":a.key,"status":v[8],"value":v[10],"diagnostic":v[12]})
+    if a.mode=="mapper" and a.protocol=="client" and a.op=="R" and a.path=="W09" and a.row in ("null-mapper-client-W09","seed-zero"):
+        e.neg_values["null" if a.row.startswith("null") else "zero"]=v[10]
+    if a.mode=="mapper" and a.protocol=="client" and a.precision=="round" and a.op=="R" and a.column=="ts6" and a.sample==T4 and a.path in ("W02","W03"):
+        e.neg_values["precision-"+a.path]=v[14]
     return v[8]
 def matrix(e,cmd,parse,handler_name):
     seed(e);writes={};seen=set()
@@ -121,6 +125,8 @@ def matrix(e,cmd,parse,handler_name):
                 e.matrix_cli+=1
             need(seen_rows=={r for r,(a,status) in writes.items() if status=="OK"},"missing matrix storage rows")
     e.matrix_count=len(seen)
+    e.neg("NEG16",e.neg_values.get("null")==N and e.neg_values.get("zero")=="0",{"null":e.neg_values.get("null"),"zero":e.neg_values.get("zero")})
+    e.neg("NEG17",e.neg_values.get("precision-W02")==pair(ep(T4)) and e.neg_values.get("precision-W03")==pair(ep(T4)//10**6*10**6),{"timestamp":e.neg_values.get("precision-W02"),"date":e.neg_values.get("precision-W03")})
 
 def special_batches():
     return [{"jvm":j,"global":g,"prefix":prefix("sp",j,g)} for j,g in REP]
@@ -178,3 +184,37 @@ def special(e,b,cmd,parse):
             e.check(payload==v and ts==ts_expected and ms==str(n*1000) and Decimal(epoch)==n,"MP independent CLI "+rid);e.special_cli+=1
         need(seen==set(wanted),"MP storage missing")
     e.special_count+=len(expected_trace)
+    if j=="Asia/Shanghai" and g=="-05:00":
+        nm=nomap[p+"-nomap-read"];qd=query[p+"-eq-default"]
+        e.neg("NEG10",any(t[0] in ("READ","ERROR") and t[1]=="getTimestamp" for t in traces[p+"-nomap-read"]) and rows[p+"-nomap-correct"][-1]==T,{"default":nm,"correct":rows[p+"-nomap-correct"]})
+        e.neg("NEG11",any(t[0]=="BIND" and t[1] in ("setTimestamp","setObject") for t in traces[p+"-eq-default"]) and query[p+"-eq-explicit"]==["OK","1"],{"default":qd,"explicit":query[p+"-eq-explicit"]})
+
+def negative(e,cmd,parse):
+    with e.connection() as cli:
+        cli.exec("CREATE TABLE exp09_neg(id VARCHAR(16) PRIMARY KEY,ts TIMESTAMP(6) NULL,dt DATETIME(6) NULL,num BIGINT NULL) ENGINE=InnoDB")
+        cli.query("SHOW CREATE TABLE exp09_neg")
+    events=parse(e.command(cmd("negative","UTC"),timeout=60)["stdout"])
+    need(events[0][0]=="NEG_STATE" and events[-2][0]=="NEG_END_STATE" and events[-1]==("NEG_END",["4"]),"negative boundaries")
+    st=events[0][1];check_state(e,st,"+00:00","UTC");need(st==events[-2][1] and st[0] not in e.ids,"negative physical state")
+    e.ids.add(st[0]);cases_={};traces=defaultdict(list)
+    for kind,v in events[1:-2]:
+        if kind=="TRACE":traces[v[0]].append(v[1:]);continue
+        need(kind=="NEG_CASE" and len(v)==4 and v[0] not in cases_,"negative event shape")
+        cases_[v[0]]=v[1:]
+    ids=("NEG03","NEG04","NEG05","NEG06");need(set(cases_)==set(ids) and set(traces)=={k+"-"+op for k in ids for op in ("W","R")},"negative keys")
+    for key,t in traces.items():
+        need(len([x for x in t if x[0]=="SQL"])==1 and len([x for x in t if x[0]=="EXEC"])==1,"negative SQL evidence "+key)
+    with e.connection() as cli:
+        e.set_zone(cli,"+00:00");e.state(cli,"+00:00","+00:00")
+        lines,_,_=cli.query("SELECT id,CAST(ts AS CHAR),CAST(dt AS CHAR),CAST(num AS CHAR),CAST(UNIX_TIMESTAMP(ts) AS CHAR) FROM exp09_neg ORDER BY id")
+        actual={r.split("\t")[0]:r.split("\t")[1:] for r in lines}
+        need(len(lines)==4 and set(actual)==set(ids),"negative CLI keys")
+        want={
+          "NEG03":(["2026-12-31T17:30:00Z","2026-12-31T17:30:00Z","2026-12-31T17:30:00Z"],["2027-01-01 01:30:00.000000","NULL","NULL",Decimal(1798767000)]),
+          "NEG04":(["2027-01-01T01:30:00.000000000","2027-01-01T01:30:00.000000000","2027-01-01T01:30:00Z"],["NULL","2027-01-01 01:30:00.000000","NULL","NULL"]),
+          "NEG05":(["2026-12-31T17:30:00.000000000","2026-12-31T17:30:00.000000000","2026-12-31T09:30:00Z"],["NULL","2026-12-31 17:30:00.000000","NULL","NULL"]),
+          "NEG06":(["1798738200","1798738200",java_time(1798738200*10**6)],["NULL","NULL","1798738200","NULL"])}
+        for k in ids:
+            v,stored=want[k];a=actual[k].copy()
+            if k=="NEG03":a[3]=Decimal(a[3])
+            e.neg(k,cases_[k]==v and a==stored,{"java":cases_[k],"cli":actual[k]})

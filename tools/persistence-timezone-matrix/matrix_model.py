@@ -95,7 +95,7 @@ def boundary_value(p,c,s,precision):
         z="America/New_York" if s.startswith("NY:") else "Asia/Shanghai"
         return norm_local(n,z),None,sql_time(n,f,z)
     if c=="day":return semantic(p,s),None,semantic(p,s)
-    if c=="tm6":return semantic(p,s),None,semantic(p,s).replace("000","") if False else from_nanos(n).astimezone(zone("Asia/Shanghai")).strftime("%H:%M:%S")+".%06d"%((n%10**9)//1000)
+    if c=="tm6":return semantic(p,s),None,from_nanos(n).astimezone(zone("Asia/Shanghai")).strftime("%H:%M:%S")+".%06d"%((n%10**9)//1000)
     raise ValueError((p,c,s))
 def cases():
     result=[]

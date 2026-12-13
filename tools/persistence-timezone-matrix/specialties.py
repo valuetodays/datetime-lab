@@ -171,6 +171,12 @@ def audit(e,b,cmd,parse):
                     converted=[actual[0],iso(instant(actual[1])+timedelta(seconds=shift)),iso(instant(actual[2])+timedelta(seconds=shift)),*actual[3:]]
                     e.check(abs((instant(recorded[1])-instant(actual[1])).total_seconds()-shift)<=0.000001 and abs((instant(recorded[2])-instant(actual[2])).total_seconds()-shift)<=0.000001 and recorded[3:]==actual[3:],"dynamic DB framework/CLI disagree")
             else:e.check(actual==val,"audit CLI "+rid+" actual="+str(actual)+" expected="+str(val))
+            if mode=="app" and g=="+00:00" and rid.endswith("-wrong-zone"):
+                e.neg("NEG07-"+j,actual[3]==local(T,j),{"local":actual[3],"jvm":j,"utc_interpretation":actual[3]})
+            if mode=="app" and j=="UTC" and g=="+00:00" and rid.endswith("-loaded"):
+                e.neg("NEG08",actual[2]==iso(T) and rows[rid+"-update"][3]==iso(T),{"updated":actual[2],"target":iso(U)})
+            if mode=="db" and s=="+08:00" and rid.endswith("-utc"):
+                e.neg("NEG09",actual[1]=="2026-12-31T09:30:00Z",{"actual":actual[1],"target":iso(T)})
             e.audit_cli+=1
         need(seen==set(storage),"audit CLI missing rows")
         if mode=="db":
@@ -223,6 +229,13 @@ def config(e,b,cmd,parse):
                 key,field,ep=line.split("\t");need(key in expected_rows and key not in seen,"config CLI extra/duplicate");seen.add(key)
                 wanted=expected_rows[key];display=datetime.fromtimestamp(wanted,zone(z)).strftime("%Y-%m-%d %H:%M:%S")+".000000"
                 e.check(Decimal(ep)==wanted and field==display,"config CLI "+key+" "+z+" "+ep+" != "+str(wanted));e.config_cli+=1
+                if j=="Asia/Shanghai" and g=="-05:00" and z=="+00:00":
+                    if key==p+"-P01-T1":
+                        e.neg("NEG01",Decimal(ep)==1798785000,{"actual":ep,"target":"1798738200"})
+                        # The corresponding CONFIG_READ is independently asserted earlier.
+                        readback=next(v[1] for k,v in events if k=="CONFIG_READ" and v[0]==key)
+                        e.neg("NEG02",Decimal(ep)!=seconds(T) and readback==iso(T),{"cli":ep,"read":readback})
+                    if key==p+"-P07-T1":e.neg("NEG13",Decimal(ep)==1798756200,{"actual":ep,"target":"1798738200"})
             need(seen==set(expected_rows),"config CLI missing keys")
 
 def lifecycle(e,b,cmd,parse):
@@ -264,6 +277,8 @@ def lifecycle(e,b,cmd,parse):
         else:need(False,"old connection not absent")
         k,v=events[i];need(k=="KILLED_ERROR" and v[0]==key and len(v)==2,"killed connection did not fail")
         e.check(any(x.startswith("08") and len(x)==5 for x in v[1].split("|")),"expected SQLState connection exception "+v[1]);i+=1
+        if strategy=="P05" and j=="Asia/Shanghai" and g=="+08:00":
+            e.neg("NEG14",old!=second and g!=n,{"old":old,"new":second,"oldSession":g,"newSession":n})
         replacement=state(key,"replacement",n,n)
         need(replacement not in e.ids,"replacement is not a new physical id");e.ids.add(replacement)
         roundtrip(key,"replacement",n)
@@ -280,4 +295,6 @@ def lifecycle(e,b,cmd,parse):
                 key,field,ep=line.split("\t");need(key in expected and key not in seen,"lifecycle CLI extra/duplicate");seen.add(key)
                 wanted=expected[key];display=datetime.fromtimestamp(wanted,zone(z)).strftime("%Y-%m-%d %H:%M:%S")+".000000"
                 e.check(Decimal(ep)==wanted and field==display,"lifecycle CLI "+key);e.life_cli+=1
+                if j=="Asia/Shanghai" and g=="+08:00" and z=="+00:00" and key==p+"-P04-replacement":
+                    e.neg("NEG15",Decimal(ep)==1798756200,{"actual":ep,"target":"1798738200","replacement":"new physical id independently checked"})
             need(seen==set(expected),"lifecycle CLI missing keys")

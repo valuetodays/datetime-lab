@@ -79,7 +79,7 @@ public final class PoolLifecycleMain {
         String next=args[1].equals("+08:00")?"-05:00":"+08:00";
         Evidence.emit("LIFE_ENV",java.time.ZoneId.systemDefault().getId(),System.getProperty("java.runtime.version"),
                 System.getProperty("java.vendor"),java.time.zone.ZoneRulesProvider.getVersions("America/New_York").lastKey());
-        for(String p:new String[]{"P01","P02","P03","P05"})run(args[0],args[1],next,p);
+        for(String p:new String[]{"P01","P02","P03","P04","P05"})run(args[0],args[1],next,p);
         Evidence.emit("LIFE_BATCH_END",args[0]);
     }
 }
