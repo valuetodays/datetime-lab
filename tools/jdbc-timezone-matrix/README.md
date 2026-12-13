@@ -14,4 +14,4 @@ python3 tools/jdbc-timezone-matrix/run.py
 
 `selftest` 只运行Python测试；`verify <archive-directory>` 在原被测提交的干净工作树中校验原始证据并重复故障注入，不启动DB/Java。原档不修改。
 
-当前：代码交付，未在真实环境运行。AI沙箱缺Maven、JDK25及GitHub DNS，未执行编译、自测或MySQL实验。若预检/构建/正式结果失败，保留原始证据后修订，不降低独立预期。 
+当前：第三次真实执行及独立复核通过，见[RPT-08](../../docs/reports/RPT-08-jdbc-native-time.md)。正式被测提交 `a51ac6d49e165f91fcf99bc32ee36ff69341e966`；同源复验旧归档必须使用该提交的干净工作树。验收文档更新改变部分受控输入哈希。前两次失败归档保留；AI未重新运行同源入口、Maven或MySQL。 

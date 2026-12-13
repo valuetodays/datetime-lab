@@ -8,7 +8,7 @@
 
 - [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：验证中，整体未通过。
 - [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：已通过，A01～A34 全部完成指定时区矩阵验收；详见 [RPT-05](reports/RPT-05-java-timezone-automation.md)。
-- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：部分通过，B01～B15 已验收（15/49），详见 [RPT-06](reports/RPT-06-mysql-native-time.md)、[RPT-07](reports/RPT-07-mysql-field-types.md)；B16～B49 待验证。
+- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：部分通过，B01～B24 已验收（24/49），详见 [RPT-06](reports/RPT-06-mysql-native-time.md)、[RPT-07](reports/RPT-07-mysql-field-types.md)、[RPT-08](reports/RPT-08-jdbc-native-time.md)；B25～B49 待验证。
 - Docker、其他操作系统及语言：后续按目标逐步立项。
 
 核心目标不是强制 JVM 使用 UTC，而是在相同输入、真实时间点及业务规则下，不因环境默认时区改变而得到错误业务结果。
@@ -24,6 +24,8 @@
 | [EXP-05](experiments/EXP-05-java-timezone-automation.md) | A30～A34 | 两工程及独立工具 | 已验收 | [RPT-05](reports/RPT-05-java-timezone-automation.md)：300/300 Java、38/38 Python、990 RESULT 一致 |
 | [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 已验收 | [RPT-06](reports/RPT-06-mysql-native-time.md)：12/12 基础组、384/384 正式记录、25/25 自测 |
 | [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 已验收 | [RPT-07](reports/RPT-07-mysql-field-types.md)：12/12组、2090写、11984读、25/25自测、10/10故障注入 |
+
+| [EXP-08](experiments/EXP-08-jdbc-native-time.md) | B16～B24 | jdbc-lab | 已验收 | [RPT-08](reports/RPT-08-jdbc-native-time.md)：7457键、15环境、12 NEG、13注入 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -50,17 +52,17 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 - 验收后已同步 mysql-lab README、environment-baseline.json、自动化工具 README 及 EXP-06 方案中的遗留状态。此为文档/元数据更新，不修改实验逻辑；受控输入哈希已随文档变化，历史归档复验仍使用原始被测提交 `a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd`。
 
-## 5. 最近完成：EXP-07 / B09～B15；下一阶段 EXP-08 方案讨论
+## 5. 最近完成：EXP-07 / B09～B15
 
 [正式报告 RPT-07](reports/RPT-07-mysql-field-types.md) / [实验方案](experiments/EXP-07-mysql-field-types.md) / [独立预期](experiments/EXP-07-mysql-field-types-expectations.md)。首次提交 `60af0f5e88f9bf8f121898784dbc4d7e49cf66a9`、归档 `20261213T050252Z-ba3dc550` 完整执行但四项非严格模式警告码不符，保留 FAIL；修订为1264并增加六项自测，其他预期不变。
 
 正式被测提交 `d2797d272581f7426909682b3e6dad79bc6ccdbf`、归档 `20261213T050851Z-74f12efe`、ZIP SHA-256 `369d6fb760a765bf1ee391ce764a0b662dda9c58c89072b44b28915d8afa43c3`。12/12组、2090写、11984读（不含边界）、73/73边界、25/25自测、10/10 NEG、10/10故障注入，四维PASS；终端Cleanup: OK，独立cleanup JSON未上传。AI 重算ZIP及5原始哈希、41输入与GitHub被测提交一致，从5765事件独立核对11984正式读键、73边界、389连接及实际Session向量；AI未运行同源入口，用户本地同源重放通过。限制与方案实施差异见报告。
 
-EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，B16～B49及最终15组业务矩阵待验证。下一阶段拟 EXP-08（B16～B24：JDBC 驱动原生行为），先共同讨论版本、参数、实验分组、独立预期与验收；代码已交付，待真实执行。不重新执行 EXP-06/07，不提前形成最终工程规范。
+EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，B16～B49及最终15组业务矩阵待验证。其后 EXP-08（B16～B24）已验收，见下节。不重新执行 EXP-06/07，不提前形成最终工程规范。
 
-## 5.1 当前阶段：EXP-08 代码已交付，待真实执行
+## 5.1 最近完成：EXP-08 / B16～B24
 
-[正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户已确认实施。已新增 jdbc-lab、Probe/ConfigProbe、独立模型/执行/验收工具。冻结7457个JDBC主键（2024写、5433读，含RESULT/CONTROL/OBSERVE/拒绝及NULL），另13连接专项、12业务NEG、13真实归档注入路径，核心ODT/ZDT补充180个跨JVM typed读取，15基础环境及核心810写/4050读保留。复用5个已有Compose实例按需启动；CLI独立种子和双会话观测、原始Java/Maven/SQL记录、前后哈希、同源重放。实现静态审查完成，AI沙箱仅有JDK21、无Maven且GitHub DNS不可用，未实际编译、运行Python自测或连接MySQL；不得声称PASS。下一步用户在Ubuntu实际预检并执行，完整ZIP和独立cleanup JSON供复核。B16～B24仍待验证，B01～B15状态不变。
+[正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户已确认实施。已新增 jdbc-lab、Probe/ConfigProbe、独立模型/执行/验收工具。冻结7457个JDBC主键（2024写、5433读，含RESULT/CONTROL/OBSERVE/拒绝及NULL），另13连接专项、12业务NEG、13真实归档注入路径，核心ODT/ZDT补充180个跨JVM typed读取，15基础环境及核心810写/4050读保留。复用5个已有Compose实例按需启动；CLI独立种子和双会话观测、原始Java/Maven/SQL记录、前后哈希、同源重放。第三次真实执行及独立复核通过，见下文与[RPT-08](reports/RPT-08-jdbc-native-time.md)。历史失败记录保留，B16～B24已验收。
 
 ### EXP-08 首次执行失败及修订（2026-12-13）
 
@@ -70,7 +72,13 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 被测提交 `0665d1c93929548c4bbe6fd28974797a5598c99a`，归档 `20261213T061353Z-c8cd77fc.zip`，SHA-256 `29197b2feadd7c1e6e058098e33e6e226ca8e64b5e3b996c9531e3c883d2715b`。执行COMPLETE，24/24 Python、6/6 Java自测，7457/7457 JDBC键（2024写、5433读）、3916 CLI写观察、214批、355探索、13配置专项、12/12 NEG；coverage/consistency/evidenceValid=true，correctness=false；未启动归档故障注入。AI独立校验ZIP及449证据文件哈希，解析1385条事件和全部7457个唯一CASE键。保留FAIL及5个实例。 
 
-329条失败定位：324条精度观察不符（108个独立写键），清单及原始ENV证明G06_PREC全部1016写读键及G06_NOFRAC全部16写键均误用MODE，驱动缓存和实际Session均未启用TRUNCATE；生成器循环mode未传入add。4条G07_X错误源于typed ODT/ZDT分支覆写Instant的val；1条INVALID_ZONE只有外层08001，未采集Java cause。修订传入原计划mode，冻结各模式数量（PREC写252/252，读260/252；NOFRAC写8/8），typed_value独立局部变量，采集SQL nextException及Throwable cause图；非法时区要求具体ID及原因，不以任意连接失败代替。增加3项Python及1项Java回归自测，保持7457键及原数学公式/原计划环境、读类型和所有语义要求。修订后待真实复跑，B16～B24不验收。AI未执行同源Python/Maven或MySQL复验。
+329条失败定位：324条精度观察不符（108个独立写键），清单及原始ENV证明G06_PREC全部1016写读键及G06_NOFRAC全部16写键均误用MODE，驱动缓存和实际Session均未启用TRUNCATE；生成器循环mode未传入add。4条G07_X错误源于typed ODT/ZDT分支覆写Instant的val；1条INVALID_ZONE只有外层08001，未采集Java cause。修订传入原计划mode，冻结各模式数量（PREC写252/252，读260/252；NOFRAC写8/8），typed_value独立局部变量，采集SQL nextException及Throwable cause图；非法时区要求具体ID及原因，不以任意连接失败代替。增加3项Python及1项Java回归自测，保持7457键及原数学公式/原计划环境、读类型和所有语义要求。该轮不验收；后续第三次运行通过，见下文。AI未执行同源Python/Maven或MySQL复验。
+
+### EXP-08 第三次正式验收（2026-12-13）
+
+正式被测提交 `a51ac6d49e165f91fcf99bc32ee36ff69341e966`，归档 `20261213T062236Z-ec6edea8.zip`，SHA-256 `f5eeb10f673c00739ee2911bdbd769323aa1bc9cd3a34cbd1c8efcd3f1a6ddd1`。7457/7457键（2024写、5433读）、3916独立CLI写观察及1152种子观察、220批、355探索、13连接专项、15环境核心810写/4248读、27/27 Python、7/7 Java、12/12 NEG、13/13故障注入，四维PASS。执行约125秒。AI重算ZIP及461项原始哈希、核对48输入前后映射及6核心文件与GitHub被测提交一致，独立解析1394事件和全部键/CLI记录，复算核心及520精度写；用户同源重放通过，AI未重跑同源入口/故障注入。终端Cleanup OK，独立cleanup JSON未提供，限制详见报告。B16～B24通过，累计24/49，OBJ-01-B及OBJ-01整体仍未通过。
+
+正式报告：[RPT-08](reports/RPT-08-jdbc-native-time.md)。下一阶段拟 EXP-09（B25～B31，持久化框架行为），先共同讨论框架版本、原生JDBC对照、TypeHandler、创建/更新时间及连接池Session初始化/重连；暂不实现。不重跑EXP-01～08，不提前定最终规范。B32～B49及最终业务15组矩阵待验证。
 
 ## 6. 重要历史代码及报告提交
 
@@ -98,12 +106,16 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 | [60af0f5](https://github.com/valuetodays/datetime-lab/commit/60af0f5e88f9bf8f121898784dbc4d7e49cf66a9) | EXP-07 首次失败被测提交 |
 | [d2797d2](https://github.com/valuetodays/datetime-lab/commit/d2797d272581f7426909682b3e6dad79bc6ccdbf) | EXP-07 正式被测提交 |
 
+| [a8f5d16](https://github.com/valuetodays/datetime-lab/commit/a8f5d161338876816a978f300c8cdbea290a3f36) | EXP-08 首次失败被测提交 |
+| [0665d1c](https://github.com/valuetodays/datetime-lab/commit/0665d1c93929548c4bbe6fd28974797a5598c99a) | EXP-08 第二次失败被测提交 |
+| [a51ac6d](https://github.com/valuetodays/datetime-lab/commit/a51ac6d49e165f91fcf99bc32ee36ff69341e966) | EXP-08 正式被测提交 |
+
 最新仓库 HEAD 以 Git 为准；后续纯文档提交不等于实验代码发生变化。
 
 ## 7. 新对话启动方式
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06/07（B01～B15）已验收。请读取 OBJ-01-B、RPT-06、RPT-07 及 EXP-07 方案，确认 HEAD，接续 EXP-08（B16～B24 JDBC 驱动行为）真实执行与验收；先阅读 EXP-08 方案、独立预期、jdbc-lab 和工具README，确认HEAD及实际证据，不重做已验收实验。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06～08（B01～B24，24/49）已验收。请读取 OBJ-01-B、RPT-05～08、EXP-08方案与独立预期、jdbc-lab和工具README，确认HEAD，接续 EXP-09（拟B25～B31，持久化框架行为）方案讨论；先研究范围、版本、对照、预期和验收，不立即写代码、不重做已验收实验。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。

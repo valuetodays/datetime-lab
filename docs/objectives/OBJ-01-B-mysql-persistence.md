@@ -9,7 +9,7 @@
 | 英文名称 | MySQL Persistence Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | [OBJ-01-A](OBJ-01-A-java-application.md) |
-| 当前状态 | 部分通过（B01～B15，15/49；[RPT-06](../reports/RPT-06-mysql-native-time.md)、[RPT-07](../reports/RPT-07-mysql-field-types.md)） |
+| 当前状态 | 部分通过（B01～B24，24/49；[RPT-06](../reports/RPT-06-mysql-native-time.md)、[RPT-07](../reports/RPT-07-mysql-field-types.md)、[RPT-08](../reports/RPT-08-jdbc-native-time.md)） |
 | 建议实验工程 | mysql-lab、jdbc-lab、spring-boot-lab |
 
 ## 2. 研究背景
@@ -203,7 +203,7 @@ MySQL System Time Zone 作为补充实验变量进行研究。
 
 ### 9.1 MySQL 原生时间机制（已验收）
 
-B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B15 已由 EXP-07 验收，B16～B49 待验证。
+B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B15 已由 EXP-07 验收，B16～B24 已由 EXP-08 验收，B25～B49 待验证。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -230,7 +230,9 @@ B09～B15 在 EXP-07 指定范围通过，详见 [RPT-07](../reports/RPT-07-mysq
 | B14 | 时间字段取值范围 |
 | B15 | 不同 Session 时区下的字段读取 |
 
-### 9.3 JDBC 驱动行为
+### 9.3 JDBC 驱动行为（已验收）
+
+B16～B24 在 EXP-08 指定范围通过，详见 [RPT-08](../reports/RPT-08-jdbc-native-time.md)。15环境原生JDBC矩阵通过，不等于第10节完整业务矩阵已通过。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -439,8 +441,8 @@ MySQL System Time Zone、Docker 容器时区及其他环境变量作为后续扩
 |---|---|
 | AC-B01 | OBJ-01-A 的正式验收测试仍然全部通过 |
 | AC-B02 | 完成 MySQL 原生时间机制研究（EXP-06 的 B01～B08 与 EXP-07 的 B09～B15 均通过指定范围） |
-| AC-B03 | 完成 JDBC 时间转换行为研究 |
-| AC-B04 | 完成 Java 与 MySQL 时间类型映射验证 |
+| AC-B03 | 完成 JDBC 时间转换行为研究（EXP-08 指定范围通过） |
+| AC-B04 | 完成 Java 与 MySQL 时间类型映射验证（EXP-08 原生JDBC指定范围通过） |
 | AC-B05 | 完成持久化框架时间处理验证 |
 | AC-B06 | 不需要修改 MySQL Global 时区即可正确运行应用 |
 | AC-B07 | 应用能够检查实际连接的 Session 时区 |

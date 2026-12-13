@@ -3,7 +3,7 @@
 ## 1. 状态及目标
 
 - 关联 OBJ-01-B / B16～B24；前置 RPT-05、RPT-06、RPT-07 已验收。不重跑 EXP-01～07。
-- 状态：用户已确认方案，代码已交付；未执行、未验收。目标进度仍为15/49。
+- 状态：已验收，详见 [RPT-08](../reports/RPT-08-jdbc-native-time.md)。B16～B24 指定范围通过，目标累计24/49。
 - 研究 Java 对象 → API → 驱动绑定/编码 → Session → 字段，以及独立反向读取。区分时间点、日期时间字段、日期、当地时刻、时长、整数和偏移/地区身份。
 - 本文件和[独立预期](EXP-08-jdbc-native-time-expectations.md)共同构成方案。实现前冻结机器可读键及预期；不能学习首组输出。任何修改记录原因、版本与影响范围，保留失败归档。
 - 不使用 Spring Boot、MyBatis、MyBatis-Plus、连接池、TypeHandler；不做业务最终验收、性能、跨数据库版本或最终工程规范。
@@ -96,3 +96,7 @@ Correctness、Consistency、Execution Completeness、Evidence Completeness 单�
 实施差异：传统 Date/Time Calendar 读取的具体遗留对象投影列OBSERVE（写字段有正式预期）；zeroDateTimeBehavior ROUND 的传统 Timestamp epoch不提前规定，另以现代类型断言公元1年字段。TIME 精度属性细节与双舍入分歧列OBSERVE，LocalTime超范围按源码预期拒绝。命名 Session DST 歧义与缓存更新等未确定策略保留观察。实际服务器诊断精确代码未知时验证异常阶段及因果，不把任意失败当正确。未抓原始协议包，以PreparedStatement实际类及状态计数为协议证据。五个新容器依次使用，不宣称14份独立Compose均被验证。
 
 AI沙箱无Maven、仅JDK21、GitHub DNS不可用，未进行真实构建/自测或DB运行；用户负责真实执行并提交ZIP及独立清理记录。正式验证若发现代码或预期不符，保留失败归档、独立调查、修订并复跑；不提前增加 B 进度。
+
+## 9. 正式验收
+
+第三次正式被测提交 `a51ac6d49e165f91fcf99bc32ee36ff69341e966`、归档 `20261213T062236Z-ec6edea8.zip`，7457/7457键及四维PASS，详见[RPT-08](../reports/RPT-08-jdbc-native-time.md)；前两次失败及修订记录保留。B16～B24通过，不扩大至持久化框架及最终业务矩阵。独立清理JSON未上传，终端Cleanup OK。历史同源复验需原被测提交。
