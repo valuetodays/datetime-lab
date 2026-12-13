@@ -31,6 +31,19 @@ def diagnostic(s,sql):
         else: rows.append(line)
     return errors,warnings,rows
 
+# MySQL 8.4.11 sql/field.cc Field_temporal::set_warnings maps range/zero-date
+# flags to ER_WARN_DATA_OUT_OF_RANGE (1264). Only these fixed cases use the
+# exact revised code; other error/diagnostic expectations are unchanged.
+RANGE_WARNING_KEYS = {"BD03-DATE-0", "BD03-DATE-1", "BT03-DATETIME0-0", "BS03-TIMESTAMP0-0"}
+
+def adjustment_warning_ok(key, type_, errors, warnings):
+    if key in RANGE_WARNING_KEYS:
+        return not errors and warnings == [("Warning",1264,"Out of range value for column 'v' at row 1")]
+    allowed={1264} if type_=="BIGINT" else {1264,1265,1292} if type_.startswith("TIME(") else {1265,1292}
+    return not errors and bool(warnings) and all(
+        level=="Warning" and code in allowed and bool(message)
+        for level,code,message in warnings)
+
 class Experiment(Base):
     def __init__(self,driver,old_spec,baseline,spec):
         super().__init__(driver,old_spec,baseline)
@@ -83,8 +96,7 @@ class Experiment(Base):
             if len(err)!=1 or err[0] not in allowed or not any(x[0]=="Error" and x[1]==err[0][0] for x in warn):
                 self.checks.issue(f"{key}: expected rejection, actual {err}/{warn}")
         elif kind=="W":
-            allowed={1264} if type_=="BIGINT" else {1264,1265,1292} if type_.startswith("TIME(") else {1265,1292}
-            if err or not warn or any(x[0]!="Warning" or x[1] not in allowed or not x[2] for x in warn):
+            if not adjustment_warning_ok(key,type_,err,warn):
                 self.checks.issue(f"{key}: expected adjustment warning, actual {err}/{warn}")
         if kind!="O": self.checks.counts["insertAttempts"]+=1
         if kind in ("OK","W") and not err: self.checks.counts["successfulInserts"]+=1

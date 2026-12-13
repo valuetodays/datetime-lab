@@ -162,3 +162,11 @@ M01 S2/S3 各执行以下6个独立查询（12键）；输入固定，不由读�
 | 10 | M01 S2 生成 DATE(NOW()) 为2026-12-31，而固定上海业务日期为2027-01-01 |
 
 所有 NEG 以原始记录和独立计算确定，预计差异出现即该反面对照通过；不能改变被测值或伪造日志。正式执行及读键计数见方案；探索键必须覆盖但不宣布获得其确定语义。
+
+## 9. 首次执行后的诊断预期修订（2026-12-13）
+
+首次真实运行提交 60af0f5e88f9bf8f121898784dbc4d7e49cf66a9，归档 20261213T050252Z-ba3dc550，ZIP SHA-256 77c902c3450d4def27072e13b6220be21a4d5cae9abd49d1dd89be2c52c43f0c。原始预期及失败证据保留。自动验收 coverage=true、correctness=false、consistency=true、evidenceValid=true；19/19 自测，12组、2090写、11984读、73边界均执行；4项警告码不符，未执行归档故障注入。AI 独立核对五项证据哈希、四次 INSERT / SHOW WARNINGS / 独立读回；未运行完整同源复验。
+
+修订仅覆盖 BD03-DATE-0、BD03-DATE-1、BT03-DATETIME0-0、BS03-TIMESTAMP0-0。独立依据：MySQL 8.4 手册 [DATE/DATETIME/TIMESTAMP](https://dev.mysql.com/doc/refman/8.4/en/datetime.html) 与 [SQL Modes](https://dev.mysql.com/doc/refman/8.4/en/sql-mode.html) 说明非严格模式下非法日期可转换为零值并警告；[错误参考](https://dev.mysql.com/doc/mysql-errors/8.4/en/server-error-reference.html) 定义 1264 为 ER_WARN_DATA_OUT_OF_RANGE / 22003。MySQL 8.4.11 [sql/field.cc 源码镜像](https://fossies.org/dox/mysql-8.4.11/field_8cc_source.html) 4538～4555 行的 Field_temporal::set_warnings 将越界、零日期及零日期分量标志映射为该诊断，4970～4985 行的 TIMESTAMP 转换检查也设置越界标志。因此此前把非严格 DATE/DATETIME/TIMESTAMP 诊断限于1265/1292过窄。源码镜像检索片段及官方定义为独立依据，并非以首轮输出自动学习预期。
+
+上述四键改为必须无 SQL error、恰好一条 Warning 1264，消息指明 v 字段、row 1，独立读取零值仍必须精确匹配原预期。其余诊断码、字段值、样本、矩阵与覆盖均不改。不接受任意 warning，也不把首次 FAIL 追认为 PASS。新增六项诊断规则自测。等待修复后完整真实矩阵和全部归档故障注入；正式验收以修复提交的新归档为准。

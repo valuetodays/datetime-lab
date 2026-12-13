@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"mysql-timezone-matrix"))
 from model import *
-from experiment import diagnostic
+from experiment import diagnostic, adjustment_warning_ok, RANGE_WARNING_KEYS
 
 class ReferenceTests(unittest.TestCase):
     def test_manifest(self):
@@ -57,3 +57,20 @@ class ReferenceTests(unittest.TestCase):
 
     def test_ny_cross_year(self):
         self.assertEqual(pair("P02",1798738200,"+08:00","America/New_York")[3],"1798785000.000000")
+
+    def test_temporal_range_warning(self):
+        for key in RANGE_WARNING_KEYS:
+            with self.subTest(key=key):
+                self.assertTrue(adjustment_warning_ok(key,"DATE",[],[("Warning",1264,"Out of range value for column 'v' at row 1")]))
+    def test_temporal_range_warning_missing(self):
+        self.assertFalse(adjustment_warning_ok("BD03-DATE-0","DATE",[],[]))
+    def test_temporal_range_warning_wrong_code(self):
+        self.assertFalse(adjustment_warning_ok("BD03-DATE-0","DATE",[],[("Warning",1265,"Data truncated")]))
+    def test_temporal_range_warning_wrong_column(self):
+        self.assertFalse(adjustment_warning_ok("BD03-DATE-0","DATE",[],[("Warning",1264,"Out of range value for column 'other' at row 1")]))
+    def test_temporal_range_warning_error_or_extra(self):
+        warning=[("Warning",1264,"Out of range value for column 'v' at row 1")]
+        self.assertFalse(adjustment_warning_ok("BD03-DATE-0","DATE",[(1264,"22003")],warning))
+        self.assertFalse(adjustment_warning_ok("BD03-DATE-0","DATE",[],warning*2))
+    def test_temporal_range_warning_scoped(self):
+        self.assertFalse(adjustment_warning_ok("other","DATE",[],[("Warning",1264,"Out of range value for column 'v' at row 1")]))

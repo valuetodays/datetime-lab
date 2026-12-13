@@ -50,9 +50,9 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 - 验收后已同步 mysql-lab README、environment-baseline.json、自动化工具 README 及 EXP-06 方案中的遗留状态。此为文档/元数据更新，不修改实验逻辑；受控输入哈希已随文档变化，历史归档复验仍使用原始被测提交 `a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd`。
 
-## 5. 协作交接：EXP-07 首版实现，待自测与真实执行
+## 5. 协作交接：EXP-07 首次执行失败，修订诊断后待完整复跑
 
-用户已确认 [EXP-07 方案](experiments/EXP-07-mysql-field-types.md) 与 [独立预期](experiments/EXP-07-mysql-field-types-expectations.md)。固定样本清单提交 `0b7c7b51ef5b7b83df7528bee5e8393f59464ec5`，首版实现提交 `001ed9e913e455dde8028d86e66c7d8c323bcacc`。新增独立 SQL、Python 工具及自测，复用原 EXP-06 环境/传输/归档辅助，不修改原实现。计划2090正式写入、11984跨连接读取（不含边界），73边界尝试及各专项。AI 沙箱 GitHub DNS 不可用，未在 AI 环境实际运行 Python 自测或 MySQL；当前待用户在 VMware 中执行 `git pull --ff-only` 后 `python3 tools/mysql-field-type-matrix/run.py`（入口先运行自测），提供完整 ZIP、终端输出及成功后的 cleanup JSON。若失败保留证据和本轮资源，不擅自删除。OBJ-01-B 仍为8/49。
+首次真实运行提交 `60af0f5e88f9bf8f121898784dbc4d7e49cf66a9`，归档 `20261213T050252Z-ba3dc550`，ZIP SHA-256 `77c902c3450d4def27072e13b6220be21a4d5cae9abd49d1dd89be2c52c43f0c`。19/19 自测、12/12环境、2090写、11984读、73边界均完成，自动验收正确性失败（四项SM03警告码），未执行归档故障注入。AI 独立核对五项证据哈希及四次原始诊断、独立读回。依据官方手册及8.4.11源码，限定修订四键为1264，字段值及其他规则不变；新增六项自测（计划25项）。详见 [独立预期](experiments/EXP-07-mysql-field-types-expectations.md) 第9节。修复尚未实跑；用户确认本轮残留实例所有权后清理m01/m05/m09，再拉取最新提交、执行完整EXP-07并提供新ZIP及清理证据。历史归档保留，OBJ-01-B仍8/49。
 
 ## 6. 重要历史代码及报告提交
 

@@ -162,3 +162,7 @@ NEG-01 同文本 TIMESTAMP 写入时区差；NEG-02 当地 DATETIME 当 UTC；NE
 - [MySQL 8.4 错误码](https://dev.mysql.com/doc/mysql-errors/8.4/en/server-error-reference.html)
 
 用户已确认方案，首版专属清单、SQL、自动化、自测已交付。下一步用户在 VMware 执行入口并提供证据；AI 独立验收及报告。AI 沙箱 GitHub DNS 不可用，尚未实跑 Python 自测；运行入口会先执行自测。具体命令见 [工具说明](../../tools/mysql-field-type-matrix/README.md)。
+
+## 12. 首次执行与修复记录
+
+首次运行 20261213T050252Z-ba3dc550 已完整执行但自动验收 FAIL（四项非严格日期时间警告码不符）。详见[独立预期第9节](EXP-07-mysql-field-types-expectations.md#9-首次执行后的诊断预期修订2026-12-13)。修订范围仅四个诊断键，保留所有独立字段值、样本、范围及旧失败证据；新增六项自测，计划重新执行全矩阵。原容器 m01/m05/m09 因失败保留，须先确认容器 ID 及卷归属后，仅清理本轮一次性资源，再启动新运行。EXP-06 不重做。当前未验收。
