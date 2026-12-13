@@ -154,6 +154,7 @@ class Scenario:
         self.command(compose(instance, "up", "-d", "--pull", "never"), timeout=180)
         self.ready()
         identity = self.container_identity()
+        self.driver.owned[instance] = identity[0]
         with self.connection() as root:
             row, _ = root.row("SELECT VERSION(), @@system_time_zone, @@global.time_zone, @@session.time_zone, "
                               "@@server_uuid, @@global.sql_mode, @@global.explicit_defaults_for_timestamp, "
@@ -201,11 +202,11 @@ class Scenario:
     def grants(self, s):
         rows, _, _ = s.query("SHOW GRANTS")
         need(len(rows) == 2, f"unexpected grants {rows}")
-        suffix = f" TO \`{s.user}\`@\`localhost\`"
+        suffix = f" TO `{s.user}`@`localhost`"
         usage = "GRANT USAGE ON *.*" + suffix
         need(usage in rows, f"unexpected usage grant {rows}")
         other = next(row for row in rows if row != usage)
-        match = re.fullmatch(r"GRANT (.+) ON \`?datetime_lab\`?\.\*" + re.escape(suffix), other)
+        match = re.fullmatch(r"GRANT (.+) ON `?datetime_lab`?\.\*" + re.escape(suffix), other)
         need(match is not None and set(match.group(1).split(", ")) == {"SELECT", "INSERT", "UPDATE", "DELETE"},
              f"nonminimal app grants {rows}")
 

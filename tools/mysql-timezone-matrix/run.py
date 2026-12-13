@@ -182,10 +182,14 @@ def cleanup(instances, path):
     for instance in sorted(instances):
         name = "datetime-lab-" + instance
         try:
-            label = subprocess.check_output(
-                ["docker", "inspect", "--format", '{{index .Config.Labels "com.docker.compose.project"}}', name],
+            identity = subprocess.check_output(
+                ["docker", "inspect", "--format", '{{.Id}} {{index .Config.Labels "com.docker.compose.project"}}', name],
+                cwd=ROOT, text=True).strip().split()
+            need(identity == [instances[instance], name], "cleanup container identity/ownership mismatch")
+            volume_label = subprocess.check_output(
+                ["docker", "volume", "inspect", "--format", '{{index .Labels "com.docker.compose.project"}}', name + "-data"],
                 cwd=ROOT, text=True).strip()
-            need(label == name, "cleanup ownership mismatch")
+            need(volume_label == name, "cleanup volume ownership mismatch")
             p = subprocess.run(compose(instance, "down", "-v"), cwd=ROOT, text=True, capture_output=True, timeout=120)
             results[instance] = {"rc": p.returncode, "stdout": redact(p.stdout), "stderr": redact(p.stderr)}
         except Exception as exc:
@@ -243,7 +247,8 @@ def run():
     print(f"\n{report['status']} archive: {archive}\nZIP: {zip_path}\nSHA-256: {sha(zip_path)}", flush=True)
     if report["status"] == "PASS":
         need(driver is not None, "missing live ownership")
-        ok = cleanup(driver.created, archive.with_name(ident + "-cleanup.json"))
+        need(set(driver.owned) == driver.created, "missing owned resource identity")
+        ok = cleanup(driver.owned, archive.with_name(ident + "-cleanup.json"))
         print("Cleanup:", "OK" if ok else "FAILED; review cleanup JSON", flush=True)
         return 0 if ok else 2
     print("Failed/incomplete experiment resources are retained for diagnosis.", flush=True)

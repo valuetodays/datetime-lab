@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core import LabError, check_record, load_spec, offset_at, utc_epoch, validate_records
+from datetime import datetime, timezone
 
 
 class ExpectationsTest(unittest.TestCase):
@@ -72,6 +73,73 @@ class ExpectationsTest(unittest.TestCase):
         key = "B07/M07/S0/T1"
         row = self.fixture(key)
         row["extra"] = "bad"
+        with self.assertRaises(LabError):
+            check_record(key, row, self.spec)
+
+
+    def synthetic_matrix(self):
+        """Synthetic fixture for validator tests only, never used by live runner."""
+        records = []
+        epoch = 1798738200
+        def fmt(sec):
+            return datetime.fromtimestamp(sec, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        for key, entry in self.spec["records"].items():
+            row = self.fixture(key)
+            kind = entry["kind"]
+            if kind in ("realFunction", "realDefault"):
+                offset = offset_at(row["effectiveZone"], epoch, self.spec)
+                local, utc, east = fmt(epoch + offset), fmt(epoch), fmt(epoch + 28800)
+                row.update(before=epoch - 0.1, after=epoch + 0.1)
+                if kind == "realFunction":
+                    row.update(now=local, current=local, utc=utc, epoch=epoch, offset=offset)
+                else:
+                    row.update(writerDatetime=local, writerTimestamp=local, writerEpoch=epoch,
+                               utcDatetime=local, utcTimestamp=utc, utcEpoch=epoch,
+                               eastDatetime=local, eastTimestamp=east, eastEpoch=epoch)
+            records.append((key, row))
+        return records
+
+    def test_synthetic_complete_matrix(self):
+        result = validate_records(self.synthetic_matrix(), self.spec)
+        self.assertTrue(result["correctness"])
+        self.assertTrue(result["coverage"])
+        self.assertTrue(result["consistency"])
+
+    def test_same_wrong_but_consistent(self):
+        records = self.synthetic_matrix()
+        for key, row in records:
+            if key.startswith("B07/") and key.endswith("/T1"):
+                row["utc"] = "2026-12-31 17:30:01"
+        result = validate_records(records, self.spec)
+        self.assertTrue(result["coverage"])
+        self.assertFalse(result["correctness"])
+        self.assertTrue(result["consistency"])
+
+    def test_single_wrong_not_consistent(self):
+        records = self.synthetic_matrix()
+        records[0][1]["utc"] = "2026-12-31 17:30:01"
+        result = validate_records(records, self.spec)
+        self.assertFalse(result["correctness"])
+        self.assertFalse(result["consistency"])
+
+    def test_control_wrong_session(self):
+        records = self.synthetic_matrix()
+        records[0][1]["session"] = "+08:00"
+        result = validate_records(records, self.spec)
+        self.assertFalse(result["correctness"])
+        self.assertTrue(result["consistency"])
+
+    def test_missing_group_and_unknown(self):
+        records = [(key, row) for key, row in self.synthetic_matrix() if "/M12/" not in key]
+        records.append(("unknown", {}))
+        result = validate_records(records, self.spec)
+        self.assertFalse(result["coverage"])
+        self.assertFalse(result["correctness"])
+
+    def test_real_wrong_offset(self):
+        key = "B07/M09/S0/REAL"
+        row = dict(self.synthetic_matrix())[key]
+        row["offset"] = 0
         with self.assertRaises(LabError):
             check_record(key, row, self.spec)
 

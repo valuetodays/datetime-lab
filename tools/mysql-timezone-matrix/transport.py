@@ -28,7 +28,7 @@ def safe_args(args):
 def client_args(instance, user):
     password = ROOT_PASSWORD if user == "root" else APP_PASSWORD
     return ["docker", "exec", "-i", "-e", "MYSQL_PWD=" + password, "datetime-lab-" + instance,
-            "mysql", "--no-defaults", "--no-login-paths", "--protocol=socket", "--connect-timeout=5",
+            "sh", "-c", 'exec "$@" 2>&1', "sh", "mysql", "--no-defaults", "--no-login-paths", "--protocol=socket", "--connect-timeout=5",
             "--batch", "--raw", "--skip-column-names", "--unbuffered", "--force",
             "--skip-reconnect", "-u", user, "datetime_lab"]
 
@@ -38,6 +38,7 @@ class Live:
         self.log = path.open("x", encoding="utf-8")
         self.clients = {}
         self.created = set()
+        self.owned = {}
 
     def record(self, event):
         self.log.write(json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n")
@@ -129,6 +130,7 @@ class Replay:
         self.events = iter(json.loads(line) for line in path.read_text(encoding="utf-8").splitlines())
         self.clients = set()
         self.created = set()
+        self.owned = {}
 
     def take(self, op, **expected):
         event = next(self.events, None)
@@ -154,7 +156,8 @@ class Replay:
 
     def close(self, name):
         self.clients.remove(name)
-        self.take("close", name=name, rc=0, raw="")
+        event = self.take("close", name=name, rc=0)
+        need(isinstance(event["raw"], str) and not event["raw"].strip(), "unexpected close output")
 
     def finish(self):
         need(not self.clients, "unclosed replay connections")
@@ -186,6 +189,8 @@ class Session:
     def query(self, sql, error=None, allowed_error=None):
         self.seq += 1
         event = self.driver.sql(self.name, sql, self.seq)
+        need(type(event["before"]) in (int, float) and type(event["after"]) in (int, float)
+             and event["before"] <= event["after"], "invalid SQL clock bracket")
         cid, errors, data = decode_sql(event, self.seq)
         need(self.id is None or cid == self.id, f"{self.name}: physical connection changed")
         self.id = cid

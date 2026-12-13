@@ -8,7 +8,7 @@
 
 - [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：验证中，整体未通过。
 - [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：已通过，A01～A34 全部完成指定时区矩阵验收；详见 [RPT-05](reports/RPT-05-java-timezone-automation.md)。
-- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：待开始，前置 OBJ-01-A 已完成，[EXP-06 方案](experiments/EXP-06-mysql-native-time.md)已确认，待实现。
+- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：待开始，前置 OBJ-01-A 已完成，[EXP-06 方案](experiments/EXP-06-mysql-native-time.md)已确认，首版已交付，待实际执行。
 - Docker、其他操作系统及语言：后续按目标逐步立项。
 
 核心目标不是强制 JVM 使用 UTC，而是在相同输入、真实时间点及业务规则下，不因环境默认时区改变而得到错误业务结果。
@@ -37,14 +37,14 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 - 所有 EXP-05 验收项与 OBJ-01-A 的 A01～A34、AC-A01～AC-A11 均通过（指定范围）。初步研究发现已汇总，最终工程规范尚待后续研究和共同确认。
 - 正式环境为 Windows 11、Temurin 25.0.2+10-LTS（编译目标 21）、Maven 3.9.11、Python 3.12.7、tzdb 2025b；Spring Boot 3.5.16、Spring 6.2.19、Jackson 2.21.4。警告和限制见报告。未验证 MySQL/JDBC、Docker、Java 21 运行时、Spring Cron DST 实际触发或全部时间规则。
 
-## 4. 当前阶段：EXP-06 部署配置已交付，待完整实现
+## 4. 当前阶段：EXP-06 首版实现已交付，待实际运行
 
 [正式实验方案](experiments/EXP-06-mysql-native-time.md)，设计基线 a4e95a0b2680a03be24b4a06df01f1c76f26ef9f。用户已确认 MySQL 8.4 LTS、Docker Compose、3 System × 4 Global 共 12 组、固定偏移及命名时区有表/无表专项均纳入。B01～B08 暂无真实运行证据，OBJ-01-B 尚无验收项完成。
 
 - 使用原生 SQL、mysql CLI、Python 标准库编排；无 Java/JDBC/ORM。
 - 固定 T1/T2 epoch，分别验证冬夏季、默认继承、权限、会话隔离、函数与默认值；独立真实时钟范围验证。
 - 用户已安装 MySQL 8.4.11，并要求每种环境独立 Compose。已新增 [mysql-lab 部署配置](../mysql-lab/README.md)：M01～M12、N01/N02 共 14 份独立文件、固定端口 19001～19014、固定镜像/容器/卷及公开一次性测试凭证；无 .env，进入各目录即可 docker compose up -d，实验结束后可明确销毁本环境数据卷。SQL mode 已在配置中固定。用户提供 VMware 虚拟机预检：Ubuntu 24.04.4 LTS/x86_64、Docker 29.5.2、Compose v5.1.4、Python 3.12.3、Git 2.43.0；镜像 RepoDigest 和 image ID 均为 `sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364`，平台 linux/amd64。已将 14 份 Compose 固定至该 digest/平台，记录 [环境基线](../mysql-lab/environment-baseline.json)。实际服务端/客户端版本、时区规则仍待核对；尚无真实启动及 MySQL 实验验收证据。
-- 已新增 [固定预期清单](../mysql-lab/expectations/manifest.json)，独立列出 384 条 B07/B08 记录的键及字段预期、B01～B06 的权限/继承/隔离/重启与命名时区规则；没有使用 MySQL 运行结果生成预期。已新增 SQL 初始化、固定记录校验器、持续 mysql CLI 编排 B01～B08、完整命名时区专项、证据封存及同源离线复验/故障注入，工具自测源码已交付。未在真实 MySQL 环境运行，Python 自测执行结果待用户命令提供。
+- 已新增 [固定预期清单](../mysql-lab/expectations/manifest.json)，独立列出 384 条 B07/B08 记录的键及字段预期、B01～B06 的权限/继承/隔离/重启与命名时区规则；没有使用 MySQL 运行结果生成预期。已新增 SQL 初始化、固定记录校验器、持续 mysql CLI 编排 B01～B08、完整命名时区专项、证据封存及同源离线复验/故障注入，工具自测源码已交付。未在真实 MySQL 环境运行，Python 自测源码含固定/动态记录、同错但一致、权限、连接标记、证据哈希及重放完整性等检查；实际执行结果待提供。
 - 12 组为原生机制矩阵，最终五 JVM × 三 MySQL Global 的 15 组业务组合仍待后续研究。
 - 不提前确定时间存储规范，不重跑已验收 Java 矩阵。
 

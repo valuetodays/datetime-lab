@@ -6,7 +6,9 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core import LabError
-from transport import Session, decode_sql
+from transport import Session, decode_sql, Replay
+from scenario import Scenario
+import json
 from run import seal, check_hashes
 
 
@@ -69,3 +71,37 @@ class TransportTest(unittest.TestCase):
             (root / "original").unlink()
             with self.assertRaises(LabError):
                 check_hashes(root)
+
+    def test_replay_wrong_step(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "transcript.jsonl"
+            path.write_text(json.dumps({"op": "open", "name": "A", "args": []}) + "\n")
+            replay = Replay(path)
+            with self.assertRaises(LabError):
+                replay.open("B", [])
+
+    def test_replay_incomplete_and_trailing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "transcript.jsonl"
+            path.write_text("")
+            replay = Replay(path)
+            with self.assertRaises(LabError):
+                replay.command(["docker", "--version"])
+            path.write_text(json.dumps({"op": "close", "name": "A"}) + "\n")
+            with self.assertRaises(LabError):
+                Replay(path).finish()
+
+    def test_grant_exact_privileges(self):
+        class FakeApp:
+            user = "lab_app_a"
+            def query(self, sql):
+                return self.rows, {}, []
+        app = FakeApp()
+        suffix = " TO " + chr(96) + "lab_app_a" + chr(96) + "@" + chr(96) + "localhost" + chr(96)
+        app.rows = ["GRANT USAGE ON *.*" + suffix,
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON " + chr(96) + "datetime_lab" + chr(96) + ".*" + suffix]
+        scenario = Scenario(None, {}, {})
+        scenario.grants(app)
+        app.rows[1] = "GRANT ALL PRIVILEGES ON *.*" + suffix
+        with self.assertRaises(LabError):
+            scenario.grants(app)
