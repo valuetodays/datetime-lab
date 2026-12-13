@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-11 stage 2: positive matrix and independent grouping, not formal acceptance."""
+"""EXP-11 stage 4: review preparation and matrix/fault-suite tooling; not formal acceptance."""
 import sys
 sys.dont_write_bytecode=True
 import argparse, importlib.util, json, os, re, shutil, subprocess, traceback, uuid
@@ -15,14 +15,16 @@ from transport import Live,Replay,APP_PASSWORD,redact
 from model import manifest,positive_slice,positive_matrix,canonical,tz_evidence
 from engine import Engine
 from matrix import Matrix
+from freeze import make_manifest
+from mutate import fault_suite
 
 spec=importlib.util.spec_from_file_location("exp06_helpers",HERE.parent/"mysql-timezone-matrix/run.py")
 old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 BASELINE=ROOT/"mysql-lab/environment-baseline.json"
 SCOPE="exp11-positive-slice-v3"
-MATRIX_SCOPE="exp11-positive-matrix-specials-v2"
+MATRIX_SCOPE="exp11-matrix-review-v3"
 
-def design(matrix):return positive_matrix(manifest()) if matrix else positive_slice(manifest())
+def design(matrix):return make_manifest() if matrix else positive_slice(manifest())
 def scope(matrix):return MATRIX_SCOPE if matrix else SCOPE
 def pass_status(matrix):return "POSITIVE_PASS" if matrix else "SLICE_PASS"
 
@@ -73,6 +75,12 @@ def selftest(log=None):
     need(p.returncode==0 and m and int(m[1])>0 and re.search(r"^OK$",out,re.M),"Python selftest")
     return int(m[1])
 def build(d,archive,live):
+    e=d.command(["git","diff","--name-status","f92ebf0e6b543297369b1e49faa834b1cd570c71","HEAD","--","order-lab","tools/order-timezone-matrix"])
+    need(e["rc"]==0,"historical source audit failed")
+    for line in e["stdout"].splitlines():
+        status,path=line.split("\t",1)
+        allowed=(path=="order-lab/README.md" and status=="M") or (status=="A" and ("/orderquery/" in path or "/resources/exp11/" in path or path=="order-lab/sql/query-schema.sql"))
+        need(allowed,"unexpected change to EXP-10 controlled source "+line)
     for args,want in ((["java","-version"],"25.0.2"),(["mvn","-version"],"Apache Maven 3.9.11"),(["python3","--version"],"Python 3.12.3")):
         e=d.command(args);need(e["rc"]==0 and want in e["stdout"]+e["stderr"],"version "+str(args))
     for goals in (["clean","package"],["-Dtest=QueryContractChecks","test"],["dependency:copy-dependencies","-DincludeScope=runtime"],["dependency:tree"],["help:effective-pom"]):
@@ -101,11 +109,12 @@ def build(d,archive,live):
 def invalid(e,evidence,coverage=None,matrix=False):
     return {"status":"FAIL","scope":scope(matrix),"formalAcceptance":False,"evidenceValid":evidence,
             "coverage":coverage,"correctness":None,"consistency":None,"issues":[str(e)]}
-def verify(archive,matrix=False):
+def verify(archive,matrix=False,require_cleanup=True):
     try:
         need(hashes(archive)==read(archive/"evidence-hashes.json"),"evidence hash mismatch")
         meta=read(archive/"run.json")
-        need(meta["scope"]==scope(matrix) and meta["execution"]=="COMPLETE","incomplete slice")
+        need(meta["scope"]==scope(matrix),"scope mismatch")
+        if meta["execution"]!="COMPLETE":return invalid("incomplete execution",True,False,matrix=matrix)
         need(old.comparable(meta["before"])==old.comparable(meta["after"])==old.comparable(snapshot()),"HEAD/input mismatch")
         data=design(matrix)
         raw=canonical(data)
@@ -114,6 +123,7 @@ def verify(archive,matrix=False):
         need(digest(archive/"environment-baseline.json")==digest(BASELINE),"baseline mismatch")
         log=(archive/"selftest.log").read_text()
         need(re.search(r"Ran "+str(meta["selftests"])+r" tests? in ",log) and re.search(r"^OK$",log,re.M),"selftest evidence")
+        if require_cleanup:need((archive/"cleanup.json").is_file(),"missing sealed cleanup record")
         if (archive/"cleanup.json").exists():
             c=read(archive/"cleanup.json")
             need(c.get("rc")==0 or (c.get("rc") is None and c.get("status")=="NOT_ATTEMPTED"),"cleanup evidence invalid")
@@ -126,6 +136,8 @@ def verify(archive,matrix=False):
         d.finish()
         result.update(scope=scope(matrix),formalAcceptance=False,evidenceValid=True)
         result["status"]=pass_status(matrix) if all(result[k] for k in ("coverage","correctness","consistency")) else "FAIL"
+        if require_cleanup and read(archive/"cleanup.json").get("rc")!=0:
+            result["status"]="FAIL";result["issues"].append("cleanup not successful")
         return result
     except Exception as e:
         if d and not d.stream.closed:d.stream.close()
@@ -176,7 +188,7 @@ def run_positive(expected_sha,matrix=False):
         if d and not d.log.closed:d.finish()
     finally:os.environ.pop("EXP10_PASSWORD",None)
     meta["endedUtc"]=datetime.now(timezone.utc).isoformat();write(archive/"run.json",meta);seal(archive)
-    r=verify(archive,matrix)
+    r=verify(archive,matrix,require_cleanup=False)
     if actual and r.get("evidenceValid") and r.get("coverage") is not None:
         for k in ("coverage","correctness","consistency","counts","negativeSameWrong"):
             if k not in actual and k not in r:continue
@@ -193,9 +205,49 @@ def run_positive(expected_sha,matrix=False):
     z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))
     print(f"{r['status']} archive: {z}\nSHA-256: {digest(z)}\nCleanup: {r['cleanup']}\nCleanup JSON: {cleanup_path}",flush=True)
     return 0 if r["status"]==pass_status(matrix) else 1
+def prepare():
+    """No Docker or database operations. Produce a review archive even on failure."""
+    ident="prepare-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex[:8]
+    archive=ROOT/"local-reports/EXP-11"/ident
+    archive.mkdir(parents=True,exist_ok=False)
+    meta={"experiment":"EXP-11","scope":"pre-execution-review","formalAcceptance":False,"status":"FAIL",
+          "runId":ident,"startedUtc":datetime.now(timezone.utc).isoformat()}
+    d=None
+    try:
+        need(sys.platform.startswith("linux") and sys.version_info[:3]==(3,12,3),"fixed Ubuntu/Python environment required")
+        meta["before"]=snapshot()
+        print("EXP-11 preparation: Python independent tests",flush=True)
+        meta["selftests"]=selftest(archive/"selftest.log")
+        print("EXP-11 preparation: deterministic review manifest",flush=True)
+        data=make_manifest();raw=canonical(data)
+        (archive/"manifest.json").write_bytes(raw)
+        meta["manifestSha256"]=sha256(raw).hexdigest()
+        meta["counts"]=data["counts"]
+        meta["semanticKeys"]=data["coveragePlan"]["semanticKeys"]
+        meta["mutationCases"]=len(data["mutations"])
+        write(archive/"python-tz.json",tz_evidence())
+        shutil.copyfile(BASELINE,archive/"environment-baseline.json")
+        print("EXP-11 preparation: Maven build and Java checks (no database)",flush=True)
+        d=Live(archive/"transcript.jsonl")
+        build(d,archive,True)
+        d.finish();meta["after"]=snapshot()
+        need(old.comparable(meta["before"])==old.comparable(meta["after"]),"input drift")
+        meta["status"]="REVIEW_READY"
+    except Exception as e:
+        meta["error"]=redact(str(e));(archive/"execution-error.txt").write_text(redact(traceback.format_exc()))
+        if d and not d.log.closed:d.finish()
+    meta["endedUtc"]=datetime.now(timezone.utc).isoformat()
+    write(archive/"run.json",meta);seal(archive)
+    z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))
+    print(json.dumps({k:v for k,v in meta.items() if k not in ("before","after")},ensure_ascii=False,indent=2))
+    print(f"Review archive: {z}\nSHA-256: {digest(z)}",flush=True)
+    return 0 if meta["status"]=="REVIEW_READY" else 1
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="action",required=True)
     sub.add_parser("selftest")
+    sub.add_parser("prepare",help="no-database build, tests and independent manifest for review")
+    f=sub.add_parser("fault-suite");f.add_argument("archive",type=Path)
     m=sub.add_parser("manifest");modes=m.add_mutually_exclusive_group();modes.add_argument("--slice",action="store_true");modes.add_argument("--matrix",action="store_true");m.add_argument("--full-json",action="store_true")
     for action in ("positive-slice","positive-matrix"):
         s=sub.add_parser(action);s.add_argument("--sha256",required=True)
@@ -203,10 +255,15 @@ def main():
         v=sub.add_parser(action);v.add_argument("archive",type=Path)
     a=p.parse_args()
     if a.action=="selftest":selftest();return 0
+    if a.action=="prepare":return prepare()
+    if a.action=="fault-suite":
+        archive=a.archive.resolve();out=archive.with_name(archive.name+"-fault-suite.json")
+        need(not out.exists(),"fault-suite report already exists")
+        r=fault_suite(archive,verify,seal,read,write);write(out,r)
+        print("Fault-suite report:",out,flush=True);return 0 if r["passed"] else 1
     if a.action=="manifest":
-        data=manifest()
+        data=make_manifest() if a.matrix else manifest()
         if a.slice:data=positive_slice(data)
-        elif a.matrix:data=positive_matrix(data)
         raw=canonical(data)
         if a.full_json:sys.stdout.buffer.write(raw+b"\n")
         else:print(json.dumps({"stage":data["stage"],"counts":data["counts"],"sha256":sha256(raw).hexdigest(),

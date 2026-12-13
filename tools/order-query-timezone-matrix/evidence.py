@@ -3,6 +3,7 @@ from collections import defaultdict
 from base64 import b64decode
 from datetime import date, datetime, timezone
 from hashlib import sha256
+from io import StringIO
 from model import instant,micros,iso,need,ZoneInfo
 
 NS="io.github.valuetodays.datetime.orderquery.OrderQueryMapper."
@@ -11,14 +12,15 @@ COL={"created":"created_at","paid":"paid_at","expired":"expired_at","settlement"
 UTC={"UTC","GMT","Z","Etc/UTC","+00:00","GMT+00:00"}
 SQL_MODE=set("ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION".split(","))
 
-def parse(raw):
-    for line in raw.splitlines():
+def parse(raw,include_reads=False):
+    for line in StringIO(raw):
+        line=line.rstrip("\r\n")
         if not line.startswith(("EXP11\t","EXP10\tTRACE\t")):
             continue
         parts=line.split("\t")
         need(len(parts)>=3,"malformed evidence")
         # Per-row READ events remain sealed in the raw transcript. MEMBER records carry the actual result.
-        if parts[1]=="TRACE" and len(parts)>3 and parts[3]=="UkVBRA==":continue
+        if not include_reads and parts[1]=="TRACE" and len(parts)>3 and parts[3]=="UkVBRA==":continue
         fields=[b64decode(v,validate=True).decode("utf-8") for v in parts[2:]]
         yield parts[1],fields
 
@@ -47,7 +49,14 @@ def canonical_range(q,text):
     return date.fromisoformat(text).isoformat() if q["field"]=="settlement" else micros(datetime.fromisoformat(text.replace("Z","+00:00")))
 
 def verify_batch(stdout,requests,jvm,global_,server_uuid,external_ids):
-    events=list(parse(stdout))
+    events=[]
+    read_values=defaultdict(list)
+    for k,v in parse(stdout,include_reads=True):
+        if k=="TRACE" and v[1]=="READ":
+            if v[2] in ("getString","getLong"):
+                read_values[v[0].removesuffix("/A")].append((v[2],v[6]))
+            continue
+        events.append((k,v))
     env=[v for k,v in events if k=="ENV"]
     need(len(env)==1 and len(env[0])==4 and env[0][0]==jvm and env[0][1]=="25.0.2+10-LTS" and env[0][3]=="2025b","actual JVM/version/tzdb")
     states=[v for k,v in events if k=="STATE"]
@@ -62,7 +71,7 @@ def verify_batch(stdout,requests,jvm,global_,server_uuid,external_ids):
     by=defaultdict(list)
     for k,v in events:
         if k in ("ENV","STATE","END"):continue
-        need(bool(v),"empty event")
+        need(k in {"TRACE","RANGE","ZONE","COUNT","MEMBER","DONE","RAW_SQL","RAW_BIND","REPORT_BUCKET","REPORT_TOTAL"} and bool(v),"unknown/empty query event")
         key=v[0].removesuffix("/A") if k=="TRACE" else v[0]
         need(key in requests,"extra query "+key)
         by[key].append((k,v[1:]))
@@ -136,7 +145,11 @@ def verify_batch(stdout,requests,jvm,global_,server_uuid,external_ids):
                     method="setObject" if q["field"]=="settlement" or storage=="dt" else "setTimestamp" if storage=="ts" else "setLong"
                     want=expected_bound(q,q["start" if pos==1 else "end"])
                     check(x[1]==method and y[2]==method and value(q["field"],storage,x[5])==value(q["field"],storage,y[4])==want,"actual endpoint bind "+key)
+        physical=sorted(pattern[:-1]+i for i in roles["A"][1])
+        reads=read_values.get(key,[])
+        check(sorted(v for m,v in reads if m=="getString")==physical and [v for m,v in reads if m=="getLong"]==[str(roles["A"][2])],"actual ResultSet reads "+key)
         actual[key]=roles
+    need(set(read_values)<=set(requests),"unexpected ResultSet query key")
     # Final Java report is assembled from real query results; verify against the independent calendar,
     # each frozen child, and actual application output. Digest is over sorted physical IDs (including duplicates).
     def digest(ids,prefix):

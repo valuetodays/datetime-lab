@@ -1,25 +1,34 @@
 # EXP-11 order query timezone matrix
 
-状态：第三阶段实现（正向矩阵、APP/精度/连接及实际错误查询专项），**不是正式候选版**。依据[方案](../../docs/experiments/EXP-11-order-time-query-statistics.md)和[独立预期](../../docs/experiments/EXP-11-order-time-query-statistics-expectations.md)。剩余缺项见[覆盖审查](coverage-review.md)。
+状态：第四阶段实施收尾，进入无数据库审查准备；**不是正式候选版**。依据[方案](../../docs/experiments/EXP-11-order-time-query-statistics.md)和[独立预期](../../docs/experiments/EXP-11-order-time-query-statistics-expectations.md)。当前缺项见[覆盖审查](coverage-review.md)。
 
-- model.py：独立正向种子、范围、成员/COUNT、统计桶与DST锚点；APP/PREC纳入矩阵，固定精度用例及额外跨午夜样本。
-- orderquery：隔离Spring Boot/MP查询入口、24条显式查询映射；QuerySeedMapper独立写入及全行映射，QuerySpecialMain实际创建/支付/提交、池连接更换、Mapper/JDBC全行读取、严格拒绝、ceil/floor/round真实查询、污染保护与隔离TS错误查询。
-- QueryReport：Java按日历独立枚举最终报表桶，从实际查询结果组装，包括空桶，输出顺序、COUNT、物理成员摘要、总数与分区关系；Python分别核验每桶及总量。
-- matrix.py：15个基础环境、三存储，5业务区；每组实际SQL种子提交（APP不由CLI代写）、专项独立JVM、正向查询JVM、CLI双会话全行/成员/COUNT、四角色实际桶关系；失败组不删除，正常已完成组可清理本组命名空间。
-- grouping.py：方案B独立UTC CLI，数据库CONVERT_TZ/DATE、GROUP BY、独立成员及总数，完整转换与NULL诊断；BIGINT整数微秒转换；实际地区规则预检，不修改时区表。
-- negatives.py/specials.py：错误时区、闭区间、最后一秒、固定日/月/年长度、单位、错误字段、DST折叠去重、遗漏非空桶、隔离错误结算日期及回滚、实际严格拒绝及量化，45组同数错成员。正式候选前需冻结全部专项/反例逐键清单并独立核对具体覆盖。
-- run.py：预审哈希门槛、逐事件重放、流式哈希、安全清理，仍无candidate入口。单环境Java stdout及全行Trace可能较大，正式候选前需分块/容量审查。
+## 当前下一步（仅准备，不运行MySQL）
 
-## 当前无数据库检查命令（非正式交付）
+在固定VMware Ubuntu、干净main工作树执行：
+
+```bash
+python3 tools/order-query-timezone-matrix/run.py prepare
+```
+
+该入口执行Python自测、独立清单生成及历史源文件差异审查、固定Java/Maven依赖检查、原EXP-10回归测试、EXP-11 Java测试和编译，不启动Docker/MySQL、不写数据库。输出local-reports/EXP-11/prepare-*.zip、ZIP SHA-256、manifest SHA-256、语义键计数及REVIEW_READY或FAIL。即使失败也保留审查归档。请将完整终端输出与ZIP交AI复核，不要自行运行positive-matrix或修改预期。REVIEW_READY仅表示无数据库准备通过，不是冻结授权、实际查询通过或正式验收。
+
+## 实现组成
+
+- model.py/freeze.py：确定性正向种子、范围、成员/COUNT、完整桶、DST锚点、APP/PREC/NEG预期、28种故障注入目标；按JVM/Global逐组枚举语义键并记录数量与SHA-256（不是SQL/Trace事件数）。未实际生成最终冻结文件；待prepare归档和独立审查。
+- orderquery：隔离Spring Boot/MP查询入口、显式映射、真实APP写入/支付及全行、严格精度/连接保护、Java完整报表组装、实际ResultSet读证据核对。
+- matrix.py/grouping.py/specials.py/negatives.py：15环境、45契约、225业务区主路径及独立数据库分组，实际错误路径/同数错成员；组失败保留数据；离线对完整归档的语义变异继续遍历全矩阵。
+- mutate.py：对真实完整通过归档逐个生成28种变异副本，语义变异重新封存，HASH不重封；只读离线复验并核对预定四维，原归档保持不变。ALL_RESULT对同一A查询的45个实际成员输出同时替换，其他路径/读证据保持原值，用于检测同错一致。Consistency当前比较实际规范查询成员/COUNT、B分桶及精度结果，不将仅变更绑定、种子读证据等同于业务结果差异。单独审查这些证据的Correctness。
+- run.py：无数据库准备、预审哈希门槛、流式哈希/逐事件重放、归档及安全清理；单环境Java stdout仍可能较大，变异副本重放可能耗时且占磁盘，正式执行前需容量评估。
+- recover_failed.py：只针对封存失败ZIP的所有权恢复；必须验证ZIP哈希、文件全集和逐文件哈希、runId、容器ID及Compose所有权；外置恢复记录，不改变原ZIP。
+
+## 其他命令（当前不要求执行）
 
 ```bash
 python3 tools/order-query-timezone-matrix/run.py selftest
 python3 tools/order-query-timezone-matrix/run.py manifest --matrix
-mvn -B -ntp -f order-lab/pom.xml -Dtest=QueryContractChecks test
+python3 tools/order-query-timezone-matrix/run.py manifest --matrix --full-json
 ```
 
-manifest摘要提供当前正向及专项设计清单数量和SHA-256，--matrix --full-json可输出对应JSON；不是最终完整冻结manifest。当前不要求用户启动数据库。positive-slice/positive-matrix --sha256 <预审对应清单哈希> 仅在共同确认后使用，成功只SLICE_PASS/POSITIVE_PASS，formalAcceptance=false。verify-slice/verify-matrix <原归档解压目录> 在同一被测HEAD重放；失败保留该组数据库资源，之前完成组可能已清理，失败ZIP及外置cleanup记录不得丢弃。
+positive-matrix/positive-slice --sha256 <共同预审的对应清单哈希> 仍为非正式模式；verify-matrix/verify-slice <原归档解压目录> 只能在同一被测HEAD复验。fault-suite <原完整成功矩阵归档解压目录> 需在独立审查后运行，外置报告不改原归档。recover_failed.py <失败ZIP> --sha256 <原ZIP哈希> 仅适用明确保留且拥有m01的失败运行，不手工清理其他资源。
 
-## 后续
-
-完整逐键预期与故障目标、实际归档变异、独立校验器自测、来源哈希与环境/事务/拒绝证据全面审查、证据容量及失败恢复清理、固定清单审查与冻结，之后才开放正式候选入口。AI沙箱已再次确认Java21、Python3.13.5、无Maven，直接GitHub DNS失败；仓库Python/Java/MySQL均未实际执行。不得以当前代码或切片代替B36～38验收。
+正式candidate入口尚未开放；必须先通过prepare并独立审查清单、修复可能的构建/模型缺陷、确认容量及证据覆盖、冻结具体哈希。AI沙箱Java21、无Maven、GitHub直接DNS失败，未实跑仓库Python/Java/MySQL或28种真实归档变异，不能以编写代码代替实测。

@@ -215,7 +215,7 @@ class Matrix(Engine):
                 self.negative_controls(jvm)
                 self.observe(requests,query=False)
                 # Never clear a group with known evidence/semantic failure. Retain its actual rows for diagnosis.
-                if self.issues or not self.consistency:
+                if self.live and (self.issues or not self.consistency):
                     return {"coverage":False,"correctness":False if self.issues else None,"consistency":False if not self.consistency else None,
                             "counts":dict(self.data["counts"],completedEnvironments=len(self.groups_seen)),"issues":self.issues+["failed group retained "+self.group]}
                 self.clear_group()
