@@ -8,10 +8,10 @@
 | 关联目标 | [OBJ-01-B](../objectives/OBJ-01-B-mysql-persistence.md)，B09～B15 |
 | 前置实验 | [EXP-06](EXP-06-mysql-native-time.md)、[RPT-06](../reports/RPT-06-mysql-native-time.md) |
 | 设计基线 | 40178e47935d17dc568521ad0ddc8e11c3a061e4 |
-| 状态 | 正式方案待用户审核；尚未实现、执行或验收 |
+| 状态 | 方案已确认；首版实现待自测与真实执行，未验收 |
 | 环境 | MySQL 8.4.11、linux/amd64、VMware Ubuntu 24.04.4 LTS |
 
-本文及[独立预期](EXP-07-mysql-field-types-expectations.md)共同定义实验。已确认进入方案编写阶段，待用户审核后再实现。所有预期均为执行前假设，不是观测结论。最终仅验收 B09～B15；通过后 OBJ-01-B 为 15/49，不代表最终 15 组业务矩阵通过。
+本文及[独立预期](EXP-07-mysql-field-types-expectations.md)共同定义实验。用户已确认方案并授权实现；实际执行和验收仍待完成。所有预期均为执行前假设，不是观测结论。最终仅验收 B09～B15；通过后 OBJ-01-B 为 15/49，不代表最终 15 组业务矩阵通过。
 
 ## 2. 目标和范围
 
@@ -161,4 +161,4 @@ NEG-01 同文本 TIMESTAMP 写入时区差；NEG-02 当地 DATETIME 当 UTC；NE
 - [自动初始化](https://dev.mysql.com/doc/refman/8.4/en/timestamp-initialization.html)
 - [MySQL 8.4 错误码](https://dev.mysql.com/doc/mysql-errors/8.4/en/server-error-reference.html)
 
-下一步用户审核本方案及独立预期；AI 再实现专属清单、SQL、自动化、自测并提交；用户在 VMware 执行并提供证据；AI 独立验收及报告。现在无需执行命令。
+用户已确认方案，首版专属清单、SQL、自动化、自测已交付。下一步用户在 VMware 执行入口并提供证据；AI 独立验收及报告。AI 沙箱 GitHub DNS 不可用，尚未实跑 Python 自测；运行入口会先执行自测。具体命令见 [工具说明](../../tools/mysql-field-type-matrix/README.md)。

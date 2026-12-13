@@ -54,3 +54,6 @@ class ReferenceTests(unittest.TestCase):
         class Session:
             seq=0;id=42;name="s";driver=Fake()
         self.assertEqual(diagnostic(Session(),"INSERT X"),([], [("Warning",1264,"Out of range")], []))
+
+    def test_ny_cross_year(self):
+        self.assertEqual(pair("P02",1798738200,"+08:00","America/New_York")[3],"1798785000.000000")

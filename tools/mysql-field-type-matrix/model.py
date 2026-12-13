@@ -27,8 +27,9 @@ def load():
 def offset(z, epoch):
     if z == "America/New_York":
         d = ORIGIN + timedelta(seconds=epoch)
-        need(d.year == 2026, "outside fixed NY reference")
-        return -14400 if datetime(2026,3,8,7) <= d < datetime(2026,11,1,6) else -18000
+        need(d.year in (2026, 2027), "outside fixed NY reference")
+        start,end = (datetime(2026,3,8,7),datetime(2026,11,1,6)) if d.year==2026 else (datetime(2027,3,14,7),datetime(2027,11,7,6))
+        return -14400 if start <= d < end else -18000
     return {"UTC":0,"Asia/Shanghai":28800,"+00:00":0,"+08:00":28800,"-05:00":-18000,"+05:30":19800}[z]
 
 def effective(session, system, global_):
@@ -106,7 +107,7 @@ def precision(t,text,w,r,truncate):
 class Checks:
     def __init__(self):
         self.issues=[]; self.seen=set(); self.expected=set(); self.buckets={}
-        self.counts=Counter(); self.structural=[]; self.controls={}
+        self.counts=Counter(); self.structural=[]; self.controls={}; self.actual={}
     def issue(self, msg):
         self.issues.append(msg)
     def check(self,key,actual,expected,stable=()):
@@ -114,6 +115,7 @@ class Checks:
         if key in self.seen:
             self.structural.append("duplicate "+str(key))
         self.seen.add(key)
+        self.actual[key]=actual
         if actual!=expected:
             self.issue(f"{key}: expected {expected!r}, actual {actual!r}")
         for i in stable:

@@ -87,6 +87,8 @@ class Experiment(Base):
             if err or not warn or any(x[0]!="Warning" or x[1] not in allowed or not x[2] for x in warn):
                 self.checks.issue(f"{key}: expected adjustment warning, actual {err}/{warn}")
         if kind!="O": self.checks.counts["insertAttempts"]+=1
+        if kind in ("OK","W") and not err: self.checks.counts["successfulInserts"]+=1
+        if kind=="E" and err: self.checks.counts["rejectedInserts"]+=1
         return err,warn
     def read(self,s,table,tag,expected,extra=True,stable=(),count=True):
         if not expected:return
@@ -222,7 +224,8 @@ class Experiment(Base):
                 lines,_,_=rd.query(f"SELECT v FROM exp07_{table} WHERE id="+q(key))
                 if k=="O": self.checks.controls[key]={"errors":err,"warnings":warn,"rows":lines}
                 elif lines!=([] if k=="E" else [b["value"]]):self.checks.issue(f"{key}: boundary stored rows {lines}")
-                if k in ("OK","W") and t.startswith("TIMESTAMP") and not b["value"].startswith("0000"):
+                self.checks.actual[("boundary",key)]={"errors":err,"warnings":warn,"rows":lines}
+                if k in ("OK","W") and lines and t.startswith("TIMESTAMP") and not b["value"].startswith("0000"):
                     row,_=rd.row(f"SELECT CAST(UNIX_TIMESTAMP(v) AS DECIMAL(20,6)) FROM exp07_{table} WHERE id="+q(key))
                     if row!=[decimal_epoch(us(b["value"]))]:self.checks.issue(f"{key}: boundary epoch {row}")
             self.checks.counts["boundaries"]+=1
@@ -254,23 +257,46 @@ class Experiment(Base):
             if instance=="m01":
                 self.named(); self.precisions(); self.boundaries(); self.functions07()
             self.command(["docker","logs","datetime-lab-"+instance])
-        expected={"groups":12,"writes":2090,"reads":11984,"boundaries":73,"functions":14,"invalidFsp":3,"dstObserve":2}
+        expected={"groups":12,"writes":2090,"reads":11984,"boundaries":73,"functions":14,"invalidFsp":3,"dstObserve":2,"insertAttempts":2154,"successfulInserts":2126,"rejectedInserts":28}
         for k,v in expected.items():
             if self.checks.counts[k]!=v:self.checks.structural.append(f"{k}: expected {v}, actual {self.checks.counts[k]}")
         report=self.checks.report()
-        # NEG-01..10 are anchored by formal rows and fixed reference calculations; an incorrect
-        # contributing row already fails correctness. Explicitly enumerate the reference differences.
+        # Use the actual recorded row values, never just the expected model.
+        a=self.checks.actual
+        def get(table,tag,key):
+            return a.get((table,tag,key),[])
+        def neg_check(fn):
+            try:return bool(fn())
+            except (KeyError,IndexError,ValueError,TypeError):return False
         e=1798738200
-        neg=[pair("P01",e,"+08:00","+00:00")[2]==decimal_epoch((e-28800)*M),
-             us(pair("P02",e,"+08:00","+00:00")[0])==(e+28800)*M,
-             pair("P01",e,"+08:00","+08:00")[0]==pair("P01",e,"+08:00","+08:00")[1] and pair("P01",e,"+08:00","+00:00")[0]!=pair("P01",e,"+08:00","+00:00")[1],
-             pair("F02",e,"+08:00","+00:00")[2]!=pair("F01",e,"+08:00","+00:00")[2],
-             pair("P03",e,"+08:00","+00:00")[0]!=dt(e*M),
-             int(self.fixture["integers"][3])*M!=int(self.fixture["integers"][3])*1000,
-             precision("dt","2026-12-31 23:59:59.999999","UTC","UTC",False)[3][:10]!=precision("dt","2026-12-31 23:59:59.999999","UTC","UTC",True)[3][:10],
-             int(self.fixture["integers"][7])==2147483648,
-             time_us(self.fixture["times"][4])>86400*M and time_us(self.fixture["times"][5])<0,
-             local(e*M,"UTC")[:10]!=local(e*M,"+08:00")[:10]]
+        p1=get("pair","M01-R2","M01-S3-P01-T1")
+        p2=get("pair","M01-R2","M01-S3-P02-T1")
+        p3=get("pair","M01-R2","M01-S3-P03-T1")
+        same=get("pair","M01-R3","M01-S3-P01-T1")
+        f1=get("default","m01-fixed-R2","m01-S3-F01")
+        f2=get("default","m01-fixed-R2","m01-S3-F02")
+        bi=get("bigint","M01-R2","M01-S2-bigint-3")
+        micro=get("bigint","M01-R2","M01-S2-bigint-4")
+        future=get("bigint","M01-R2","M01-S2-bigint-7")
+        round_=get("precision_dt","precision-+00:00-SM01-+00:00","prec-+00:00-SM01-dt-8")
+        trunc=get("precision_dt","precision-+00:00-SM02-+00:00","prec-+00:00-SM02-dt-8")
+        duration=get("time","M01-R2","M01-S2-time-4")
+        negative=get("time","M01-R2","M01-S2-time-5")
+        business=get("business_date","business-R2","business-S2")
+        rejection=a.get(("boundary","BS02-TIMESTAMP0-2"),{})
+        predicates=[
+            lambda:p1[2]==decimal_epoch((e-28800)*M),
+            lambda:us(p2[0])==(e+28800)*M,
+            lambda:same[0]==same[1] and p1[0]!=p1[1],
+            lambda:f2[2]==decimal_epoch((e-28800)*M) and f1[2]==decimal_epoch(e*M),
+            lambda:p3[0]=="2027-01-01 01:30:00",
+            lambda:int(bi[0])*1000==1798738200123000 and int(bi[0])*M!=1798738200123000 and int(micro[0])==1798738200123456,
+            lambda:round_[3]=="2027-01-01 00:00:00.000" and trunc[3]=="2026-12-31 23:59:59.999",
+            lambda:bool(rejection["errors"]) and not rejection["rows"] and int(future[0])==2147483648,
+            lambda:time_us(duration[0])>86400*M and time_us(negative[0])<0,
+            lambda:business==["2027-01-01","2026-12-31"],
+        ]
+        neg=[neg_check(fn) for fn in predicates]
         report["negativeReference"]={f"NEG-{i+1:02d}":bool(v) for i,v in enumerate(neg)}
         report["observations"]=self.checks.controls
         if not all(neg):report["correctness"]=False
