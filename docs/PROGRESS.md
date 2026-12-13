@@ -27,6 +27,7 @@
 | [EXP-08](experiments/EXP-08-jdbc-native-time.md) | B16～B24 | jdbc-lab | 已验收 | [RPT-08](reports/RPT-08-jdbc-native-time.md)：7457键、15环境、12 NEG、13注入 |
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
 | [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab | 已验收 | [RPT-10](reports/RPT-10-order-time-persistence.md) |
+| [EXP-11](experiments/EXP-11-order-time-query-statistics.md) | B36～B38 | order-lab | 正式方案/独立预期待审阅，未实施 | [独立预期](experiments/EXP-11-order-time-query-statistics-expectations.md)，无运行证据 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -89,9 +90,11 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 2026-12-13 用户确认D01～D06：EXP-10 B32～35、EXP-11 B36～38、EXP-12 B39～40、EXP-13 B41～42、EXP-14 B43～49；独立order-lab、三存储契约TS6/UTC DT6/BIGINT微秒、15环境×3契约=45组、继承原订单业务规则。已编写[正式方案设计稿](experiments/EXP-10-order-time-persistence.md)及[独立预期](experiments/EXP-10-order-time-persistence-expectations.md)，用户已确认正式方案及独立预期（严格微秒契约、11核心场景、专项及验收标准），现已新增 order-lab、tools/order-timezone-matrix，固定1551检查点（1035核心、225精度、36 DST、99 seed、119 NEG、36量化、1 pool），17类归档变异及独立重放。候选入口 python3 tools/order-timezone-matrix/run.py candidate。见[覆盖审查](../tools/order-timezone-matrix/coverage-review.md)。AI环境缺Maven、GitHub网络不可达，未运行同源Python/Java/MySQL；首次真实执行 69a3e8db0d48e6f5c6743e737b6776d5bb78c342，ZIP 20261213T112302Z-5cca0136.zip，CANDIDATE_PASS，19 Python/5 Java、17注入、cleanup OK。AI独立核对ZIP及74原始哈希、161输入前后映射、1551检查点、3102双CLI观察和全部核心值，详见[首轮证据审查](../tools/order-timezone-matrix/candidate-run-01.md)。原方案尚缺实际MappedStatement/BoundSql、纽约offset、runId物理键三项直接证据；已补齐候选实现（3230 MAP、36 DST、run前缀、2新增归档注入），原清单和业务预期不变。第二次真实执行 bc9e33363df4eee416bc6d10e84ae613ad827b0d，归档20261213T113838Z-9758fbd2.zip，22 Python/5 Java通过，1551键、3230 MAP、36 DST齐全，但1055条DATE参数Handler断言失败（UnknownTypeHandler），未执行19注入，资源保留。AI已核对ZIP/74原始哈希及MAP、DST、run前缀；修正9处XML显式LocalDate/Handler，新增无DB映射测试，Java方法数6，详见[失败证据审查](../tools/order-timezone-matrix/candidate-run-02.md)。用户真实恢复清理OK（终端记录），第三轮被测 796685184ac8948442d35ee8d01b3b57d6ef1e22，ZIP 20261213T114734Z-76107b20.zip，CANDIDATE_PASS、cleanup OK。AI独立重算ZIP及75封存文件哈希、核对166输入前后映射、独立复算1551键/1515组APP与JDBC/3102双CLI观察/36量化、3230 MAP（1055 DATE参数全部显式Handler）、36 DST，19类归档变异记录符合预期，22 Python/6 Java通过。13 AC全部满足，B32～35正式通过，累计35/49（71.43%），详见[RPT-10](reports/RPT-10-order-time-persistence.md)。未在AI环境同源重放；限制见报告。
 
-## 5.4 当前阶段：EXP-11 方案设计待讨论
+## 5.4 当前阶段：EXP-11 正式方案及独立预期设计稿待审阅
 
-下一步仅 B36～38（数据库时间范围查询、业务日期查询、统计周期），先读取目标原文、RPT-10和既有方案，讨论查询契约、区间边界、业务区/DST及独立预期；用户确认后再实现。B39～49留EXP-12～14；不重跑已验收历史实验，不提前制定最终生产规范。
+2026-12-13 用户确认研究决策：C01指定报表时区事件统计、C02订单自身业务结算日期统计；创建/支付/结算三指标，created/paid/expired三字段范围查询；左闭右开、月按日/年按月、完整桶补零；应用计算边界为正式主路径，MySQL当地时间GROUP BY为独立比较；严格微秒查询边界、纳秒ceil补充；5 JVM×3 Global×3存储×5业务区=225覆盖组合（15独立基础环境），NY/London各自DST；独立SQL种子及补充应用样本、物理值/成员/COUNT三层正确性、CLI/JDBC/Mapper独立核对、同数错成员与45组同错一致反例。详见[正式方案](experiments/EXP-11-order-time-query-statistics.md)与[独立预期](experiments/EXP-11-order-time-query-statistics-expectations.md)，16项拟验收标准。
+
+当前仅文档设计阶段，具体种子生成规则、固定时区锚点、查询与桶预期已写入设计稿；机器manifest、完整键数量、源代码、运行证据和RPT-11均未产生。用户审阅并确认文档后才新增查询入口、Mapper、独立DDL和tools/order-query-timezone-matrix；实施阶段生成完整清单并独立审查、冻结哈希后再安排真实执行。原EXP-10代码/工具/manifest不改；历史归档以原被测HEAD复验。方案B若需额外MySQL时区表初始化先共同确认，不静默改变基线。当前仍35/49，B36～38待验收；B39～49留EXP-12～14。不重跑已验收历史实验，不提前制定最终生产规范。
 
 ## 6. 重要历史代码及报告提交
 
@@ -128,6 +131,6 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际HEAD、README、AGENTS、PROGRESS、OBJ-01-B、RPT-05～10及EXP-10方案。A01～34与B01～35已验收；D01～06已确认，下一阶段EXP-11仅B36～38，先讨论方案与独立预期，用户确认后再实现。不重做已验收实验，不提前验收B39～49或制定最终规范。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际HEAD、README、AGENTS、PROGRESS、OBJ-01-B、RPT-05～10及EXP-11正式方案/独立预期。A01～34与B01～35已验收，EXP-11仅B36～38，研究决策已确认，设计稿待用户审阅；确认后再实施及冻结清单。未验收B36～49，不重做已验收实验，不提前制定最终规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
