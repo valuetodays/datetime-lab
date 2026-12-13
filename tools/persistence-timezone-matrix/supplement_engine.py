@@ -61,6 +61,7 @@ class Supplement(Scenario):
         need(set(t)=={k+"-"+op for k in rows for op in ("W","R")},"calendar trace keys")
         for key,input_,result in d["SUP_CAL"]:
             expected=iso(dt(key[-2:]));self.check(input_==result==expected,"Calendar roundtrip "+key)
+            self.groups[("calendar-read",key[-2:])].add(result)
             w=self.trace(t,key+"-W","setTimestamp");r=self.trace(t,key+"-R","getTimestamp",True)
             self.check(any(v[0]=="BIND" and v[1]=="setTimestamp" and v[7]=="UTC" for v in w),"explicit write Calendar")
             self.check(any(v[0]=="READ" and v[1]=="getTimestamp" and v[7]=="UTC" for v in r),"explicit read Calendar")
@@ -74,6 +75,7 @@ class Supplement(Scenario):
         keys=list(expected_rows(b));need([v[0] for v in d["SUP_REP_VALUE"]]==keys and set(t)=={k+"-"+op for k in keys for op in ("W","R")},"representative trace coverage")
         for key,actual in d["SUP_REP_VALUE"]:
             self.check(actual==iso(dt(key[-2:])),"representative readback "+key)
+            self.groups[("representative-read",key[-2:])].add(actual)
             self.trace(t,key+"-W","setTimestamp");self.trace(t,key+"-R","getTimestamp",True)
         self.counts["representative"]+=len(keys)
     def mp(self,d,t,b):
@@ -84,6 +86,7 @@ class Supplement(Scenario):
             need(set(d)=={"SUP_STATE","SUP_END_STATE","SUP_GLOBAL_HANDLER","SUP_GLOBAL_VALUE"},"global registration events")
             self.check(d["SUP_GLOBAL_HANDLER"]==[[PKG+"Handlers$EpochMillis"]*2],"MP global handler")
             self.check(d["SUP_GLOBAL_VALUE"]==[[p+"-global",T],[p+"-seed",U]],"MP global reads")
+            for key,value in d["SUP_GLOBAL_VALUE"]:self.groups[("global",key.rsplit("-",1)[1])].add(value)
             need(set(t)=={"global-W","global-R","global-seed"},"MP global trace keys")
             w=self.trace(t,"global-W","setLong",col="v")
             self.check(any(v[0]=="BIND" and v[1]=="setLong" and v[5]=="1798738200000" and v[6]=="BIGINT" for v in w),"global millis bind")
@@ -93,6 +96,7 @@ class Supplement(Scenario):
             need(set(d)=={"SUP_STATE","SUP_END_STATE","SUP_DB_CLOCK","SUP_FILL","SUP_DEFAULT_VALUE"},"same-table event types")
             self.check(d["SUP_DB_CLOCK"]==[["1798738260"]] and d["SUP_FILL"]==[["before","<NULL>","<NULL>"],["after",T,"2027-01-01T01:30:00.000000000"]],"fixed DB/app clock")
             self.check(d["SUP_DEFAULT_VALUE"]==[[p+"-omit",U,"2026-12-31T17:31:00.000000000"],[p+"-fill",T,"2027-01-01T01:30:00.000000000"],[p+"-null","<NULL>","<NULL>"]],"same-table values")
+            for key,value,local in d["SUP_DEFAULT_VALUE"]:self.groups[("same-table",key.rsplit("-",1)[1])].add((value,local))
             need(set(t)=={k+"-"+op for k in ("omit","fill","null") for op in ("W","R")},"same-table trace keys")
             for k in ("omit","fill","null"):
                 rows=t[k+"-W"];q=[v[1].lower() for v in rows if v[0]=="SQL"]
@@ -179,6 +183,7 @@ class Supplement(Scenario):
                         c={"K1":b["global_"],"K2":b["jvm"],"K3":"UTC"}[k]
                         if col=="ts6":self.check(ts==x.astimezone(zone(z)).strftime("%Y-%m-%d %H:%M:%S")+".000000" and local=="NULL" and Decimal(epoch)==rows[key],"representative TS "+key)
                         else:self.check(ts=="NULL" and epoch=="NULL" and local==x.astimezone(zone(c)).strftime("%Y-%m-%d %H:%M:%S")+".000000","representative DT "+key)
+                        self.groups[("representative-storage",b["prefix"],k,col,sample,z)].add(ts if col=="ts6" else local)
                         self.counts["cli"]+=1
                     need(seen==set(rows),"representative CLI missing rows")
             return

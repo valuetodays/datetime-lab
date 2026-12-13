@@ -1,6 +1,6 @@
 # EXP-09 persistence timezone matrix — execution candidate
 
-**已交付首次真实环境执行候选版，不是正式验收结果。** 参见 [实验方案](../../docs/experiments/EXP-09-persistence-framework-time.md)、[独立预期](../../docs/experiments/EXP-09-persistence-framework-time-expectations.md) 和[覆盖审查](coverage-review.md)。
+**首次候选版已真实通过；补充执行版已交付，正式验收仍待真实运行与复核。** 参见 [实验方案](../../docs/experiments/EXP-09-persistence-framework-time.md)、[独立预期](../../docs/experiments/EXP-09-persistence-framework-time-expectations.md) 和[覆盖审查](coverage-review.md)。
 
 三个模块及 G01～G10 主路径已经接入同一执行器：MyBatis 默认/自定义 Handler、独立 JDBC 种子普查、MP CRUD/Wrapper/XML、应用/数据库时间、连接池配置及物理重建、跨环境矩阵、反面对照和归档注入。当前候选版仍有覆盖审查列出的正式缺项，未实测，不能据此验收 B25～31。
 
@@ -30,3 +30,17 @@ python3 tools/persistence-timezone-matrix/run.py verify local-reports/EXP-09/<ru
 ```
 
 返回 CANDIDATE_PASS 仅表明当前实现的四维判定和20类注入通过；返回 FAIL 保留原始证据。本环境没有 Maven/依赖下载网络，AI 未实际编译、执行 Python 自测、数据库或归档注入，不声称运行通过。正式验收仍需完成[覆盖审查](coverage-review.md)中的缺项、真实运行与独立复核。
+
+## EXP-09 补充执行及同提交回归
+
+先阅读 [候选版运行审查](candidate-run-01.md) 与 [补充预期](supplement-expectations.md)。原候选归档 20261213T071337Z-36d65c76.zip 对应 aa92493，保留不改。
+
+在原 VM、干净工作树执行：
+
+```bash
+git pull --ff-only origin main
+git rev-parse HEAD
+python3 tools/persistence-timezone-matrix/supplement_run.py && python3 tools/persistence-timezone-matrix/run.py
+```
+
+第一段仅执行补充专项，输出 SUPPLEMENT_PASS 或 FAIL。仅第一段退出码为0（包括成功清理）才执行第二段；第二段同一提交回归候选核心并输出 CANDIDATE_PASS 或 FAIL。分别上传 ZIP、完整终端、cleanup JSON（如有）。失败时保留本次实验资源，不手动删除或改预期。补充版离线验证：`python3 tools/persistence-timezone-matrix/supplement_run.py verify <archive-directory>`，须原被测 HEAD 与干净工作树。没有实际运行前不宣称通过；不自动提升 B25～31。

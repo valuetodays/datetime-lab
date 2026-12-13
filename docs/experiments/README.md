@@ -10,4 +10,4 @@
 | EXP-06 | [MySQL 原生时间机制](EXP-06-mysql-native-time.md) | OBJ-01-B / B01～B08 | 已验收，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md) |
 | EXP-07 | [MySQL 原生字段类型与时间语义](EXP-07-mysql-field-types.md)（[独立预期](EXP-07-mysql-field-types-expectations.md)） | OBJ-01-B / B09～B15 | 已验收，详见 [RPT-07](../reports/RPT-07-mysql-field-types.md) |
 | EXP-08 | [JDBC 驱动原生时间机制及时间类型映射](EXP-08-jdbc-native-time.md)（[独立预期](EXP-08-jdbc-native-time-expectations.md)） | OBJ-01-B / B16～B24 | 已验收，详见 [RPT-08](../reports/RPT-08-jdbc-native-time.md) |
-| EXP-09 | [持久化框架时间处理机制及连接池时区一致性](EXP-09-persistence-framework-time.md)（[独立预期](EXP-09-persistence-framework-time-expectations.md)） | OBJ-01-B / B25～B31 | 首次候选版真实通过（[运行证据审查](../../tools/persistence-timezone-matrix/candidate-run-01.md)）；正式缺项保留 |
+| EXP-09 | [持久化框架时间处理机制及连接池时区一致性](EXP-09-persistence-framework-time.md)（[独立预期](EXP-09-persistence-framework-time-expectations.md)） | OBJ-01-B / B25～B31 | 首次候选版真实通过（[运行证据审查](../../tools/persistence-timezone-matrix/candidate-run-01.md)）；补充版已交付待执行，正式验收待复核 |
