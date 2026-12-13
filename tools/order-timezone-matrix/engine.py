@@ -69,13 +69,16 @@ class Engine(Scenario):
                     need([x.split("\t") for x in cols]==want,"DDL metadata "+table+" "+str(cols))
                     row,_=r.row("SELECT ENGINE FROM information_schema.tables WHERE table_schema='datetime_lab' AND table_name="+sql_quote(table))
                     need(row==["InnoDB"],"engine")
+                    pk,_=r.row("SELECT COLUMN_NAME FROM information_schema.key_column_usage WHERE TABLE_SCHEMA='datetime_lab' AND TABLE_NAME="+sql_quote(table)+" AND CONSTRAINT_NAME='PRIMARY'")
+                    need(pk==["id" if q else "order_id"],"primary key")
     def statecheck(self,r,role,state,config):
-        need(len(state)==14 and state[0].isdigit() and int(state[0])>0,"STATE identity")
+        need(len(state)==16 and state[0].isdigit() and int(state[0])>0,"STATE identity")
         need(state[1]==self.uuid and state[2]==r["g"] and state[4]==self.system_value and state[6]=="lab_exp10@%","actual state "+r["key"]+" "+str(state))
         want=SQL_MODE|({"TIME_TRUNCATE_FRACTIONAL"} if r["action"]=="QUANT_TRUNC" and role=="W" else set())
         need(set(state[5].split(","))==want,"SQL Mode mismatch")
-        need("26.10.0" in state[11] and state[12]=="8.4.11" and state[13]=="false","driver/server/protocol mismatch")
-        if config=="BAD" and role in ("W","A"):
+        need("26.10.0" in state[11] and state[12]=="8.4.11" and state[13]=="false" and state[14]=="true","driver/server/protocol/fraction mismatch")
+        need(state[15]==("true" if role=="J" else "false"),"actual autocommit mismatch "+r["key"])
+        if config=="BAD" and role in ("W","A","BAD0","BAD_CHECK"):
             need(state[3]==r["g"] and state[7]==r["j"] and state[8:11]==["LOCAL","false","true"],"bad-config control state mismatch")
         elif role in ("P1","P_CHECK"):
             need(state[3]=="-05:00" and state[7] in UTC and state[8:11]==["UTC","true","true"],"polluted state mismatch")
@@ -98,8 +101,9 @@ class Engine(Scenario):
             if ok and action in CREATE_ACTIONS:expected_ops.append("INSERT")
             if ok and action in PAY_ACTIONS:expected_ops.append("UPDATE")
         actual_ops=[sql.strip().split()[0].upper() for sql,_ in groups]
+        need(len(actual_ops)>=len(expected_ops),"missing actual SQL evidence "+r["key"]+"/"+role)
         self.check(actual_ops==expected_ops,"actual SQL operation sequence "+r["key"]+"/"+role+" "+str(actual_ops))
-        self.check(("commit" if role=="A" or ok else "rollback") in tx,"missing actual delegate commit/rollback "+r["key"]+"/"+role)
+        need(("commit" if role=="A" or ok else "rollback") in tx,"missing actual delegate commit/rollback "+r["key"]+"/"+role)
         for sql,items in groups:
             compact=" ".join(sql.lower().split());op=compact.split()[0]
             self.check("exp10_order_"+r["s"] in compact,"SQL table "+r["key"])
@@ -109,6 +113,7 @@ class Engine(Scenario):
                 self.check("set "+want+" where order_id=?" in compact,"UPDATE columns "+r["key"])
             if op=="select":self.check("order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone" in compact and "where order_id=?" in compact,"SELECT columns "+r["key"])
             ex=[x for x in items if x[0]=="EXEC"]
+            need(len(ex)==1,"missing/duplicate delegate execution "+r["key"])
             self.check(len(ex)==1 and ex[0][2]=="com.mysql.cj.jdbc.ClientPreparedStatement" and ex[0][3]=="-","actual protocol/warning "+r["key"])
             binds=[x for x in items if x[0]=="BIND"]
             if op=="select":
@@ -119,13 +124,34 @@ class Engine(Scenario):
                 self.check(any(x[1]=="next" for x in reads),"no actual ResultSet iteration "+r["key"])
                 if any(x[1]=="next" and x[5]=="true" for x in reads):
                     for col in ("created_at","expired_at","paid_at"):
-                        self.check(any(x[1]==getter and x[3].lower()==col for x in reads),"getter "+col+" "+r["key"])
+                        found=[x for x in reads if x[1]==getter and x[3].lower()==col]
+                        need(bool(found),"missing getter "+col+" "+r["key"])
+                        if r["s"]=="dt":self.check(any(x[7]=="java.time.LocalDateTime" for x in found),"typed DT getter "+r["key"])
+                        if r["s"]=="us":self.check(any(x[1]=="wasNull" for x in reads),"wasNull evidence "+r["key"])
+                    self.check(any(x[1]=="getObject" and x[3].lower()=="settlement_date" and x[7]=="java.time.LocalDate" for x in reads),"typed DATE getter "+r["key"])
             elif op in ("insert","update"):
                 cols=[2,3] if op=="insert" else [1,2] if action=="BAD_UPDATE" else [1]
                 want={"ts":("setTimestamp","TIMESTAMP"),"dt":("setObject","DATETIME"),"us":("setLong","BIGINT")}[r["s"]]
                 for index in cols:
                     b=[x for x in binds if x[3]==str(index)]
                     self.check(len(b)==1 and (b[0][1],b[0][6])==want,"actual time binding "+r["key"]+" "+str(index))
+                expected_row=expected(r,app=(bool(r.get("badConfig"))))
+                # SHIFT intentionally encodes the wrong instant, UNIT encodes the wrong unit.
+                val_by_index={2:expected_row[1],3:expected_row[2],4:expected_row[3]} if op=="insert" else {1:expected_row[1],2:expected_row[3]} if action=="BAD_UPDATE" else {1:expected_row[3]}
+                for index,v in val_by_index.items():
+                    b=[x for x in binds if x[3]==str(index)]
+                    need(len(b)==1,"missing time parameter "+r["key"])
+                    x=b[0]
+                    if v==N:self.check(x[1]=="setNull" and x[6]=="NULL","NULL binding "+r["key"])
+                    else:
+                        actual=int(x[5]) if r["s"]=="us" else us(x[5]+"Z" if r["s"]=="dt" else x[5])
+                        self.check(actual==v,"time parameter value "+r["key"])
+                date_index=5 if op=="insert" else 3 if action=="BAD_UPDATE" else 2
+                b=[x for x in binds if x[3]==str(date_index)]
+                need(len(b)==1,"missing date parameter "+r["key"])
+                self.check((b[0][1]=="setNull" and b[0][6]=="NULL") if expected_row[4]==N else (b[0][1]=="setObject" and b[0][5]==expected_row[4] and b[0][6]=="DATE"),"DATE parameter value "+r["key"])
+                id_index=1 if op=="insert" else 4 if action=="BAD_UPDATE" else 3
+                self.check(any(x[3]==str(id_index) and x[1]=="setString" and x[5]==r["id"] for x in binds),"DML id binding "+r["key"])
                 self.check(len(binds)==(6 if op=="insert" else 4 if action=="BAD_UPDATE" else 3),"DML parameter count "+r["key"])
     def verify_batch(self,j,g,config,rows,events):
         need(events and events[0][0]=="ENV" and events[-1]==("END",[str(len(rows))]),"batch boundaries")
@@ -134,6 +160,7 @@ class Engine(Scenario):
         classes=[v for k,v in events if k=="CLASS"]
         artifacts=("spring-boot-3.5.16.jar","mybatis-plus-core-3.5.19.jar","mybatis-3.5.19.jar","mybatis-spring-3.0.6.jar","HikariCP-6.3.3.jar","mysql-connector-j-26.10.0.jar","protobuf-java-4.36.1.jar")
         need(len(classes)==len(artifacts) and all(any(v[1].endswith("/"+a) for v in classes) for a in artifacts),"actual class origins")
+        need([v[0] for k,v in events if k in ("OP","QUANT")]==[r["key"] for r in rows],"checkpoint operation order")
         by=defaultdict(list)
         keys={r["key"] for r in rows}
         for k,v in events[1:-1]:
@@ -156,6 +183,7 @@ class Engine(Scenario):
                     role=v[1];need(role not in states,"duplicate state "+key);states[role]=v[2:];self.statecheck(r,role,v[2:],config)
             expected_roles={"W","J"} if r.get("quant") else {"W","A","J"}
             if r["action"]=="RECOVER":expected_roles|={"P0","P1","P_CHECK","P2"}
+            if r.get("badConfig"):expected_roles|={"BAD0","BAD_CHECK"}
             need(set(states)==expected_roles,"role coverage "+key)
             identities=[states[role][0] for role in expected_roles if role in {"W","A","J"}]
             need(len(identities)==len(set(identities)),"reader not physically independent "+key)
@@ -164,7 +192,13 @@ class Engine(Scenario):
             idx=lambda event:next(i for i,(k,_) in enumerate(ev) if k==event)
             need(idx("TX")<idx("QUANT" if r.get("quant") else "APP"),"read before commit "+key)
             if r.get("quant"):
-                self.check(us(one("QUANT")[0])==us(r["quant"]),"quantized value "+key)
+                actual_us=us(one("QUANT")[0])
+                self.check(actual_us==us(r["quant"]),"quantized value "+key)
+                boundary=us("2026-12-31T18:00:00Z" if "Q02" in r["scenario"] else "2026-12-31T16:00:00Z")
+                self.check((actual_us==boundary)==(r["action"]=="QUANT_ROUND"),"quantized business boundary "+key)
+                if "Q03" in r["scenario"]:
+                    self.check(instant(iso(actual_us)).astimezone(zone("Asia/Shanghai")).date().isoformat()==("2027-01-01" if r["action"]=="QUANT_ROUND" else "2026-12-31"),"quantized settlement date "+key)
+                if r["action"]=="QUANT_ROUND":self.counts["quantChanged"]+=1
                 mode=one("QUANT_MODE");want=SQL_MODE|({"TIME_TRUNCATE_FRACTIONAL"} if r["action"]=="QUANT_TRUNC" else set())
                 self.check(mode[0]==r["action"] and set(mode[1].split(","))==want and mode[2]==r["c"],"actual cached mode/input "+key)
                 bind=one("QUANT_BIND");self.check(bind==[{"ts":"setTimestamp","dt":"setObject","us":"setLong"}[r["s"]],{"ts":"TIMESTAMP","dt":"DATETIME","us":"BIGINT"}[r["s"]],"com.mysql.cj.jdbc.ClientPreparedStatement","1"],"quant binding "+key)
@@ -172,7 +206,8 @@ class Engine(Scenario):
             allowed={"STATE","TX","OP","APP","JDBC","TRACE"}
             if r["outcome"]!="OK":allowed.add("REJECT")
             if r["action"]=="BAD_NULL":allowed.add("BAD_NULL")
-            if r["action"]=="RECOVER":allowed|={"PROTECT","RECOVERY"}
+            if r["action"]=="RECOVER":allowed|={"PROTECT","RECOVERY","PROTECT_CLI"}
+            if r.get("badConfig"):allowed|={"BAD_PROTECT","PROTECT_CLI"}
             need(all(k in allowed for k,_ in ev),"unexpected event "+key)
             op=one("OP")
             count=int(r["outcome"]=="OK" and r["action"] in CREATE_ACTIONS|PAY_ACTIONS)
@@ -195,11 +230,24 @@ class Engine(Scenario):
                 for role,value in (("APP",actual_a),("JDBC",actual_j)):
                     self.equal[r["scenario"],r["stage"],role].add(tuple(value[1:]))
                 self.counts["core"]+=1;self.counts["expiryAssertions"]+=3
+            if r.get("negative") and r["action"]!="BAD_NULL":
+                clean={k:v for k,v in r.items() if k not in ("shift","unit","badDate","badCreate")}
+                self.check(actual_j!=expected(clean),"negative did not violate correct business contract "+key)
+                if r.get("shift"):self.check(actual_a==expected(clean),"same-error roundtrip control "+key)
+                self.counts["negativeDetected"]+=1
             if r["scenario"]=="NEG10" and r["stage"]=="F":
                 self.neg10.add(tuple(actual_j[1:]))
                 self.check(actual_j[4]=="2026-12-31" and ea[4]=="2026-12-31" and app[0]=="INVALID_SETTLEMENT","all-wrong negative not detected")
                 self.counts["neg10"]+=1
             if r["action"]=="BAD_NULL":self.check(one("BAD_NULL")==["0","true","1970-01-01T00:00:00Z","true"],"NULL/zero control")
+            if r["action"]=="RECOVER" or r.get("badConfig"):
+                cli=one("PROTECT_CLI")
+                need(len(cli)==3 and cli[1]=="0" and "docker exec -i -e MYSQL_PWD datetime-lab-m01 mysql" in cli[0],"independent protection CLI evidence")
+                clirow=cli[2].split("\t")
+                old=states["P0"][0] if r["action"]=="RECOVER" else states["BAD0"][0]
+                need(len(clirow)==5 and clirow[0].isdigit() and clirow[0]!=old and clirow[1:]==["+00:00",r["g"],self.uuid,"0"],"independent pre-recovery absence proof")
+                if r.get("badConfig"):
+                    need(states["BAD_CHECK"][0]==old and one("BAD_PROTECT")==["REFUSED",old],"bad-config guard")
             if r["action"]=="RECOVER":
                 old=states["P0"][0];new=states["P2"][0]
                 need(states["P1"][0]==states["P_CHECK"][0]==old and old!=new and states["W"][0]==new,"pool physical identity")
@@ -266,7 +314,7 @@ class Engine(Scenario):
                     self.check(set(data)==self.actual_ids[s,q] and len(data)==len(set(data)),"unexpected final table rows "+table)
             self.set_global(r,"SYSTEM");self.state(r,global_="SYSTEM")
         need(len(self.seen)==len(self.data["rows"])==1551,"incomplete frozen manifest")
-        need(self.counts["core"]==1035 and self.counts["expiryAssertions"]==3105 and self.counts["quant"]==36 and self.counts["neg10"]==45,"formal coverage counts")
+        need(self.counts["core"]==1035 and self.counts["expiryAssertions"]==3105 and self.counts["quant"]==36 and self.counts["quantChanged"]==18 and self.counts["neg10"]==45 and self.counts["negativeDetected"]==60,"formal coverage counts")
         self.check(len(self.neg10)==1,"all-wrong actual rows not consistent")
         consistent=len(self.equal)==46 and all(len(v)==1 for v in self.equal.values())
         return {"coverage":True,"correctness":not self.issues,"consistency":consistent,"counts":dict(self.counts),"issues":self.issues}

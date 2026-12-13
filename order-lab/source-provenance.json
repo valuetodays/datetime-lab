@@ -39,13 +39,13 @@
     "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/persistence/Evidence.java",
     "blob": "5b9a73da367b909c40dc4140a24737144c3039c8",
     "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
-    "mode": "adapted for EXP10 evidence/account and explicit fractional seconds; BAD config only in control"
+    "mode": "adapted: EXP10 account/event prefix; explicit fractional seconds, BAD control, actual fractional/autocommit state"
   },
   {
     "path": "persistence-lab/mybatis-lab/src/main/java/io/github/valuetodays/datetime/persistence/Trace.java",
     "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/persistence/Trace.java",
     "blob": "95cc3bae40290a6a6c83f24b74b018801be39205",
     "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
-    "mode": "adapted for EXP10 evidence/account and explicit fractional seconds; BAD config only in control"
+    "mode": "adapted: EXP10 evidence and actual delegate transaction events"
   }
 ]

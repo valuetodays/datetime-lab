@@ -33,7 +33,7 @@ public final class Evidence {
         var ci=c.unwrap(ConnectionImpl.class);var p=ci.getPropertySet();
         try(Statement st=c.createStatement();ResultSet r=st.executeQuery("SELECT CONNECTION_ID(),@@server_uuid,@@global.time_zone,@@session.time_zone,@@system_time_zone,@@session.sql_mode,CURRENT_USER()")){
             if(!r.next())throw new SQLException("missing state");
-            String[] a=new String[14];for(int i=0;i<7;i++)a[i]=r.getString(i+1);
+            String[] a=new String[16];for(int i=0;i<7;i++)a[i]=r.getString(i+1);
             if(r.next())throw new SQLException("extra state row");
             a[7]=ci.getSession().getServerSession().getSessionTimeZone().getID();
             a[8]=String.valueOf(p.getStringProperty(PropertyKey.connectionTimeZone).getValue());
@@ -41,6 +41,8 @@ public final class Evidence {
             a[10]=String.valueOf(p.getBooleanProperty(PropertyKey.preserveInstants).getValue());
             a[11]=c.getMetaData().getDriverVersion();a[12]=c.getMetaData().getDatabaseProductVersion();
             a[13]=String.valueOf(p.getBooleanProperty(PropertyKey.useServerPrepStmts).getValue());
+            a[14]=String.valueOf(p.getBooleanProperty(PropertyKey.sendFractionalSeconds).getValue());
+            a[15]=String.valueOf(c.getAutoCommit());
             return a;
         }
     }

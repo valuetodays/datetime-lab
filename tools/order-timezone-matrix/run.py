@@ -87,6 +87,7 @@ def verify(archive):
         need(read(archive/"manifest.json")==manifest() and sha(archive/"manifest.json")==sha(MANIFEST),"frozen manifest differs")
         need(sha(archive/"environment-baseline.json")==sha(BASELINE),"environment baseline differs")
         need(read(archive/"source-provenance.json")==provenance(),"source provenance differs")
+        if (archive/"cleanup.json").exists():need(read(archive/"cleanup.json").get("rc")==0,"cleanup evidence failure")
         log=(archive/"selftest.log").read_text(encoding="utf-8")
         need(re.search(r"Ran "+str(meta["selftests"])+r" tests? in ",log) and re.search(r"^OK$",log,re.M),"selftest evidence")
     except Exception as e:return result_fail(e,False)
@@ -223,6 +224,7 @@ def run():
     else:
         dump(cleanup_path,{"rc":None,"status":"NOT_ATTEMPTED","owned":d.owned if d else {},"reason":"failure/incomplete run; resources retained"})
         r["cleanup"]="NOT_ATTEMPTED"
+    shutil.copyfile(cleanup_path,archive/"cleanup.json");seal(archive)
     dump(archive/"validation.json",r);dump(archive/"fault-injection.json",injections)
     (archive/"report.md").write_text("# EXP-10 automatic report\n\n"+r["status"]+"\n\nMachine evidence only; formal research acceptance=false.\n\n"+ "\n".join("- "+k+": "+str(v) for k,v in r.items())+"\n",encoding="utf-8")
     z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))

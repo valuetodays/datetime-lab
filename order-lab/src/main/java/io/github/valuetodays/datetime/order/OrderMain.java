@@ -165,6 +165,31 @@ public class OrderMain {
             }
         }
     }
+    // Separate mysql process in the fixed local lab container, not the application's connection.
+    static void absentCli(String key,String id,String old)throws Exception{
+        if(!id.matches("[A-Za-z0-9_-]+"))throw new IllegalArgumentException("bad fixture id");
+        String query="SELECT CONNECTION_ID(),@@session.time_zone,@@global.time_zone,@@server_uuid,(SELECT COUNT(*) FROM exp10_order_ts WHERE order_id='"+id+"')";
+        var cmd=List.of("docker","exec","-i","-e","MYSQL_PWD","datetime-lab-m01","mysql","--no-defaults","--no-login-paths","--protocol=socket","--batch","--raw","--skip-column-names","--skip-reconnect","-u","root","datetime_lab","--execute","SET SESSION time_zone='+00:00'; "+query);
+        var pb=new ProcessBuilder(cmd).redirectErrorStream(true);
+        pb.environment().put("MYSQL_PWD",Objects.requireNonNull(System.getenv("EXP10_ROOT_PASSWORD")));
+        var p=pb.start();
+        if(!p.waitFor(30,java.util.concurrent.TimeUnit.SECONDS)){p.destroyForcibly();throw new IllegalStateException("CLI timeout");}
+        String out=new String(p.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8).strip();
+        emit("PROTECT_CLI",key,String.join(" ",cmd),Integer.toString(p.exitValue()),out);
+        String[] r=out.split("\\t",-1);
+        if(p.exitValue()!=0||r.length!=5||r[0].equals(old)||!r[1].equals("+00:00")||!r[4].equals("0"))throw new IllegalStateException("CLI absent proof "+out);
+    }
+    static void badProtection(HikariDataSource pool,String key,String id)throws Exception{
+        try(Connection c=pool.getConnection()){
+            var state=state(c,key,"BAD0",false);
+            boolean refused=false;
+            try{state(c,key,"BAD_CHECK",true);}
+            catch(IllegalStateException e){if(!"SESSION_CONTRACT".equals(e.getMessage()))throw e;refused=true;c.rollback();}
+            if(!refused)throw new IllegalStateException("bad config accepted by normal guard");
+            emit("BAD_PROTECT",key,"REFUSED",state[0]);
+            absentCli(key,id,state[0]);
+        }
+    }
     static void pollution(HikariDataSource pool,String key)throws Exception{
         String old;
         try(Connection c=pool.getConnection()){
@@ -187,6 +212,7 @@ public class OrderMain {
                 }
             }
         }
+        absentCli(key,key.substring(0,key.length()-2),old);
         pool.getHikariPoolMXBean().softEvictConnections();
         try(Connection c=pool.getConnection()){
             String fresh=state(c,key,"P2",true)[0];
@@ -256,6 +282,7 @@ public class OrderMain {
                 if(parts[3].startsWith("QUANT_"))quant(line);
                 else{
                     if(parts[3].equals("RECOVER"))pollution(context.getBean(HikariDataSource.class),parts[0]);
+                    if(config.equals("BAD"))badProtection(context.getBean(HikariDataSource.class),parts[0],parts[2]);
                     execute(f,line);
                 }
             }
