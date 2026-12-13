@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.valuetodays.datetime.order.OrderMapper">
+  <resultMap id="mapTs" type="io.github.valuetodays.datetime.order.OrderRow">
+    <id property="id" column="order_id"/>
+    <result property="created" column="created_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant"/>
+    <result property="expired" column="expired_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant"/>
+    <result property="paid" column="paid_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant"/>
+    <result property="settlement" column="settlement_date" javaType="java.time.LocalDate" jdbcType="DATE"/>
+    <result property="zone" column="business_time_zone"/>
+  </resultMap>
+  <insert id="insertTs">INSERT INTO exp10_order_ts (order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone)
+    VALUES (#{id},#{created,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant},#{expired,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant},#{paid,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant},#{settlement,jdbcType=DATE},#{zone})</insert>
+  <update id="payTs">UPDATE exp10_order_ts SET paid_at=#{paid,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant},settlement_date=#{settlement,jdbcType=DATE} WHERE order_id=#{id}</update>
+  <select id="selectTs" resultMap="mapTs">SELECT order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone FROM exp10_order_ts WHERE order_id=#{id}</select>
+  <resultMap id="mapDt" type="io.github.valuetodays.datetime.order.OrderRow">
+    <id property="id" column="order_id"/>
+    <result property="created" column="created_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime"/>
+    <result property="expired" column="expired_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime"/>
+    <result property="paid" column="paid_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime"/>
+    <result property="settlement" column="settlement_date" javaType="java.time.LocalDate" jdbcType="DATE"/>
+    <result property="zone" column="business_time_zone"/>
+  </resultMap>
+  <insert id="insertDt">INSERT INTO exp10_order_dt (order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone)
+    VALUES (#{id},#{created,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime},#{expired,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime},#{paid,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime},#{settlement,jdbcType=DATE},#{zone})</insert>
+  <update id="payDt">UPDATE exp10_order_dt SET paid_at=#{paid,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime},settlement_date=#{settlement,jdbcType=DATE} WHERE order_id=#{id}</update>
+  <select id="selectDt" resultMap="mapDt">SELECT order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone FROM exp10_order_dt WHERE order_id=#{id}</select>
+  <resultMap id="mapUs" type="io.github.valuetodays.datetime.order.OrderRow">
+    <id property="id" column="order_id"/>
+    <result property="created" column="created_at" javaType="java.time.Instant" jdbcType="BIGINT" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$EpochMicros"/>
+    <result property="expired" column="expired_at" javaType="java.time.Instant" jdbcType="BIGINT" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$EpochMicros"/>
+    <result property="paid" column="paid_at" javaType="java.time.Instant" jdbcType="BIGINT" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$EpochMicros"/>
+    <result property="settlement" column="settlement_date" javaType="java.time.LocalDate" jdbcType="DATE"/>
+    <result property="zone" column="business_time_zone"/>
+  </resultMap>
+  <insert id="insertUs">INSERT INTO exp10_order_us (order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone)
+    VALUES (#{id},#{created,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros},#{expired,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros},#{paid,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros},#{settlement,jdbcType=DATE},#{zone})</insert>
+  <update id="payUs">UPDATE exp10_order_us SET paid_at=#{paid,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros},settlement_date=#{settlement,jdbcType=DATE} WHERE order_id=#{id}</update>
+  <select id="selectUs" resultMap="mapUs">SELECT order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone FROM exp10_order_us WHERE order_id=#{id}</select>
+</mapper>

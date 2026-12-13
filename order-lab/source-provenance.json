@@ -1,0 +1,51 @@
+[
+  {
+    "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/Order.java",
+    "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/lab/business/Order.java",
+    "blob": "ef95d98f18f56e58bd61e5f235daf0a2d74b86b5",
+    "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
+    "mode": "verbatim"
+  },
+  {
+    "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/OrderTimeService.java",
+    "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/lab/business/OrderTimeService.java",
+    "blob": "479388195220b7818735c6bc44fa2a4dc2fca606",
+    "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
+    "mode": "verbatim"
+  },
+  {
+    "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/BusinessCalendar.java",
+    "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/lab/business/BusinessCalendar.java",
+    "blob": "45b2e8b53bdb760017fac1227461799a7c8896d2",
+    "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
+    "mode": "verbatim"
+  },
+  {
+    "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/TimeRange.java",
+    "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/lab/business/TimeRange.java",
+    "blob": "55463102d9b78f85269fd064e612fc1d0fa35eee",
+    "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
+    "mode": "verbatim"
+  },
+  {
+    "path": "persistence-lab/mybatis-lab/src/main/java/io/github/valuetodays/datetime/persistence/Handlers.java",
+    "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/persistence/Handlers.java",
+    "blob": "ad482f5f470f64274ad228dce2f8497afedc3d71",
+    "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
+    "mode": "verbatim"
+  },
+  {
+    "path": "persistence-lab/mybatis-lab/src/main/java/io/github/valuetodays/datetime/persistence/Evidence.java",
+    "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/persistence/Evidence.java",
+    "blob": "5b9a73da367b909c40dc4140a24737144c3039c8",
+    "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
+    "mode": "adapted for EXP10 evidence/account and explicit fractional seconds; BAD config only in control"
+  },
+  {
+    "path": "persistence-lab/mybatis-lab/src/main/java/io/github/valuetodays/datetime/persistence/Trace.java",
+    "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/persistence/Trace.java",
+    "blob": "95cc3bae40290a6a6c83f24b74b018801be39205",
+    "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
+    "mode": "adapted for EXP10 evidence/account and explicit fractional seconds; BAD config only in control"
+  }
+]
