@@ -9,8 +9,11 @@ class MatrixTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.cases,cls.seeds=generate()
     def test_counts(self):
-        self.assertEqual(len(self.cases),5433)
-        self.assertEqual(Counter(x.direction for x in self.cases),{"W":1085,"R":4348})
+        groups=Counter(x.group for x in self.cases)
+        self.assertEqual(sum(groups[k] for k in ("G01_02","G03","G04","G05_CAL","G07_W","G07_R","G07_X")),5433)
+        self.assertEqual(sum(x.group=="G06_PREC" and x.direction=="W" for x in self.cases),504)
+        self.assertEqual(groups["G05_API"],32)
+        self.assertEqual(groups["G06_NOFRAC"],16)
     def test_wire_excludes_expected(self):
         for x in self.cases:
             self.assertEqual(len(x.wire().split("\t")),7)
@@ -39,7 +42,7 @@ class MatrixTest(unittest.TestCase):
         self.assertEqual(len([x for x in self.cases if x.group=="G04" and x.category=="REJECT"]),5)
     def test_seed_or_writer(self):
         writes={(x.global_,x.column,x.row) for x in self.cases if x.direction=="W"}
-        self.assertEqual(len(writes),1085)
+        self.assertEqual(len(writes),sum(x.direction=="W" for x in self.cases))
         self.assertTrue(not writes.intersection(self.seeds))
         for x in self.cases:
             if x.direction=="R":self.assertIn((x.global_,x.column,x.row),writes.union(self.seeds))
@@ -48,6 +51,12 @@ class MatrixTest(unittest.TestCase):
             if x.group=="G07_W":
                 readers=[r.jvm for r in self.cases if r.group=="G07_R" and r.row==x.row]
                 self.assertCountEqual(readers,JVM)
+    def test_precision_double_rounding(self):
+        d=datetime(2026,12,31,23,59,59)
+        self.assertEqual(precision_candidates(d,123499500,3,False),
+                         ("2026-12-31 23:59:59.123","2026-12-31 23:59:59.124"))
+        self.assertEqual(precision_candidates(d,999999500,6,False),("2027-01-01 00:00:00.000000",))
+        self.assertEqual(precision_candidates(d,999999500,6,True),("2026-12-31 23:59:59.999999",))
     def test_values_not_consistency_only(self):
         expected={x.expected for x in self.cases if x.group=="G07_R" and x.semantic_key=="timestamp.T1"}
         self.assertEqual(expected,{"1798738200:000000000"})

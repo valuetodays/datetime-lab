@@ -71,13 +71,13 @@ def verify(archive):
     try:
         check_hashes(archive)
         meta=read(archive/"run.json")
-        need(meta["experiment"]=="EXP-08" and meta["scope"]=="phase1-core-not-formal" and meta["execution"]=="COMPLETE","partial/incomplete evidence")
+        need(meta["experiment"]=="EXP-08" and meta["scope"]=="development-expanded-not-formal" and meta["execution"]=="COMPLETE","partial/incomplete evidence")
         need(old.comparable(meta["before"])==old.comparable(meta["after"])==old.comparable(snapshot()),"Git input mismatch")
         need(read(archive/"manifest.json")==manifest(),"independent manifest differs")
         need(sha(archive/"environment-baseline.json")==sha(BASELINE),"baseline differs")
         log=(archive/"selftest.log").read_text(encoding="utf-8")
         need(re.search(r"Ran "+str(meta["selftests"])+r" tests? in ",log) and re.search(r"^OK$",log,re.M),"selftest log mismatch")
-    except Exception as e:return {"status":"FAIL","scope":"phase1-core-not-formal","evidenceValid":False,"coverage":None,"correctness":None,"consistency":None,"issues":[str(e)]}
+    except Exception as e:return {"status":"FAIL","scope":"development-expanded-not-formal","evidenceValid":False,"coverage":None,"correctness":None,"consistency":None,"issues":[str(e)]}
     try:
         driver=Replay(archive/"transcript.jsonl")
         build(driver,archive,False)
@@ -86,12 +86,12 @@ def verify(archive):
         result["evidenceValid"]=True
         result["status"]="CORE_PASS" if all(result[k] for k in ("coverage","correctness","consistency")) else "FAIL"
         return result
-    except Exception as e:return {"status":"FAIL","scope":"phase1-core-not-formal","evidenceValid":True,"coverage":False,"correctness":None,"consistency":None,"issues":[str(e)]}
+    except Exception as e:return {"status":"FAIL","scope":"development-expanded-not-formal","evidenceValid":True,"coverage":False,"correctness":None,"consistency":None,"issues":[str(e)]}
 
 def run_core():
     ident=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex[:8]
     archive=ROOT/"local-reports/EXP-08-core"/ident;archive.mkdir(parents=True,exist_ok=False)
-    meta={"experiment":"EXP-08","scope":"phase1-core-not-formal","execution":"INCOMPLETE","startedUtc":datetime.now(timezone.utc).isoformat()}
+    meta={"experiment":"EXP-08","scope":"development-expanded-not-formal","execution":"INCOMPLETE","startedUtc":datetime.now(timezone.utc).isoformat()}
     driver=None;actual=None
     try:
         need(sys.platform.startswith("linux") and not os.environ.get("DOCKER_HOST") and not os.environ.get("DOCKER_CONTEXT"),"local Linux Docker required")

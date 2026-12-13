@@ -52,7 +52,9 @@ public final class Probe {
             case "timestamp" -> Timestamp.from(Instant.parse(s));
             case "instant" -> Instant.parse(s);
             case "sqlDate" -> java.sql.Date.valueOf(s);
+            case "sqlDateEpoch" -> new java.sql.Date(Instant.parse(s).toEpochMilli());
             case "sqlTime" -> Time.valueOf(s);
+            case "sqlTimeEpoch" -> new Time(Instant.parse(s).toEpochMilli());
             case "ldt" -> LocalDateTime.parse(s);
             case "odt" -> OffsetDateTime.parse(s);
             case "zdt" -> ZonedDateTime.parse(s);
@@ -227,11 +229,12 @@ public final class Probe {
         p.setProperty("autoReconnect","false"); p.setProperty("rewriteBatchedStatements","false");
         p.setProperty("connectTimeout","10000"); p.setProperty("socketTimeout","30000");
         p.setProperty("allowPublicKeyRetrieval","true"); p.setProperty("sslMode","DISABLED");
+        if(!mode.isEmpty()){
+            if(!mode.matches("[A-Z0-9_,]+")) throw new IllegalArgumentException("sql mode");
+            // initializePropsFromServer applies sessionVariables before loading sql_mode.
+            p.setProperty("sessionVariables","sql_mode='"+mode+"'");
+        }
         try(Connection c=DriverManager.getConnection(url,p)) {
-            if(!mode.isEmpty()){
-                if(!mode.matches("[A-Z0-9_,]+")) throw new IllegalArgumentException("sql mode");
-                try(Statement s=c.createStatement()){s.execute("SET SESSION sql_mode='"+mode+"'");}
-            }
             String[] st=state(c);
             ConnectionImpl ci=c.unwrap(ConnectionImpl.class);
             var props=ci.getPropertySet();
@@ -245,7 +248,9 @@ public final class Probe {
                     String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.forceConnectionTimeZoneToSession).getValue()),
                     String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.preserveInstants).getValue()),
                     String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.useServerPrepStmts).getValue()),
-                    st[0],st[1],st[2],st[3],st[4],st[5]);
+                    st[0],st[1],st[2],st[3],st[4],st[5],
+                    ci.getSession().getServerSession().getServerVariable("sql_mode"),
+                    String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.sendFractionalSeconds).getValue()));
             long prep=counter(c,"Com_stmt_prepare"), exec=counter(c,"Com_stmt_execute");
             int n=0;
             for(String line:Files.readAllLines(cases,StandardCharsets.UTF_8)) {

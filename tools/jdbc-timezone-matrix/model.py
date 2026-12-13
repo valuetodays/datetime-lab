@@ -28,6 +28,8 @@ CONFIG = {
 }
 MODE = "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
 CONTRACTS = {"K1":"C04","K2":"C03","K3":"C07"}
+TRUNCATE = MODE + ",TIME_TRUNCATE_FRACTIONAL"
+NANOS = (1,123000000,123456000,123456499,123456500,123456999,123499500,999999499,999999500,999999999)
 EPOCH = datetime(1970,1,1,tzinfo=timezone.utc)
 
 def zone(z):
@@ -65,12 +67,15 @@ def config(j,g,c):
     session=conn if force and label!="SERVER" else g
     return conn,session,preserve
 
-def props(c,server=False,mode=MODE):
+def props(c,server=False,mode=MODE,extra=""):
     p={"url":"jdbc:mysql://127.0.0.1:19001/datetime_lab","useServerPrepStmts":str(server).lower(),
        "emulateUnsupportedPstmts":"false","lab.sqlMode":mode}
     if c!="C01":
         label,f,preserve=CONFIG[c]
         p.update(connectionTimeZone=label,forceConnectionTimeZoneToSession=str(f).lower(),preserveInstants=str(preserve).lower())
+    if extra:
+        for item in extra.split(';'):
+            k,v=item.split('=',1);p[k]=v
     return p
 
 @dataclass(frozen=True)
@@ -92,6 +97,7 @@ class Case:
     expected_class:str=""
     semantic_key:str=""
     mode:str=MODE
+    extra:str=""
     # expected for W is independent CLI UTC text, not JDBC output.
     # expected for R is normalized Java result.
     def wire(self):
@@ -116,12 +122,34 @@ def core_expected(t,e):
     if t=="long":return str(e*1000),CLASS[t]
     raise ValueError(t)
 
+def quantize(n,fsp,truncate):
+    q=10**(9-fsp)
+    return (n//q if truncate else (2*n+q)//(2*q))*q
+
+def precision_value(base,n,fsp):
+    d=base+timedelta(seconds=n//10**9)
+    return d.isoformat(sep=" ",timespec="seconds")+("." + f"{n%10**9:09d}"[:fsp] if fsp else "")
+
+def precision_candidates(base,n,fsp,truncate):
+    # A connector can receive actual column decimals or default to six.
+    direct=quantize(n,fsp,truncate)
+    first=quantize(n,6,truncate)
+    two=quantize(first,fsp,truncate)
+    return tuple(sorted({precision_value(base,x,fsp) for x in (direct,two)}))
+
+def typed_sql(t,v):
+    d=datetime.fromisoformat(v)
+    if t=="timestamp":return enc(instant(d,"UTC"),d.microsecond*1000)
+    if t=="ldt":return d.isoformat(timespec="seconds")+f".{d.microsecond*1000:09d}"
+    raise ValueError(t)
+
+
 def generate():
     cases=[]; seeds={}
-    def add(group,j,g,c,server,d,col,row,t,api,inp,cat,expected,cl="",semantic="",suffix="",mode=MODE):
+    def add(group,j,g,c,server,d,col,row,t,api,inp,cat,expected,cl="",semantic="",suffix="",mode=MODE,extra=""):
         key=f"{group}.{len(cases)+1:05d}"+suffix
         if d=="W" and row=="":row=key
-        item=Case(key,group,j,g,c,server,d,col,row,t,api,inp,cat,expected,cl,semantic,mode)
+        item=Case(key,group,j,g,c,server,d,col,row,t,api,inp,cat,expected,cl,semantic,mode,extra)
         cases.append(item)
         return item
     def s(g,col,row,value):
@@ -185,6 +213,86 @@ def generate():
         row="seed-calendar-"+col;s(g,col,row,seed(col,e))
         r=instant(local(e,sess if col=="ts6" else "UTC"),w)
         add("G05_CAL",j,g,c,server,"R",col,row,"timestamp",api,"","CONTROL",enc(r),CLASS["timestamp"])
+    # G05 API, explicitly bound SQL type, text and NULL. Fixed Shanghai JVM and UTC C/S.
+    j="Asia/Shanghai";g="+00:00";c="C07";e=T["T1"]
+    for server,t,col,api in product((False,True),("timestamp","ldt"),("dt6","ts6"),("object","objectIntTimestamp","objectSqlTimestamp","objectMysqlDatetime")):
+        value=local(e,"Asia/Shanghai") if t=="ldt" or api=="objectMysqlDatetime" else local(e,"UTC")
+        add("G05_API",j,g,c,server,"W",col,"",t,api,input_for(t,e),"RESULT",sql_dt(value))
+    for server,col,value in product((False,True),("dt6","ts6"),("2026-12-31 17:30:00","2027-01-01 01:30:00","2027-01-01 01:30:00+08:00")):
+        val="2026-12-31 17:30:00" if value.endswith("+08:00") else value
+        add("G05_TEXT",j,g,c,server,"W",col,"","string","string",value,"RESULT",val+".000000")
+    for server,(col,val,expected) in product((False,True),(("date","2027-01-01","2027-01-01"),("time6","09:30:00","09:30:00.000000"),("bigint",str(e*1000),str(e*1000)))):
+        add("G05_TEXT",j,g,c,server,"W",col,"","string","string",val,"RESULT",expected)
+    for server in (False,True):
+        add("G05_LONG",j,g,c,server,"W","bigint","","long","long",str(e*1000),"RESULT",str(e*1000))
+        for col in FIELDS:
+            w=add("G05_NULL",j,g,c,server,"W",col,"","null","null","","RESULT","NULL")
+            # Read NULL from an independently seeded NULL row, not the JDBC-written row.
+            row="seed-null-"+col
+            s(g,col,row,"NULL")
+            getter={"dt6":"timestamp","ts6":"timestamp","date":"date","time6":"time","bigint":"long"}[col]
+            for api in ("object","string",getter):
+                v="0" if api=="long" else "<NULL>"
+                cl="java.lang.Long" if api=="long" else "<NULL>"
+                add("G05_NULL",j,g,c,server,"R",col,row,"long" if api=="long" else "string",api,"","NULL",v,cl)
+            if col=="bigint":
+                s(g,col,"seed-non-null-zero","0")
+                add("G05_NULL",j,g,c,server,"R",col,"seed-non-null-zero","long","long","","RESULT","0","java.lang.Long")
+    # Date/Time calendar paths. Direct field-write semantics are fixed by source.
+    # Read of legacy objects through a Calendar may project into a different JVM local
+    # field; preserve the exact underlying millis, class and local value as OBSERVE.
+    for server,t,cal,construction in product((False,True),("sqlDate","sqlTime"),("","UTC","Asia/Shanghai"),("epoch","local")):
+        col="date" if t=="sqlDate" else "time6";api=("date" if t=="sqlDate" else "time")+("@"+cal if cal else "")
+        typ=t+"Epoch" if construction=="epoch" else t
+        if construction=="epoch":
+            inp=iso(e)+"Z";instant_e=e
+        else:
+            inp="2027-01-01" if t=="sqlDate" else "09:30:00"
+            d=datetime(2027,1,1) if t=="sqlDate" else datetime(1970,1,1,9,30)
+            instant_e=instant(d,j)
+        d=local(instant_e,cal or j)
+        expected=d.date().isoformat() if col=="date" else d.time().isoformat(timespec="seconds")+".000000"
+        add("G05_LEGACY",j,g,c,server,"W",col,"",typ,api,inp,"RESULT",expected)
+        if construction=="local":
+            row="seed-legacy-"+col;s(g,col,row,"2027-01-01" if col=="date" else "09:30:00.000000")
+            add("G05_LEGACY",j,g,c,server,"R",col,row,t,api,"","OBSERVE","")
+    # G06 precision: freeze both direct and two-step outcomes. Differing
+    # candidates are OBSERVE rather than choosing a truth from actual output.
+    j="UTC";g="+00:00";c="C07"
+    precision_bases=((datetime(2026,12,31,23,59,59),NANOS),(datetime(2024,2,29,23,59,59),(999999500,)))
+    for base_dt,ns in precision_bases:
+        for server,mode,t,family,fsp,n in product((False,True),(MODE,TRUNCATE),("timestamp","ldt"),("dt","ts"),(0,3,6),ns):
+            if base_dt.year==2024 and (t,family) not in (("timestamp","ts"),("ldt","dt")):continue
+            col=family+str(fsp);inp=base_dt.isoformat(timespec="seconds")+f".{n:09d}"+("Z" if t=="timestamp" else "")
+            candidates=precision_candidates(base_dt,n,fsp,mode==TRUNCATE)
+            cat="RESULT" if len(candidates)==1 else "OBSERVE"
+            add("G06_PREC",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inp,cat,candidates[0] if cat=="RESULT" else "")
+            # Both possible values get independently generated read seeds.
+            for candidate in candidates:
+                row="seed-prec-"+str(len(seeds)+1)
+                s(g,col,row,candidate)
+                add("G06_PREC",j,g,c,server,"R",col,row,t,"typed","", "RESULT",typed_sql(t,candidate),CLASS[t])
+    for server,mode,t,n in product((False,True),(MODE,TRUNCATE),("timestamp","ldt"),(123456000,999999500)):
+        base_dt=datetime(2026,12,31,23,59,59);col="ts6" if t=="timestamp" else "dt6"
+        inp=base_dt.isoformat(timespec="seconds")+f".{n:09d}"+("Z" if t=="timestamp" else "")
+        add("G06_NOFRAC",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inp,"RESULT",precision_value(base_dt,0,6),extra="sendFractionalSeconds=false")
+    # TIME and Duration. LocalTime has a distinct domain; preserve unsupported
+    # legacy behavior as observation rather than accepting data loss.
+    times=(("00:00:00",0),("09:30:00",34200),("23:59:59",86399),("24:00:00",86400),("36:30:00",131400),("-01:30:00",-5400),("12:30:00.123456",45000))
+    for server,(v,seconds) in product((False,True),times):
+        db=v if "." in v else v+".000000";row="seed-duration-"+str(seconds)
+        s(g,"time6",row,db)
+        for t,api in (("string","string"),("sqlTime","time"),("time","typed"),("duration","typed")):
+            if t=="duration":cat="RESULT";expected=enc(seconds,123456000 if "." in v else 0);cl="java.time.Duration"
+            elif t=="time" and 0<=seconds<86400:cat="RESULT";expected=db+"000";cl=CLASS[t]
+            else:cat="OBSERVE";expected="";cl=""
+            add("G06_TIME",j,g,c,server,"R","time6",row,t,api,"",cat,expected,cl)
+    for server,(v,db) in product((False,True),(("PT36H30M","36:30:00.000000"),("PT-90M","-01:30:00.000000"),("PT12H30M0.123456S","12:30:00.123456"))):
+        add("G06_DURATION",j,g,c,server,"W","time6","","duration","object",v,"RESULT",db)
+    for server,number in product((False,True),(1798738200,1798738200000,1798738200000000,1798738200123456,0,-1,2147483648,-2**63,2**63-1)):
+        v=str(number);row="seed-int-"+v;s(g,"bigint",row,v)
+        add("G06_BIGINT",j,g,c,server,"W","bigint","","long","long",v,"RESULT",v)
+        for api in ("long","typed"):add("G06_BIGINT",j,g,c,server,"R","bigint",row,"long",api,"","RESULT",v,CLASS["long"])
     # G07: same fixed contract across all five independent writer/reader JVMs.
     paths=(("timestamp","ts6","timestamp"),("instant","ts6","object"),("utilDate","ts6","object"),
            ("odt","ts6","object"),("zdt","ts6","object"),("ldt","dt6","object"),("date","date","object"),
@@ -207,13 +315,13 @@ def generate():
                 add("G07_X","Asia/Shanghai",g,"C03",False,"R",col,w.row,rt,rapi,"","RESULT",val,cl,semantic=sk)
     counts=Counter(x.group for x in cases)
     expected={"G01_02":360,"G03":55,"G04":60,"G05_CAL":80,"G07_W":810,"G07_R":4050,"G07_X":18}
-    if counts!=expected or len({x.key for x in cases})!=len(cases):
+    if any(counts[k]!=v for k,v in expected.items()) or len({x.key for x in cases})!=len(cases):
         raise ValueError(f"matrix drift: {counts}")
     return cases,seeds
 
 def manifest():
     cases,seeds=generate()
-    return {"experiment":"EXP-08","scope":"phase1-core-not-formal",
+    return {"experiment":"EXP-08","scope":"development-expanded-not-formal",
             "cases":[asdict(c) for c in cases],
             "seeds":[{"global":g,"column":col,"row":row,"value":v} for (g,col,row),v in sorted(seeds.items())]}
 

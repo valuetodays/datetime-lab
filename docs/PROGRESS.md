@@ -60,7 +60,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.1 当前阶段：EXP-08 实施中（阶段1）
 
-[正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户已确认继续实施。阶段1新增独立 jdbc-lab、输入与原始证据 Probe、Python 核心矩阵模型及自测源码（5433个计划主键：1085写、4348读），包含 G01/02、G03/04、G05 Calendar、G07。已补充阶段1开发运行入口、复用容器所有权检查、CLI双会话独立观察与离线核心复验；正式故障注入及剩余专项未完成；未实际编译或执行，不是正式交付，暂不要求用户运行。B16～B24仍待验证，B01～B15状态不变。
+[正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户已确认继续实施。阶段1新增独立 jdbc-lab、输入与原始证据 Probe、Python 核心矩阵模型及自测源码（5433个计划主键：1085写、4348读），包含 G01/02、G03/04、G05 Calendar、G07。已补充阶段1开发运行入口、复用容器所有权检查、CLI双会话独立观察与离线核心复验；阶段2增补 G05 显式绑定、文本、NULL、传统Date/Time Calendar，G06 纳秒精度主矩阵（480+24写）、关闭小数秒、TIME/Duration及BIGINT专项。连接初始化设置SQL Mode并核对驱动缓存。正式故障注入、完整DST/范围/额外属性及配置专项仍未完成；未实际编译或执行，不是正式交付，暂不要求用户运行。B16～B24仍待验证，B01～B15状态不变。
 
 ## 6. 重要历史代码及报告提交
 
