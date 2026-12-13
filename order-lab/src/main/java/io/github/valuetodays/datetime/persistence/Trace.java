@@ -24,6 +24,7 @@ public final class Trace {
                 if(target instanceof PreparedStatement || target instanceof ResultSet)log("ERROR",name,args==null||args.length==0?"-":String.valueOf(args[0]),Evidence.diagnostics(e.getCause()));
                 throw e.getCause();
             }
+            if(target instanceof Connection && (name.equals("commit")||name.equals("rollback")))log("TX",name);
             if(target instanceof PreparedStatement ps && name.startsWith("set") && args!=null && args.length>=2 && args[0] instanceof Integer index){
                 String binding=ps.unwrap(ClientPreparedStatement.class).getQueryBindings().getBindValues()[index-1].getMysqlType().name();
                 StringJoiner signature=new StringJoiner(",");for(Class<?> c:m.getParameterTypes())signature.add(c.getName());

@@ -25,7 +25,7 @@ public class OrderMain {
     private static String config="K3";
     @Bean(destroyMethod="close") public HikariDataSource physicalPool(){
         HikariConfig c=new HikariConfig();c.setJdbcUrl(Evidence.URL);c.setDataSourceProperties(Evidence.props(config));
-        c.setMaximumPoolSize(2);c.setMinimumIdle(0);c.setPoolName("exp10-order");return new HikariDataSource(c);
+        c.setAutoCommit(false);c.setMaximumPoolSize(2);c.setMinimumIdle(0);c.setPoolName("exp10-order");return new HikariDataSource(c);
     }
     @Bean @Primary public DataSource dataSource(HikariDataSource pool){return Trace.dataSource(pool);}
     static void emit(String kind,String... values){Evidence.emit(kind,values);}
@@ -45,6 +45,7 @@ public class OrderMain {
     static OrderRow select(OrderMapper m,String s,String id){return switch(s){case "ts"->m.selectTs(id);case "dt"->m.selectDt(id);case "us"->m.selectUs(id);default->throw new IllegalArgumentException(s);};}
     static int insert(OrderMapper m,String s,OrderRow r){return switch(s){case "ts"->m.insertTs(r);case "dt"->m.insertDt(r);case "us"->m.insertUs(r);default->throw new IllegalArgumentException(s);};}
     static int pay(OrderMapper m,String s,OrderRow r){return switch(s){case "ts"->m.payTs(r);case "dt"->m.payDt(r);case "us"->m.payUs(r);default->throw new IllegalArgumentException(s);};}
+    static int badPay(OrderMapper m,String s,OrderRow r){return switch(s){case "ts"->m.badPayTs(r);case "dt"->m.badPayDt(r);case "us"->m.badPayUs(r);default->throw new IllegalArgumentException(s);};}
     static LocalDate expectedDate(Order o){return service(o.createdAt(),o.businessTimeZone()).settlementDate(o).orElse(null);}
     static Order verified(OrderRow r){
         if(r==null)throw new IllegalStateException("MISSING_ORDER");
@@ -95,17 +96,27 @@ public class OrderMain {
             var m=w.getMapper(OrderMapper.class);
             Trace.begin(key+"/W");
             try{
-                if(action.equals("CREATE")){
+                if(Set.of("CREATE","RECOVER","SHIFT","UNIT").contains(action)){
                     var clock=new CountingClock(created);
                     var o=new OrderTimeService(clock,zone,Duration.ofMinutes(30)).create(id);
                     clockReads=clock.reads.get();precision(o.createdAt());precision(o.expiredAt());
-                    count=insert(m,s,new OrderRow(o,null));
-                }else if(action.equals("PAY")){
+                    var row=new OrderRow(o,null);
+                    if(action.equals("SHIFT")){row.created=row.created.plusSeconds(28800);row.expired=row.expired.plusSeconds(28800);}
+                    if(action.equals("UNIT")){
+                        row.created=Instant.ofEpochSecond(Math.floorDiv(row.created.getEpochSecond(),1000000),Math.floorMod(row.created.getEpochSecond(),1000000)*1000);
+                        row.expired=Instant.ofEpochSecond(Math.floorDiv(row.expired.getEpochSecond(),1000000),Math.floorMod(row.expired.getEpochSecond(),1000000)*1000);
+                    }
+                    count=insert(m,s,row);
+                }else if(Set.of("PAY","PAY_JVM","PAY_CREATED","PAY_UTC","BAD_UPDATE").contains(action)){
                     var o=verified(select(m,s,id));precision(Objects.requireNonNull(payment));
                     var paid=service(o.createdAt(),o.businessTimeZone()).markPaid(o,payment);
-                    count=pay(m,s,new OrderRow(paid,expectedDate(paid)));
-                }else if(!Set.of("NOP","READ").contains(action))throw new IllegalArgumentException("unknown action "+action);
-                if((action.equals("CREATE")||action.equals("PAY"))&&count!=1)throw new IllegalStateException("DML count");
+                    var row=new OrderRow(paid,expectedDate(paid));
+                    if(action.equals("PAY_JVM"))row.settlement=payment.atZone(ZoneId.systemDefault()).toLocalDate();
+                    if(action.equals("PAY_CREATED"))row.settlement=o.createdAt().atZone(o.businessTimeZone()).toLocalDate();
+                    if(action.equals("PAY_UTC"))row.settlement=payment.atZone(ZoneOffset.UTC).toLocalDate();
+                    if(action.equals("BAD_UPDATE")){row.created=payment;count=badPay(m,s,row);}else count=pay(m,s,row);
+                }else if(!Set.of("NOP","READ","BAD_NULL").contains(action))throw new IllegalArgumentException("unknown action "+action);
+                if((!Set.of("NOP","READ","BAD_NULL").contains(action))&&count!=1)throw new IllegalStateException("DML count");
                 w.commit(true);emit("TX",key,"COMMIT",writerId);
             }catch(IllegalArgumentException|IllegalStateException e){
                 // Only domain/precision errors qualify as expected business rejects. Mapping/SQL errors propagate.
@@ -124,6 +135,7 @@ public class OrderMain {
                 Trace.begin(key+"/A");
                 try{
                     var row=select(r.getMapper(OrderMapper.class),s,id);
+                    if(action.equals("SHIFT")&&row!=null){row.created=row.created.minusSeconds(28800);row.expired=row.expired.minusSeconds(28800);}
                     String status="OK";String[] b={NULL,NULL,NULL};
                     if(row==null)status="MISSING";
                     else {
@@ -136,6 +148,88 @@ public class OrderMain {
                 try(Connection jdbc=DriverManager.getConnection(Evidence.URL,Evidence.props("K3"))){
                     String jid=state(jdbc,key,"J",true)[0];if(jid.equals(rid)||jid.equals(writerId))throw new IllegalStateException("not independent");
                     event("JDBC",key,values(raw(jdbc,s,id)));
+                    if(action.equals("BAD_NULL")){
+                        try(var p=jdbc.prepareStatement("SELECT paid_at FROM exp10_order_us WHERE order_id=?")){
+                            p.setString(1,id);try(var rs=p.executeQuery()){
+                                if(!rs.next())throw new SQLException("missing null control");
+                                long wrong=rs.getLong(1);boolean nullFlag=rs.wasNull();
+                                Instant wrongInstant=Instant.ofEpochSecond(Math.floorDiv(wrong,1000000),Math.floorMod(wrong,1000000)*1000);
+                                String rejected="false";
+                                try{new Order(id,created,created.plusSeconds(1800),wrongInstant,zone);}
+                                catch(IllegalArgumentException e){rejected="true";}
+                                emit("BAD_NULL",key,Long.toString(wrong),Boolean.toString(nullFlag),wrongInstant.toString(),rejected);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    static void pollution(HikariDataSource pool,String key)throws Exception{
+        String old;
+        try(Connection c=pool.getConnection()){
+            old=state(c,key,"P0",true)[0];
+            try(Statement st=c.createStatement()){st.execute("SET SESSION time_zone='-05:00'");}
+            c.commit();
+        }
+        try(Connection c=pool.getConnection()){
+            boolean refused=false;
+            String[] st=state(c,key,"P1",false);
+            if(!old.equals(st[0])||!st[3].equals("-05:00")||!utc(st[7]))throw new IllegalStateException("pollution not reproduced");
+            try{state(c,key,"P_CHECK",true);}catch(IllegalStateException e){
+                if(!"SESSION_CONTRACT".equals(e.getMessage()))throw e;refused=true;c.rollback();
+            }
+            if(!refused)throw new IllegalStateException("polluted connection accepted");
+            try(var p=c.prepareStatement("SELECT COUNT(*) FROM exp10_order_ts WHERE order_id=?")){
+                p.setString(1,key.substring(0,key.length()-2));try(var r=p.executeQuery()){
+                    if(!r.next()||r.getInt(1)!=0)throw new IllegalStateException("polluted path changed data");
+                    emit("PROTECT",key,"REFUSED",old,Integer.toString(r.getInt(1)));
+                }
+            }
+        }
+        pool.getHikariPoolMXBean().softEvictConnections();
+        try(Connection c=pool.getConnection()){
+            String fresh=state(c,key,"P2",true)[0];
+            if(fresh.equals(old))throw new IllegalStateException("pool not replaced");
+            emit("RECOVERY",key,old,fresh);
+        }
+    }
+    static void quant(String line)throws Exception{
+        String[] a=line.split("\\t",-1);
+        String key=a[0],s=a[1],id=a[2],mode=a[3];Instant input=Instant.parse(a[4]);
+        boolean truncate=mode.equals("QUANT_TRUNC");
+        var props=Evidence.props("K3");
+        if(truncate)props.setProperty("sessionVariables","sql_mode='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION,TIME_TRUNCATE_FRACTIONAL'");
+        try(Connection c=DriverManager.getConnection(Evidence.URL,props)){
+            c.setAutoCommit(false);String wid=state(c,key,"W",true)[0];
+            var ci=c.unwrap(com.mysql.cj.jdbc.ConnectionImpl.class);
+            String cached=ci.getSession().getServerSession().getServerVariable("sql_mode");
+            emit("QUANT_MODE",key,mode,cached,input.toString());
+            String api;
+            try(var p=c.prepareStatement("INSERT INTO exp10_quant_"+s+"(id,v) VALUES (?,?)")){
+                p.setString(1,id);
+                switch(s){
+                    case "ts" -> {p.setTimestamp(2,Timestamp.from(input));api="setTimestamp";}
+                    case "dt" -> {p.setObject(2,LocalDateTime.ofInstant(input,ZoneOffset.UTC));api="setObject";}
+                    case "us" -> {long v=Handlers.encode(input,1000000);
+                        if(!truncate&&input.getNano()%1000>=500)v=Math.addExact(v,1);p.setLong(2,v);api="setLong";}
+                    default -> throw new IllegalArgumentException(s);
+                }
+                var ps=p.unwrap(com.mysql.cj.jdbc.ClientPreparedStatement.class);
+                String binding=ps.getQueryBindings().getBindValues()[1].getMysqlType().name();
+                int count=p.executeUpdate();
+                if(count!=1||p.getWarnings()!=null)throw new SQLException("quant write count/warning");
+                emit("QUANT_BIND",key,api,binding,ps.getClass().getName(),Integer.toString(count));
+            }
+            c.commit();emit("TX",key,"COMMIT",wid);
+            try(Connection r=DriverManager.getConnection(Evidence.URL,Evidence.props("K3"))){
+                String rid=state(r,key,"J",true)[0];if(rid.equals(wid))throw new IllegalStateException("quant reader reused");
+                try(var p=r.prepareStatement("SELECT v FROM exp10_quant_"+s+" WHERE id=?")){
+                    p.setString(1,id);try(var rs=p.executeQuery()){
+                        if(!rs.next())throw new SQLException("missing quant value");
+                        Instant v=readInstant(rs,"v",s);if(rs.next())throw new SQLException("extra quant row");
+                        emit("QUANT",key,v.toString());
+                    }
                 }
             }
         }
@@ -157,7 +251,14 @@ public class OrderMain {
         try(var context=app.run()){
             var f=context.getBean(SqlSessionFactory.class);
             var lines=Files.readAllLines(Path.of(args[1]));
-            for(String line:lines)execute(f,line);
+            for(String line:lines){
+                String[] parts=line.split("\\t",-1);
+                if(parts[3].startsWith("QUANT_"))quant(line);
+                else{
+                    if(parts[3].equals("RECOVER"))pollution(context.getBean(HikariDataSource.class),parts[0]);
+                    execute(f,line);
+                }
+            }
             emit("END",String.valueOf(lines.size()));
         }
     }
