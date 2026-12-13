@@ -1,6 +1,6 @@
-# EXP-11 第四阶段静态覆盖审查与准备门槛
+# EXP-11 候选矩阵前覆盖审查
 
-状态：实施收尾代码已编写，下一步为固定VMware无数据库prepare。未运行实际MySQL、未冻结最终清单，16项AC均未验收。设计基准47ff3115ddde08e912395d3ab9cf41f63a07b2bb，历史EXP-10受控源文件以验收提交f92ebf0e6b543297369b1e49faa834b1cd570c71差异审查。
+状态：准备及单环境预演已通过；已冻结完整独立预期，正式候选矩阵入口开放。详见[pilot-review](pilot-review.md)。16项AC均待完整矩阵及故障注入后正式验收。
 
 | AC | 当前实现及剩余工作 |
 |---|---|
@@ -21,11 +21,4 @@
 | 15 | freeze语义键及SHA、28种预定变异、真实归档副本工具、流式哈希/重放、安全恢复、prepare审查包；32 Python/6新增Java测试方法已编写，待VM执行。单环境stdout峰值及28轮重放磁盘/耗时需评估 |
 | 16 | 当前仍35/49，无RPT-11；不签发正式验收，不提前制定最终规范 |
 
-freeze.py中的语义键是确定性业务检查点，不是SQL数、原始事件数或已通过数。完整清单压缩为共享逻辑模板与15组显式键摘要；APP/PREC/NEG及变异目标纳入。必须收到prepare真实生成的清单和哈希才能进行独立冻结审查。28种变异是已编写设计，不是实测成功；真实完整矩阵归档尚不存在。ALL_RESULT同一A查询45组同样的错误成员，验证该业务输出维度一致但不正确；绑定、种子读取等仅证据变异不自动判定查询结果不一致。需要进一步审查四维适用边界及故障变异精确判定。
-
-无数据库prepare只运行Python/Maven及源差异核对，不启动容器/数据库，失败同样保留ZIP。当前正式candidate入口仍关闭。AI沙箱Java21、无Maven、GitHub直接DNS失败，未执行仓库测试及MySQL，避免盲目继续累积未编译代码；由用户VM运行prepare后修复和最终冻结。禁止把REVIEW_READY或POSITIVE_PASS当正式验收。
-
-
-### 2026-12-13 preparation review and pilot gate
-
-Preparation passed at ec9a9e0; independent evidence review: [preparation-review](preparation-review.md). Full review manifest SHA-256 `2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a`. Next action: run `python3 tools/order-query-timezone-matrix/run.py pilot --sha256 2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a` in the fixed VM. This is a real database pilot (one environment, all logical corpus, 3 storage contracts); `PILOT_PASS` is not formal acceptance. Send ZIP, cleanup JSON and terminal output. Do not run full matrix/fault-suite until pilot evidence/capacity reviewed. No final freeze or acceptance yet. Current B01–35 only.
+freeze.py语义键为业务检查点，不等于SQL/原始事件数。经准备审查和实际预演，冻结SHA-256 `2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a`，5,169,846语义键。预演真实覆盖1环境×3存储、所有5业务区及全部逻辑查询，32 Python/12 Java通过；实际结果独立审查见pilot-review。表中待实测均指完整15环境，不是尚无任何实测。28种真实归档故障注入仍待执行，不降低标准。候选入口candidate执行冻结完整矩阵，POSITIVE_PASS仅矩阵阶段通过，后续独立审查和fault-suite另行执行。预估20 GiB可用空间门槛；未改变原实验语义或清单。原EXP-10不重跑正式实验、不改原代码。仍35/49。

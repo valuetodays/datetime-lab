@@ -161,8 +161,18 @@ def cleanup(owned,path):
         return ok
     except Exception as e:
         write(path,{"rc":1,"error":redact(str(e))});return False
+FROZEN_MANIFEST_SHA256="2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a"
+MIN_CANDIDATE_FREE=20*1024**3
+
+def candidate():
+    """Full frozen matrix stage; faults and independent formal acceptance remain separate."""
+    free=shutil.disk_usage(ROOT).free
+    print("EXP-11 candidate free disk GiB:",round(free/1024**3,2),flush=True)
+    need(free>=MIN_CANDIDATE_FREE,"candidate requires at least 20 GiB free in repository filesystem")
+    return run_positive(FROZEN_MANIFEST_SHA256,matrix=True)
+
 def run_positive(expected_sha,matrix=False,pilot=False):
-    # Explicit opt-in to this non-acceptance slice; no full candidate entry.
+    # Explicit opt-in; matrix success alone never constitutes formal acceptance.
     need(sys.platform.startswith("linux") and sys.version_info[:3]==(3,12,3)
          and not os.environ.get("DOCKER_HOST") and not os.environ.get("DOCKER_CONTEXT"),"fixed VM/local Docker required")
     data=design(matrix);raw=canonical(data)
@@ -188,7 +198,7 @@ def run_positive(expected_sha,matrix=False,pilot=False):
         if d and not d.log.closed:d.finish()
     finally:os.environ.pop("EXP10_PASSWORD",None)
     meta["endedUtc"]=datetime.now(timezone.utc).isoformat();write(archive/"run.json",meta);seal(archive)
-    if pilot:print("EXP-11 pilot: offline transcript replay",flush=True)
+    print("EXP-11: offline transcript replay",flush=True)
     replay_start=time.monotonic()
     r=verify(archive,matrix,require_cleanup=False,pilot=pilot)
     replay_seconds=time.monotonic()-replay_start
@@ -258,6 +268,7 @@ def prepare():
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="action",required=True)
     sub.add_parser("selftest")
+    sub.add_parser("candidate",help="execute frozen full matrix; fault suite remains separate")
     sub.add_parser("prepare",help="no-database build, tests and independent manifest for review")
     f=sub.add_parser("fault-suite");f.add_argument("archive",type=Path)
     m=sub.add_parser("manifest");modes=m.add_mutually_exclusive_group();modes.add_argument("--slice",action="store_true");modes.add_argument("--matrix",action="store_true");m.add_argument("--full-json",action="store_true")
@@ -268,6 +279,7 @@ def main():
     a=p.parse_args()
     if a.action=="selftest":selftest();return 0
     if a.action=="prepare":return prepare()
+    if a.action=="candidate":return candidate()
     if a.action=="fault-suite":
         archive=a.archive.resolve();out=archive.with_name(archive.name+"-fault-suite.json")
         need(not out.exists(),"fault-suite report already exists")
