@@ -1,0 +1,674 @@
+{
+  "experiment": "EXP-07",
+  "schema": 1,
+  "design": "0b94851e3cddb5e65e4ed3c98ec408bd1a7d1d39",
+  "groups": [
+    "m01",
+    "m05",
+    "m09"
+  ],
+  "systems": [
+    "UTC",
+    "Asia/Shanghai",
+    "America/New_York"
+  ],
+  "globals": [
+    "SYSTEM",
+    "+00:00",
+    "+08:00",
+    "-05:00"
+  ],
+  "sessions": [
+    null,
+    "SYSTEM",
+    "+00:00",
+    "+08:00",
+    "-05:00",
+    "+05:30"
+  ],
+  "samples": {
+    "T1": 1798738200,
+    "T2": 1782927000
+  },
+  "dates": [
+    "2027-01-01",
+    "2026-12-31",
+    "2024-02-29"
+  ],
+  "times": [
+    "00:00:00",
+    "09:30:00",
+    "23:59:59",
+    "24:00:00",
+    "36:30:00",
+    "-01:30:00",
+    "12:30:00.123456"
+  ],
+  "integers": [
+    "1798738200",
+    "1798738200000",
+    "1798738200000000",
+    "1798738200123",
+    "1798738200123456",
+    "0",
+    "-1",
+    "2147483648",
+    "9223372036854775807",
+    "-9223372036854775808"
+  ],
+  "fractions": [
+    "000000",
+    "000001",
+    "123456",
+    "123499",
+    "123500",
+    "499999",
+    "500000",
+    "999999"
+  ],
+  "counts": {
+    "mainWrites": 1896,
+    "mainReads": 11376,
+    "writes": 2090,
+    "reads": 11984,
+    "boundaries": 73,
+    "functions": 14,
+    "invalidFsp": 3,
+    "dstObserve": 2
+  },
+  "boundary": [
+    {
+      "id": "BD01-DATE-0",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "1000-01-01",
+      "kind": "OK",
+      "value": "1000-01-01"
+    },
+    {
+      "id": "BD01-DATE-1",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "9999-12-31",
+      "kind": "OK",
+      "value": "9999-12-31"
+    },
+    {
+      "id": "BD02-DATE-0",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "2026-02-29",
+      "kind": "E",
+      "value": "2026-02-29"
+    },
+    {
+      "id": "BD02-DATE-1",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "2026-04-31",
+      "kind": "E",
+      "value": "2026-04-31"
+    },
+    {
+      "id": "BD02-DATE-2",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "0000-00-00",
+      "kind": "E",
+      "value": "0000-00-00"
+    },
+    {
+      "id": "BD02-DATE-3",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "2026-00-01",
+      "kind": "E",
+      "value": "2026-00-01"
+    },
+    {
+      "id": "BD02-DATE-4",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "10000-01-01",
+      "kind": "E",
+      "value": "10000-01-01"
+    },
+    {
+      "id": "BD03-DATE-0",
+      "type": "DATE",
+      "mode": "SM03",
+      "input": "2026-02-29",
+      "kind": "W",
+      "value": "0000-00-00"
+    },
+    {
+      "id": "BD03-DATE-1",
+      "type": "DATE",
+      "mode": "SM03",
+      "input": "2026-04-31",
+      "kind": "W",
+      "value": "0000-00-00"
+    },
+    {
+      "id": "BD04-DATE-0",
+      "type": "DATE",
+      "mode": "SM03",
+      "input": "0000-00-00",
+      "kind": "OK",
+      "value": "0000-00-00"
+    },
+    {
+      "id": "BD04-DATE-1",
+      "type": "DATE",
+      "mode": "SM03",
+      "input": "2026-00-01",
+      "kind": "OK",
+      "value": "2026-00-01"
+    },
+    {
+      "id": "BD05-DATE-0",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "0999-12-31",
+      "kind": "O",
+      "value": "0999-12-31"
+    },
+    {
+      "id": "BD05-DATE-1",
+      "type": "DATE",
+      "mode": "SM01",
+      "input": "0001-01-01",
+      "kind": "O",
+      "value": "0001-01-01"
+    },
+    {
+      "id": "BT01-DATETIME0-0",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "1000-01-01 00:00:00",
+      "kind": "OK",
+      "value": "1000-01-01 00:00:00"
+    },
+    {
+      "id": "BT01-DATETIME0-1",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "9999-12-31 23:59:59",
+      "kind": "OK",
+      "value": "9999-12-31 23:59:59"
+    },
+    {
+      "id": "BT01-DATETIME0-2",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "2100-01-01 00:00:00",
+      "kind": "OK",
+      "value": "2100-01-01 00:00:00"
+    },
+    {
+      "id": "BT02-DATETIME0-0",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "2026-02-29 12:00:00",
+      "kind": "E",
+      "value": "2026-02-29 12:00:00"
+    },
+    {
+      "id": "BT02-DATETIME0-1",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "0000-00-00 00:00:00",
+      "kind": "E",
+      "value": "0000-00-00 00:00:00"
+    },
+    {
+      "id": "BT02-DATETIME0-2",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "2026-00-01 12:00:00",
+      "kind": "E",
+      "value": "2026-00-01 12:00:00"
+    },
+    {
+      "id": "BT02-DATETIME0-3",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "10000-01-01 00:00:00",
+      "kind": "E",
+      "value": "10000-01-01 00:00:00"
+    },
+    {
+      "id": "BT03-DATETIME0-0",
+      "type": "DATETIME(0)",
+      "mode": "SM03",
+      "input": "2026-02-29 12:00:00",
+      "kind": "W",
+      "value": "0000-00-00 00:00:00"
+    },
+    {
+      "id": "BT04-DATETIME0-0",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "0999-12-31 23:59:59",
+      "kind": "O",
+      "value": "0999-12-31 23:59:59"
+    },
+    {
+      "id": "BT05-DATETIME6-0",
+      "type": "DATETIME(6)",
+      "mode": "SM01",
+      "input": "1000-01-01 00:00:00.000000",
+      "kind": "OK",
+      "value": "1000-01-01 00:00:00.000000"
+    },
+    {
+      "id": "BT05-DATETIME6-1",
+      "type": "DATETIME(6)",
+      "mode": "SM01",
+      "input": "9999-12-31 23:59:59.499999",
+      "kind": "OK",
+      "value": "9999-12-31 23:59:59.499999"
+    },
+    {
+      "id": "BT06-DATETIME6-0",
+      "type": "DATETIME(6)",
+      "mode": "SM01",
+      "input": "9999-12-31 23:59:59.500000",
+      "kind": "O",
+      "value": "9999-12-31 23:59:59.500000"
+    },
+    {
+      "id": "BT06-DATETIME6-1",
+      "type": "DATETIME(6)",
+      "mode": "SM01",
+      "input": "9999-12-31 23:59:59.999999",
+      "kind": "O",
+      "value": "9999-12-31 23:59:59.999999"
+    },
+    {
+      "id": "BS01-TIMESTAMP0-0",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "1970-01-01 00:00:01",
+      "kind": "OK",
+      "value": "1970-01-01 00:00:01"
+    },
+    {
+      "id": "BS01-TIMESTAMP0-1",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "2038-01-19 03:14:06",
+      "kind": "OK",
+      "value": "2038-01-19 03:14:06"
+    },
+    {
+      "id": "BS01-TIMESTAMP0-2",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "2038-01-19 03:14:07",
+      "kind": "OK",
+      "value": "2038-01-19 03:14:07"
+    },
+    {
+      "id": "BS02-TIMESTAMP0-0",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "1969-12-31 23:59:59",
+      "kind": "E",
+      "value": "1969-12-31 23:59:59"
+    },
+    {
+      "id": "BS02-TIMESTAMP0-1",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "1970-01-01 00:00:00",
+      "kind": "E",
+      "value": "1970-01-01 00:00:00"
+    },
+    {
+      "id": "BS02-TIMESTAMP0-2",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "2038-01-19 03:14:08",
+      "kind": "E",
+      "value": "2038-01-19 03:14:08"
+    },
+    {
+      "id": "BS02-TIMESTAMP0-3",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "2100-01-01 00:00:00",
+      "kind": "E",
+      "value": "2100-01-01 00:00:00"
+    },
+    {
+      "id": "BS03-TIMESTAMP0-0",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM03",
+      "input": "2038-01-19 03:14:08",
+      "kind": "W",
+      "value": "0000-00-00 00:00:00"
+    },
+    {
+      "id": "BS04-TIMESTAMP6-0",
+      "type": "TIMESTAMP(6)",
+      "mode": "SM01",
+      "input": "1970-01-01 00:00:01.000000",
+      "kind": "OK",
+      "value": "1970-01-01 00:00:01.000000"
+    },
+    {
+      "id": "BS04-TIMESTAMP6-1",
+      "type": "TIMESTAMP(6)",
+      "mode": "SM01",
+      "input": "2038-01-19 03:14:07.000000",
+      "kind": "OK",
+      "value": "2038-01-19 03:14:07.000000"
+    },
+    {
+      "id": "BS04-TIMESTAMP6-2",
+      "type": "TIMESTAMP(6)",
+      "mode": "SM01",
+      "input": "2038-01-19 03:14:07.499999",
+      "kind": "OK",
+      "value": "2038-01-19 03:14:07.499999"
+    },
+    {
+      "id": "BS05-TIMESTAMP6-0",
+      "type": "TIMESTAMP(6)",
+      "mode": "SM01",
+      "input": "2038-01-19 03:14:07.500000",
+      "kind": "O",
+      "value": "2038-01-19 03:14:07.500000"
+    },
+    {
+      "id": "BS05-TIMESTAMP6-1",
+      "type": "TIMESTAMP(6)",
+      "mode": "SM01",
+      "input": "2038-01-19 03:14:07.999999",
+      "kind": "O",
+      "value": "2038-01-19 03:14:07.999999"
+    },
+    {
+      "id": "BS06-TIMESTAMP6-0",
+      "type": "TIMESTAMP(6)",
+      "mode": "SM01",
+      "input": "2038-01-19 03:14:08.000000",
+      "kind": "E",
+      "value": "2038-01-19 03:14:08.000000"
+    },
+    {
+      "id": "BM01-TIME0-0",
+      "type": "TIME(0)",
+      "mode": "SM01",
+      "input": "-838:59:59",
+      "kind": "OK",
+      "value": "-838:59:59"
+    },
+    {
+      "id": "BM01-TIME0-1",
+      "type": "TIME(0)",
+      "mode": "SM01",
+      "input": "838:59:59",
+      "kind": "OK",
+      "value": "838:59:59"
+    },
+    {
+      "id": "BM02-TIME0-0",
+      "type": "TIME(0)",
+      "mode": "SM01",
+      "input": "-839:00:00",
+      "kind": "E",
+      "value": "-839:00:00"
+    },
+    {
+      "id": "BM02-TIME0-1",
+      "type": "TIME(0)",
+      "mode": "SM01",
+      "input": "839:00:00",
+      "kind": "E",
+      "value": "839:00:00"
+    },
+    {
+      "id": "BM02-TIME0-2",
+      "type": "TIME(0)",
+      "mode": "SM01",
+      "input": "12:60:00",
+      "kind": "E",
+      "value": "12:60:00"
+    },
+    {
+      "id": "BM03-TIME0-0",
+      "type": "TIME(0)",
+      "mode": "SM03",
+      "input": "-839:00:00",
+      "kind": "W",
+      "value": "-838:59:59"
+    },
+    {
+      "id": "BM03-TIME0-1",
+      "type": "TIME(0)",
+      "mode": "SM03",
+      "input": "839:00:00",
+      "kind": "W",
+      "value": "838:59:59"
+    },
+    {
+      "id": "BM03-TIME0-2",
+      "type": "TIME(0)",
+      "mode": "SM03",
+      "input": "12:60:00",
+      "kind": "W",
+      "value": "00:00:00"
+    },
+    {
+      "id": "BM04-TIME6-0",
+      "type": "TIME(6)",
+      "mode": "SM01",
+      "input": "-838:59:59.000000",
+      "kind": "OK",
+      "value": "-838:59:59.000000"
+    },
+    {
+      "id": "BM04-TIME6-1",
+      "type": "TIME(6)",
+      "mode": "SM01",
+      "input": "838:59:59.000000",
+      "kind": "OK",
+      "value": "838:59:59.000000"
+    },
+    {
+      "id": "BM05-TIME6-0",
+      "type": "TIME(6)",
+      "mode": "SM01",
+      "input": "-838:59:59.000001",
+      "kind": "O",
+      "value": "-838:59:59.000001"
+    },
+    {
+      "id": "BM05-TIME6-1",
+      "type": "TIME(6)",
+      "mode": "SM01",
+      "input": "838:59:59.000001",
+      "kind": "O",
+      "value": "838:59:59.000001"
+    },
+    {
+      "id": "BI01-BIGINT-0",
+      "type": "BIGINT",
+      "mode": "SM01",
+      "input": "-9223372036854775808",
+      "kind": "OK",
+      "value": "-9223372036854775808"
+    },
+    {
+      "id": "BI01-BIGINT-1",
+      "type": "BIGINT",
+      "mode": "SM01",
+      "input": "9223372036854775807",
+      "kind": "OK",
+      "value": "9223372036854775807"
+    },
+    {
+      "id": "BI02-BIGINT-0",
+      "type": "BIGINT",
+      "mode": "SM01",
+      "input": "-9223372036854775809",
+      "kind": "E",
+      "value": "-9223372036854775809"
+    },
+    {
+      "id": "BI02-BIGINT-1",
+      "type": "BIGINT",
+      "mode": "SM01",
+      "input": "9223372036854775808",
+      "kind": "E",
+      "value": "9223372036854775808"
+    },
+    {
+      "id": "BI03-BIGINT-0",
+      "type": "BIGINT",
+      "mode": "SM03",
+      "input": "-9223372036854775809",
+      "kind": "W",
+      "value": "-9223372036854775808"
+    },
+    {
+      "id": "BI03-BIGINT-1",
+      "type": "BIGINT",
+      "mode": "SM03",
+      "input": "9223372036854775808",
+      "kind": "W",
+      "value": "9223372036854775807"
+    },
+    {
+      "id": "BO01-DATETIME0-0",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "2026-12-31 17:30:00-00:00",
+      "kind": "E",
+      "value": "2026-12-31 17:30:00-00:00"
+    },
+    {
+      "id": "BO01-DATETIME0-1",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "2026-12-31 17:30:00+14:01",
+      "kind": "E",
+      "value": "2026-12-31 17:30:00+14:01"
+    },
+    {
+      "id": "BO01-DATETIME0-2",
+      "type": "DATETIME(0)",
+      "mode": "SM01",
+      "input": "2026-12-31 17:30:00 Asia/Shanghai",
+      "kind": "E",
+      "value": "2026-12-31 17:30:00 Asia/Shanghai"
+    },
+    {
+      "id": "BO01-TIMESTAMP0-0",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "2026-12-31 17:30:00-00:00",
+      "kind": "E",
+      "value": "2026-12-31 17:30:00-00:00"
+    },
+    {
+      "id": "BO01-TIMESTAMP0-1",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "2026-12-31 17:30:00+14:01",
+      "kind": "E",
+      "value": "2026-12-31 17:30:00+14:01"
+    },
+    {
+      "id": "BO01-TIMESTAMP0-2",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "input": "2026-12-31 17:30:00 Asia/Shanghai",
+      "kind": "E",
+      "value": "2026-12-31 17:30:00 Asia/Shanghai"
+    },
+    {
+      "id": "BS07-+08:00-0",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "+08:00",
+      "input": "1970-01-01 08:00:01",
+      "kind": "OK",
+      "value": "1970-01-01 00:00:01"
+    },
+    {
+      "id": "BS07-+08:00-1",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "+08:00",
+      "input": "2038-01-19 11:14:07",
+      "kind": "OK",
+      "value": "2038-01-19 03:14:07"
+    },
+    {
+      "id": "BS07-+08:00-2",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "+08:00",
+      "input": "2038-01-19 11:14:08",
+      "kind": "E",
+      "value": ""
+    },
+    {
+      "id": "BS07--05:00-0",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "-05:00",
+      "input": "1969-12-31 19:00:01",
+      "kind": "OK",
+      "value": "1970-01-01 00:00:01"
+    },
+    {
+      "id": "BS07--05:00-1",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "-05:00",
+      "input": "2038-01-18 22:14:07",
+      "kind": "OK",
+      "value": "2038-01-19 03:14:07"
+    },
+    {
+      "id": "BS07--05:00-2",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "-05:00",
+      "input": "2038-01-18 22:14:08",
+      "kind": "E",
+      "value": ""
+    },
+    {
+      "id": "BS07-+05:30-0",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "+05:30",
+      "input": "1970-01-01 05:30:01",
+      "kind": "OK",
+      "value": "1970-01-01 00:00:01"
+    },
+    {
+      "id": "BS07-+05:30-1",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "+05:30",
+      "input": "2038-01-19 08:44:07",
+      "kind": "OK",
+      "value": "2038-01-19 03:14:07"
+    },
+    {
+      "id": "BS07-+05:30-2",
+      "type": "TIMESTAMP(0)",
+      "mode": "SM01",
+      "zone": "+05:30",
+      "input": "2038-01-19 08:44:08",
+      "kind": "E",
+      "value": ""
+    }
+  ]
+}
