@@ -170,3 +170,7 @@ M01 S2/S3 各执行以下6个独立查询（12键）；输入固定，不由读�
 修订仅覆盖 BD03-DATE-0、BD03-DATE-1、BT03-DATETIME0-0、BS03-TIMESTAMP0-0。独立依据：MySQL 8.4 手册 [DATE/DATETIME/TIMESTAMP](https://dev.mysql.com/doc/refman/8.4/en/datetime.html) 与 [SQL Modes](https://dev.mysql.com/doc/refman/8.4/en/sql-mode.html) 说明非严格模式下非法日期可转换为零值并警告；[错误参考](https://dev.mysql.com/doc/mysql-errors/8.4/en/server-error-reference.html) 定义 1264 为 ER_WARN_DATA_OUT_OF_RANGE / 22003。MySQL 8.4.11 [sql/field.cc 源码镜像](https://fossies.org/dox/mysql-8.4.11/field_8cc_source.html) 4538～4555 行的 Field_temporal::set_warnings 将越界、零日期及零日期分量标志映射为该诊断，4970～4985 行的 TIMESTAMP 转换检查也设置越界标志。因此此前把非严格 DATE/DATETIME/TIMESTAMP 诊断限于1265/1292过窄。源码镜像检索片段及官方定义为独立依据，并非以首轮输出自动学习预期。
 
 上述四键改为必须无 SQL error、恰好一条 Warning 1264，消息指明 v 字段、row 1，独立读取零值仍必须精确匹配原预期。其余诊断码、字段值、样本、矩阵与覆盖均不改。不接受任意 warning，也不把首次 FAIL 追认为 PASS。新增六项诊断规则自测。等待修复后完整真实矩阵和全部归档故障注入；正式验收以修复提交的新归档为准。
+
+## 10. 修订后正式验证
+
+正式被测提交 d2797d272581f7426909682b3e6dad79bc6ccdbf，归档 20261213T050851Z-74f12efe 已通过。四个修订诊断键及其原零值均通过；其余固定预期不变。探索结果及限制见 [RPT-07](../reports/RPT-07-mysql-field-types.md)，不追溯改写首次 FAIL。

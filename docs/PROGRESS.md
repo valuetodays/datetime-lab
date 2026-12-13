@@ -8,7 +8,7 @@
 
 - [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：验证中，整体未通过。
 - [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：已通过，A01～A34 全部完成指定时区矩阵验收；详见 [RPT-05](reports/RPT-05-java-timezone-automation.md)。
-- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：部分通过，B01～B08 已验收（8/49），详见 [RPT-06](reports/RPT-06-mysql-native-time.md)；B09～B49 待验证。
+- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：部分通过，B01～B15 已验收（15/49），详见 [RPT-06](reports/RPT-06-mysql-native-time.md)、[RPT-07](reports/RPT-07-mysql-field-types.md)；B16～B49 待验证。
 - Docker、其他操作系统及语言：后续按目标逐步立项。
 
 核心目标不是强制 JVM 使用 UTC，而是在相同输入、真实时间点及业务规则下，不因环境默认时区改变而得到错误业务结果。
@@ -23,7 +23,7 @@
 | [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 已验收 | [RPT-04](reports/RPT-04-java-time-boundaries.md)：225/225（含回归），114 个新增 RESULT 一致 |
 | [EXP-05](experiments/EXP-05-java-timezone-automation.md) | A30～A34 | 两工程及独立工具 | 已验收 | [RPT-05](reports/RPT-05-java-timezone-automation.md)：300/300 Java、38/38 Python、990 RESULT 一致 |
 | [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 已验收 | [RPT-06](reports/RPT-06-mysql-native-time.md)：12/12 基础组、384/384 正式记录、25/25 自测 |
-| [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 首版实现待真实执行 | [独立预期](experiments/EXP-07-mysql-field-types-expectations.md)，尚未真实执行 |
+| [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 已验收 | [RPT-07](reports/RPT-07-mysql-field-types.md)：12/12组、2090写、11984读、25/25自测、10/10故障注入 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -50,9 +50,13 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 - 验收后已同步 mysql-lab README、environment-baseline.json、自动化工具 README 及 EXP-06 方案中的遗留状态。此为文档/元数据更新，不修改实验逻辑；受控输入哈希已随文档变化，历史归档复验仍使用原始被测提交 `a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd`。
 
-## 5. 协作交接：EXP-07 首次执行失败，修订诊断后待完整复跑
+## 5. 最近完成：EXP-07 / B09～B15；下一阶段 EXP-08 方案讨论
 
-首次真实运行提交 `60af0f5e88f9bf8f121898784dbc4d7e49cf66a9`，归档 `20261213T050252Z-ba3dc550`，ZIP SHA-256 `77c902c3450d4def27072e13b6220be21a4d5cae9abd49d1dd89be2c52c43f0c`。19/19 自测、12/12环境、2090写、11984读、73边界均完成，自动验收正确性失败（四项SM03警告码），未执行归档故障注入。AI 独立核对五项证据哈希及四次原始诊断、独立读回。依据官方手册及8.4.11源码，限定修订四键为1264，字段值及其他规则不变；新增六项自测（计划25项）。详见 [独立预期](experiments/EXP-07-mysql-field-types-expectations.md) 第9节。修复尚未实跑；用户确认本轮残留实例所有权后清理m01/m05/m09，再拉取最新提交、执行完整EXP-07并提供新ZIP及清理证据。历史归档保留，OBJ-01-B仍8/49。
+[正式报告 RPT-07](reports/RPT-07-mysql-field-types.md) / [实验方案](experiments/EXP-07-mysql-field-types.md) / [独立预期](experiments/EXP-07-mysql-field-types-expectations.md)。首次提交 `60af0f5e88f9bf8f121898784dbc4d7e49cf66a9`、归档 `20261213T050252Z-ba3dc550` 完整执行但四项非严格模式警告码不符，保留 FAIL；修订为1264并增加六项自测，其他预期不变。
+
+正式被测提交 `d2797d272581f7426909682b3e6dad79bc6ccdbf`、归档 `20261213T050851Z-74f12efe`、ZIP SHA-256 `369d6fb760a765bf1ee391ce764a0b662dda9c58c89072b44b28915d8afa43c3`。12/12组、2090写、11984读（不含边界）、73/73边界、25/25自测、10/10 NEG、10/10故障注入，四维PASS；终端Cleanup: OK，独立cleanup JSON未上传。AI 重算ZIP及5原始哈希、41输入与GitHub被测提交一致，从5765事件独立核对11984正式读键、73边界、389连接及实际Session向量；AI未运行同源入口，用户本地同源重放通过。限制与方案实施差异见报告。
+
+EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，B16～B49及最终15组业务矩阵待验证。下一阶段拟 EXP-08（B16～B24：JDBC 驱动原生行为），先共同讨论版本、参数、实验分组、独立预期与验收；尚未立项实现。不重新执行 EXP-06/07，不提前形成最终工程规范。
 
 ## 6. 重要历史代码及报告提交
 
@@ -77,12 +81,15 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 | [a4b44a6](https://github.com/valuetodays/datetime-lab/commit/a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd) | EXP-06 正式被测代码 |
 
+| [60af0f5](https://github.com/valuetodays/datetime-lab/commit/60af0f5e88f9bf8f121898784dbc4d7e49cf66a9) | EXP-07 首次失败被测提交 |
+| [d2797d2](https://github.com/valuetodays/datetime-lab/commit/d2797d272581f7426909682b3e6dad79bc6ccdbf) | EXP-07 正式被测提交 |
+
 最新仓库 HEAD 以 Git 为准；后续纯文档提交不等于实验代码发生变化。
 
 ## 7. 新对话启动方式
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06（B01～B08）已验收。请读取 OBJ-01-B、RPT-06、EXP-06、EXP-07 正式方案与独立预期，确认 HEAD 与最新实现/执行状态；不重做已验收实验。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 与 EXP-06/07（B01～B15）已验收。请读取 OBJ-01-B、RPT-06、RPT-07 及 EXP-07 方案，确认 HEAD，接续 EXP-08（拟 B16～B24 JDBC 驱动行为）的方案讨论，暂不实现代码，不重做已验收实验。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
