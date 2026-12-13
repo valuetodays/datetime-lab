@@ -117,7 +117,7 @@ class CoreExperiment(Scenario):
             self.state(root,"+00:00",g)
             for col in DB_FIELDS:root.exec(f"DELETE FROM exp08_{col}")
             for (gg,col,row),value in sorted(self.seeds.items()):
-                if gg==g:root.exec(f"INSERT INTO exp08_{col} (id,v) VALUES ({q(row)},{value if value=='NULL' else q(value)})")
+                if gg==g:root.exec(f"INSERT INTO exp08_{col} (id,v) VALUES ({q(row)},{value if value=='NULL' else q(FOLD_INPUTS.get(row,value))})")
     def run_batch(self,settings,items):
         self.batch_no+=1
         name=f"batch-{self.batch_no:04d}"
@@ -167,7 +167,7 @@ class CoreExperiment(Scenario):
             if case.category=="OBSERVE":
                 self.observations.append({"key":case.key,"status":status,"stage":stage,"class":fields[11],"value":fields[12],"diagnostic":fields[16],"warnings":fields[15]})
             elif case.category=="REJECT":
-                self.check(status=="SQL_ERROR" and stage=="read",case.key+": expected typed rejection")
+                self.check(status=="SQL_ERROR" and stage in (("read",) if case.direction=="R" else ("bind","execute")),case.key+": expected SQL rejection")
             else:
                 self.check(status=="OK" and not fields[15],case.key+": unexpected SQL failure/warning "+fields[16]+fields[15])
                 if case.direction=="R" and status=="OK":

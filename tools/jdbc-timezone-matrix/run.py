@@ -88,6 +88,71 @@ def verify(archive):
         return result
     except Exception as e:return {"status":"FAIL","scope":"development-expanded-not-formal","evidenceValid":True,"coverage":False,"correctness":None,"consistency":None,"issues":[str(e)]}
 
+def mutate(archive,kind):
+    from base64 import b64decode,b64encode
+    from model import generate
+    path=archive/"transcript.jsonl"
+    events=[json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    bykey={x.key:x for x in generate()[0]};changed=0
+    for ev in events:
+        if ev.get("op")!="command" or not ev.get("args") or ev["args"][0]!="java" or "-cp" not in ev["args"]:continue
+        lines=ev["stdout"].splitlines()
+        i=0
+        while i<len(lines):
+            bits=lines[i].split("\t")
+            if len(bits)<3 or bits[0]!="EXP08":i+=1;continue
+            typ=bits[1];a=[b64decode(v,validate=True).decode() for v in bits[2:]]
+            def setfield(k,value):
+                a[k]=value
+                lines[i]="EXP08\t"+typ+"\t"+"\t".join(b64encode(v.encode()).decode() for v in a)
+            if typ=="ENV" and kind in ("JVM","SESSION","PROTOCOL","CONNECTION"):
+                idx={"JVM":1,"SESSION":15,"PROTOCOL":12,"CONNECTION":13}[kind]
+                setfield(idx,"BAD" if kind!="CONNECTION" else "0");changed+=1;break
+            if typ!="CASE":i+=1;continue
+            case=bykey[a[0]]
+            if kind in ("MISSING","DUPLICATE","EXTRA") and case.direction=="R":
+                if kind=="MISSING":del lines[i]
+                elif kind=="DUPLICATE":lines.insert(i,lines[i])
+                else:setfield(0,"unexpected-case-key")
+                changed+=1;break
+            if kind in ("SINGLE_RESULT","ALL_RESULT","HASH") and case.direction=="R" and case.semantic_key=="timestamp.T1":
+                setfield(12,"1798738201:000000000");changed+=1
+                if kind!="ALL_RESULT":break
+            if kind=="CONTROL" and case.direction=="R" and case.category=="CONTROL" and case.expected:
+                setfield(12,"WRONG");changed+=1;break
+            if kind=="UNIT" and case.direction=="R" and case.semantic_key=="long.T1":
+                setfield(12,"1798738200");changed+=1;break
+            if kind=="MICRO" and case.direction=="R" and case.group=="G06_PREC" and case.expected.endswith("123456000"):
+                setfield(12,case.expected[:-3]+"001");changed+=1;break
+            i+=1
+        ev["stdout"]="\n".join(lines)+"\n"
+        if changed and kind!="ALL_RESULT":break
+    need(changed>0,"fault injection has no target: "+kind)
+    if kind=="ALL_RESULT":
+        need(changed==sum(x.direction=="R" and x.semantic_key=="timestamp.T1" for x in bykey.values()),"incomplete all-result mutation")
+    path.write_text("".join(json.dumps(x,ensure_ascii=False)+"\n" for x in events),encoding="utf-8")
+    if kind!="HASH":seal(archive)
+
+def faults(archive):
+    import tempfile
+    result={}
+    original=check_hashes(archive)
+    for kind in ("MISSING","DUPLICATE","EXTRA","JVM","SESSION","PROTOCOL","CONNECTION","SINGLE_RESULT","ALL_RESULT","CONTROL","UNIT","MICRO","HASH"):
+        with tempfile.TemporaryDirectory(prefix="exp08-core-fault-") as temp:
+            dst=Path(temp)/"archive";shutil.copytree(archive,dst)
+            mutate(dst,kind);actual=verify(dst)
+            good=actual["status"]=="FAIL"
+            if kind=="HASH":good=good and not actual["evidenceValid"]
+            elif kind in ("MISSING","DUPLICATE","EXTRA","JVM","SESSION","PROTOCOL","CONNECTION"):
+                good=good and actual["evidenceValid"] and actual["coverage"] is False
+            else:
+                good=good and actual["evidenceValid"] and actual["coverage"] and actual["correctness"] is False
+                if kind=="ALL_RESULT":good=good and actual["consistency"] is True
+                if kind=="SINGLE_RESULT":good=good and actual["consistency"] is False
+            result[kind]={"passed":bool(good),"actual":{k:v for k,v in actual.items() if k!="observations"}}
+    need(original==check_hashes(archive),"original evidence changed")
+    return result
+
 def run_core():
     ident=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex[:8]
     archive=ROOT/"local-reports/EXP-08-core"/ident;archive.mkdir(parents=True,exist_ok=False)
@@ -117,6 +182,12 @@ def run_core():
     if actual and result.get("coverage"):
         for k in ("coverage","correctness","consistency","counts"):
             need(result[k]==actual[k],"live/replay disagreement "+k)
+    injections={}
+    if result["status"]=="CORE_PASS":
+        injections=faults(archive)
+        if not all(x["passed"] for x in injections.values()):
+            result["status"]="FAIL";result["issues"].append("development fault injections failed")
+    dump(archive/"fault-injection.json",injections)
     dump(archive/"validation.json",result)
     (archive/"report.md").write_text("# EXP-08 development core only\n\n"+result["status"]+"\n\nNot RPT-08; no formal B acceptance.\n",encoding="utf-8")
     z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))

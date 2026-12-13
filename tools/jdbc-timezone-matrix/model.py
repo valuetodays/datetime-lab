@@ -27,9 +27,17 @@ CONFIG = {
 "C15":("LOCAL",True,False),
 }
 MODE = "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+BASE_CONFIGS = tuple(CONFIG)
+CONFIG.update(DNY=("America/New_York",True,True), DLON=("Europe/London",True,True))
 CONTRACTS = {"K1":"C04","K2":"C03","K3":"C07"}
 TRUNCATE = MODE + ",TIME_TRUNCATE_FRACTIONAL"
 NANOS = (1,123000000,123456000,123456499,123456500,123456999,123499500,999999499,999999500,999999999)
+FOLDS = (
+ ("ny","America/New_York","DNY","2026-03-08T02:30:00","2026-11-01T01:30:00",("-04:00","-05:00")),
+ ("lon","Europe/London","DLON","2026-03-29T01:30:00","2026-10-25T01:30:00",("+01:00","+00:00")),
+)
+FOLD_INPUTS = {f"seed-fold-{tag}-{i}-ts":fold.replace("T"," ")+off
+               for tag,z,c,gap,fold,offsets in FOLDS for i,off in enumerate(offsets)}
 EPOCH = datetime(1970,1,1,tzinfo=timezone.utc)
 
 def zone(z):
@@ -158,7 +166,7 @@ def generate():
         seeds[k]=value
     # G01/02: 180 writes and 180 independent seeded reads.
     for j,g in (("UTC","+08:00"),("Asia/Shanghai","-05:00"),("America/New_York","+00:00")):
-        for c,(sample,e),col in product(CONFIG,T.items(),("dt6","ts6")):
+        for c,(sample,e),col in product(BASE_CONFIGS,T.items(),("dt6","ts6")):
             conn,sess,preserve=config(j,g,c)
             w=conn if preserve else j
             sent=local(e,w)
@@ -293,6 +301,82 @@ def generate():
         v=str(number);row="seed-int-"+v;s(g,"bigint",row,v)
         add("G06_BIGINT",j,g,c,server,"W","bigint","","long","long",v,"RESULT",v)
         for api in ("long","typed"):add("G06_BIGINT",j,g,c,server,"R","bigint",row,"long",api,"","RESULT",v,CLASS["long"])
+    # R/E baseline mapping in genuine server prepared statements. Reuse
+    # independent seeds, never a successful JDBC insert as a read fixture.
+    for x in tuple(cases):
+        if x.group in ("G03","G04") and x.category!="OBSERVE":
+            add("G05_BINARY",x.jvm,x.global_,x.config,True,x.direction,x.column,
+                "" if x.direction=="W" else x.row,x.java_type,x.api,x.input,x.category,x.expected,x.expected_class)
+    # Range contracts. Column bounds are from RPT-07, not learned from JDBC.
+    j="UTC";g="+00:00";c="C07"
+    for server,t,col,sec in product((False,True),("timestamp","instant"),("ts0","ts6"),(-1,0,1,2147483647,2147483648,4102444800)):
+        inp=iso(sec)+"Z"
+        legal=1<=sec<=2147483647
+        val=precision_value(local(sec,"UTC"),0,int(col[-1]))
+        add("G06_RANGE",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inp,"RESULT" if legal else "REJECT",val if legal else "")
+        if legal:
+            row="seed-range-"+col+"-"+str(sec);s(g,col,row,val)
+            add("G06_RANGE",j,g,c,server,"R",col,row,"timestamp","timestamp","","RESULT",enc(sec),CLASS["timestamp"])
+    for server,t,n in product((False,True),("timestamp","instant"),(499999000,999999000)):
+        sec=2147483647
+        inp=iso(sec)+f".{n:09d}Z"
+        val=precision_value(local(sec,"UTC"),n,6)
+        add("G06_RANGE",j,g,c,server,"W","ts6","",t,"timestamp" if t=="timestamp" else "object",inp,"RESULT" if n==499999000 else "OBSERVE",val if n==499999000 else "")
+    for server,col,day in product((False,True),("dt0","dt6"),("1000-01-01","9999-12-31","2100-01-01","0999-12-31","+10000-01-01")):
+        inp=day+"T00:00:00";legal=day[:4] in ("1000","9999","2100")
+        val=day+" 00:00:00"+(".000000" if col=="dt6" else "")
+        add("G06_RANGE",j,g,c,server,"W",col,"","ldt","object",inp,"RESULT" if legal else "OBSERVE",val if legal else "")
+        if legal:
+            row="seed-range-"+col+"-"+day;s(g,col,row,val)
+            add("G06_RANGE",j,g,c,server,"R",col,row,"ldt","typed","","RESULT",day+"T00:00:00.000000000",CLASS["ldt"])
+    # DST: two environments per region; explicit offset CLI seeds retain
+    # distinct instants even when the Session presentation is identical.
+    for tag,z,named,gap,fold,offsets in FOLDS:
+        for j,c in (("UTC",named),(z,"C07")):
+            conn,sess,preserve=config(j,g,c)
+            for server,col,value in product((False,True),("dt6","ts6"),(gap,fold)):
+                cat="RESULT" if col=="dt6" else "OBSERVE" if c==named else "CONTROL"
+                v=value.replace("T"," ")+".000000"
+                add("G06_DST",j,g,c,server,"W",col,"","ldt","object",value,cat,v if cat!="OBSERVE" else "")
+            for i,off in enumerate(offsets):
+                fd=datetime.fromisoformat(fold)
+                sec=instant(fd,off)
+                inputs={"timestamp":iso(sec)+"Z","instant":iso(sec)+"Z","odt":fold+off,"zdt":fold+off+"["+z+"]"}
+                for server,col,t in product((False,True),("dt6","ts6"),inputs):
+                    cat="RESULT"
+                    if (col=="ts6" and c==named) or (j==z and t!="timestamp"):cat="OBSERVE"
+                    v=sql_dt(local(sec,conn)) if col=="dt6" else sql_dt(local(sec,"UTC"))
+                    add("G06_DST",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inputs[t],cat,v if cat=="RESULT" else "")
+                tsrow=f"seed-fold-{tag}-{i}-ts";s(g,"ts6",tsrow,sql_dt(local(sec,"UTC")))
+                dtrow=f"seed-fold-{tag}-{i}-dt";s(g,"dt6",dtrow,fold.replace("T"," ")+".000000")
+                for server,col,t in product((False,True),("dt6","ts6"),("timestamp","ldt","odt","zdt","instant")):
+                    row=tsrow if col=="ts6" else dtrow
+                    visible=local(sec,sess) if col=="ts6" else fd
+                    cat="RESULT";api="instantViaTimestamp" if t=="instant" else "typed"
+                    if t=="ldt":v=ldt(visible)
+                    elif c==named:cat="OBSERVE";v=""
+                    else:
+                        re=instant(visible,"UTC");v=enc(re)
+                        if t=="odt":v+="|Z"
+                        if t=="zdt":v+="|Z|UTC"
+                    add("G06_DST",j,g,c,server,"R",col,row,t,api,"",cat,v,CLASS[t] if cat=="RESULT" else "")
+    # Additional driver options, isolated from the primary configuration matrix.
+    j="UTC";g="+00:00";c="C07"
+    for server,treat in product((False,True),("false","true")):
+        extra="treatMysqlDatetimeAsTimestamp="+treat
+        row="seed-map-dt6"
+        cl="ldt" if treat=="false" else "timestamp"
+        val=ldt(local(e,"Asia/Shanghai")) if cl=="ldt" else enc(e+28800)
+        add("G06_PROP",j,g,c,server,"R","dt6",row,cl,"object","","RESULT",val,CLASS[cl],extra=extra)
+        add("G06_PROP",j,g,c,server,"R","dt6",row,"ldt","typed","","RESULT",ldt(local(e,"Asia/Shanghai")),CLASS["ldt"],extra=extra)
+        for col in ("dt6","ts6"):
+            add("G06_PROP",j,g,c,server,"W",col,"","utilDate","object",iso(e)+"Z","RESULT" if treat=="true" else "OBSERVE",seed(col,e) if treat=="true" else "",extra="treatUtilDateAsTimestamp="+treat)
+        for col in ("dt6","ts6","time6"):
+            add("G06_PROP",j,g,c,server,"R",col,"seed-map-"+col,"string","string","","OBSERVE","",extra="noDatetimeStringSync="+treat)
+    for server,col,frac,ftime,t in product((False,True),("time0","time3","time6"),("false","true"),("false","true"),("sqlTimeEpoch","time")):
+        inp="1970-01-01T09:30:00.123Z" if t=="sqlTimeEpoch" else "09:30:00.123456500"
+        add("G06_TIME_PREC",j,g,c,server,"W",col,"",t,"time" if t=="sqlTimeEpoch" else "object",inp,"OBSERVE","",
+            extra="sendFractionalSeconds="+frac+";sendFractionalSecondsForTime="+ftime)
     # G07: same fixed contract across all five independent writer/reader JVMs.
     paths=(("timestamp","ts6","timestamp"),("instant","ts6","object"),("utilDate","ts6","object"),
            ("odt","ts6","object"),("zdt","ts6","object"),("ldt","dt6","object"),("date","date","object"),
@@ -323,7 +407,7 @@ def manifest():
     cases,seeds=generate()
     return {"experiment":"EXP-08","scope":"development-expanded-not-formal",
             "cases":[asdict(c) for c in cases],
-            "seeds":[{"global":g,"column":col,"row":row,"value":v} for (g,col,row),v in sorted(seeds.items())]}
+            "seeds":[{"global":g,"column":col,"row":row,"value":v,"input":FOLD_INPUTS.get(row,v)} for (g,col,row),v in sorted(seeds.items())]}
 
 if __name__=="__main__":
     print(json.dumps(manifest(),ensure_ascii=False,indent=2))
