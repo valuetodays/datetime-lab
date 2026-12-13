@@ -57,6 +57,13 @@ class MatrixTest(unittest.TestCase):
                          ("2026-12-31 23:59:59.123","2026-12-31 23:59:59.124"))
         self.assertEqual(precision_candidates(d,999999500,6,False),("2027-01-01 00:00:00.000000",))
         self.assertEqual(precision_candidates(d,999999500,6,True),("2026-12-31 23:59:59.999999",))
+    def test_dst_fold_reference(self):
+        self.assertEqual(instant(datetime(2026,11,1,1,30),"-04:00"),1793511000)
+        self.assertEqual(instant(datetime(2026,11,1,1,30),"-05:00"),1793514600)
+        self.assertEqual(FOLD_INPUTS["seed-fold-ny-0-ts"],"2026-11-01 01:30:00-04:00")
+    def test_config_keys(self):
+        self.assertEqual(len(CONFIG_CASES),13)
+        self.assertEqual(len({c[0] for c in CONFIG_CASES}),13)
     def test_values_not_consistency_only(self):
         expected={x.expected for x in self.cases if x.group=="G07_R" and x.semantic_key=="timestamp.T1"}
         self.assertEqual(expected,{"1798738200:000000000"})

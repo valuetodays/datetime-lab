@@ -281,7 +281,7 @@ def generate():
                 s(g,col,row,candidate)
                 add("G06_PREC",j,g,c,server,"R",col,row,t,"typed","", "RESULT",typed_sql(t,candidate),CLASS[t])
     for server,mode,t,n in product((False,True),(MODE,TRUNCATE),("timestamp","ldt"),(123456000,999999500)):
-        base_dt=datetime(2026,12,31,23,59,59);col="ts6" if t=="timestamp" else "dt6"
+        base_dt=datetime(2026,12,31,17,30,0) if n==123456000 else datetime(2026,12,31,23,59,59);col="ts6" if t=="timestamp" else "dt6"
         inp=base_dt.isoformat(timespec="seconds")+f".{n:09d}"+("Z" if t=="timestamp" else "")
         add("G06_NOFRAC",j,g,c,server,"W",col,"",t,"timestamp" if t=="timestamp" else "object",inp,"RESULT",precision_value(base_dt,0,6),extra="sendFractionalSeconds=false")
     # TIME and Duration. LocalTime has a distinct domain; preserve unsupported
@@ -293,6 +293,7 @@ def generate():
         for t,api in (("string","string"),("sqlTime","time"),("time","typed"),("duration","typed")):
             if t=="duration":cat="RESULT";expected=enc(seconds,123456000 if "." in v else 0);cl="java.time.Duration"
             elif t=="time" and 0<=seconds<86400:cat="RESULT";expected=db+"000";cl=CLASS[t]
+            elif t=="time":cat="REJECT";expected="";cl=""
             else:cat="OBSERVE";expected="";cl=""
             add("G06_TIME",j,g,c,server,"R","time6",row,t,api,"",cat,expected,cl)
     for server,(v,db) in product((False,True),(("PT36H30M","36:30:00.000000"),("PT-90M","-01:30:00.000000"),("PT12H30M0.123456S","12:30:00.123456"))):
@@ -377,6 +378,20 @@ def generate():
         inp="1970-01-01T09:30:00.123Z" if t=="sqlTimeEpoch" else "09:30:00.123456500"
         add("G06_TIME_PREC",j,g,c,server,"W",col,"",t,"time" if t=="sqlTimeEpoch" else "object",inp,"OBSERVE","",
             extra="sendFractionalSeconds="+frac+";sendFractionalSecondsForTime="+ftime)
+    # Zero temporal literals are independently seeded only in an explicitly
+    # non-strict CLI Session. They are not SQL NULL. ROUND for the legacy
+    # Calendar-based Timestamp has a separate observed epoch, not a guessed
+    # proleptic-Gregorian value.
+    for col,t in (("date","sqlDate"),("dt6","timestamp"),("ts6","timestamp")):
+        row="seed-zero-"+col;zero="0000-00-00"+(" 00:00:00.000000" if col!="date" else "")
+        s(g,col,row,zero)
+        for server,behavior in product((False,True),("EXCEPTION","CONVERT_TO_NULL","ROUND")):
+            cat="REJECT" if behavior=="EXCEPTION" else "NULL_CONVERSION" if behavior=="CONVERT_TO_NULL" else "OBSERVE"
+            add("G06_ZERO",j,g,c,server,"R",col,row,t,"typed","",cat,"<NULL>" if cat=="NULL_CONVERSION" else "","<NULL>" if cat=="NULL_CONVERSION" else "",extra="zeroDateTimeBehavior="+behavior)
+            if behavior=="ROUND":
+                modern="date" if col=="date" else "ldt"
+                expected="0001-01-01" if modern=="date" else "0001-01-01T00:00:00.000000000"
+                add("G06_ZERO",j,g,c,server,"R",col,row,modern,"typed","","RESULT",expected,CLASS[modern],extra="zeroDateTimeBehavior=ROUND")
     # G07: same fixed contract across all five independent writer/reader JVMs.
     paths=(("timestamp","ts6","timestamp"),("instant","ts6","object"),("utilDate","ts6","object"),
            ("odt","ts6","object"),("zdt","ts6","object"),("ldt","dt6","object"),("date","date","object"),
@@ -403,10 +418,29 @@ def generate():
         raise ValueError(f"matrix drift: {counts}")
     return cases,seeds
 
+# Configuration-specialty cases do not rely on the ordinary Probe completing
+# a connection. Their success/rejection and mutation evidence is separate.
+CONFIG_CASES = (
+ ("ALIAS_ONLY","m01","Asia/Shanghai","-05:00","inspect","serverTimezone=UTC;forceConnectionTimeZoneToSession=false;preserveInstants=true","UTC","-05:00","OK"),
+ ("ALIAS_SAME","m01","Asia/Shanghai","-05:00","inspect","connectionTimeZone=UTC;serverTimezone=UTC;forceConnectionTimeZoneToSession=false;preserveInstants=true","UTC","-05:00","OK"),
+ ("ALIAS_CONFLICT","m01","Asia/Shanghai","-05:00","inspect","connectionTimeZone=UTC;serverTimezone=Asia/Shanghai","?","?","OBSERVE"),
+ ("INVALID_ZONE","m01","UTC","-05:00","inspect","connectionTimeZone=Lab/Invalid_Zone","?","?","REJECT"),
+ ("FORCE_ISOLATION","m01","Asia/Shanghai","-05:00","inspect","connectionTimeZone=LOCAL;forceConnectionTimeZoneToSession=true;preserveInstants=true","Asia/Shanghai","Asia/Shanghai","OK"),
+ ("NEG_ROUNDTRIP","m01","Asia/Shanghai","-05:00","roundtrip","","Asia/Shanghai","-05:00","OK"),
+ ("SESSION_CHANGE","m01","Asia/Shanghai","-05:00","mutate","connectionTimeZone=UTC;forceConnectionTimeZoneToSession=true;preserveInstants=true","UTC","UTC","OK"),
+ ("SESSION_RECONNECT","m01","Asia/Shanghai","-05:00","inspect","connectionTimeZone=UTC;forceConnectionTimeZoneToSession=true;preserveInstants=true","UTC","UTC","OK"),
+ ("SERVER_SYSTEM_SH","m05","UTC","SYSTEM","inspect","connectionTimeZone=SERVER;forceConnectionTimeZoneToSession=true;preserveInstants=true","?","SYSTEM","OBSERVE"),
+ ("SERVER_SYSTEM_NY","m09","UTC","SYSTEM","inspect","connectionTimeZone=SERVER;forceConnectionTimeZoneToSession=false;preserveInstants=true","?","SYSTEM","OBSERVE"),
+ ("NO_TABLE_NAMED","n01","UTC","SYSTEM","inspect","connectionTimeZone=Asia/Shanghai;forceConnectionTimeZoneToSession=true;preserveInstants=true","?","?","REJECT"),
+ ("NO_TABLE_FIXED","n01","UTC","SYSTEM","inspect","connectionTimeZone=+05:30;forceConnectionTimeZoneToSession=true;preserveInstants=true","+05:30","+05:30","OK"),
+ ("TABLE_NAMED","n02","UTC","SYSTEM","inspect","connectionTimeZone=Asia/Shanghai;forceConnectionTimeZoneToSession=true;preserveInstants=true","Asia/Shanghai","Asia/Shanghai","OK"),
+)
+
 def manifest():
     cases,seeds=generate()
     return {"experiment":"EXP-08","scope":"development-expanded-not-formal",
             "cases":[asdict(c) for c in cases],
+            "configCases":[list(x) for x in CONFIG_CASES],
             "seeds":[{"global":g,"column":col,"row":row,"value":v,"input":FOLD_INPUTS.get(row,v)} for (g,col,row),v in sorted(seeds.items())]}
 
 if __name__=="__main__":

@@ -250,7 +250,13 @@ public final class Probe {
                     String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.useServerPrepStmts).getValue()),
                     st[0],st[1],st[2],st[3],st[4],st[5],
                     ci.getSession().getServerSession().getServerVariable("sql_mode"),
-                    String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.sendFractionalSeconds).getValue()));
+                    String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.sendFractionalSeconds).getValue()),
+                    "sendFractionalSeconds="+props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.sendFractionalSeconds).getValue()
+                    +";sendFractionalSecondsForTime="+props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.sendFractionalSecondsForTime).getValue()
+                    +";treatMysqlDatetimeAsTimestamp="+props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.treatMysqlDatetimeAsTimestamp).getValue()
+                    +";treatUtilDateAsTimestamp="+props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.treatUtilDateAsTimestamp).getValue()
+                    +";noDatetimeStringSync="+props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.noDatetimeStringSync).getValue()
+                    +";zeroDateTimeBehavior="+props.getEnumProperty(com.mysql.cj.conf.PropertyKey.zeroDateTimeBehavior).getValue());
             long prep=counter(c,"Com_stmt_prepare"), exec=counter(c,"Com_stmt_execute");
             int n=0;
             for(String line:Files.readAllLines(cases,StandardCharsets.UTF_8)) {

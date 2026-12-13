@@ -80,7 +80,7 @@ class CoreExperiment(Scenario):
         super().__init__(driver,spec,baseline)
         self.archive=archive;self.live=live
         self.cases,self.seeds=generate()
-        self.events={};self.cli={};self.issues=[];self.consistency_values=defaultdict(set)
+        self.events={};self.cli={};self.seed_cli={};self.issues=[];self.consistency_values=defaultdict(set)
         self.conn_ids=set();self.batch_no=0
         self.observations=[]
     def check(self,ok,msg):
@@ -117,7 +117,12 @@ class CoreExperiment(Scenario):
             self.state(root,"+00:00",g)
             for col in DB_FIELDS:root.exec(f"DELETE FROM exp08_{col}")
             for (gg,col,row),value in sorted(self.seeds.items()):
-                if gg==g:root.exec(f"INSERT INTO exp08_{col} (id,v) VALUES ({q(row)},{value if value=='NULL' else q(FOLD_INPUTS.get(row,value))})")
+                if gg!=g:continue
+                if row.startswith("seed-zero-"):
+                    root.exec("SET SESSION sql_mode='ONLY_FULL_GROUP_BY,NO_ENGINE_SUBSTITUTION'")
+                root.exec(f"INSERT INTO exp08_{col} (id,v) VALUES ({q(row)},{value if value=='NULL' else q(FOLD_INPUTS.get(row,value))})")
+                if row.startswith("seed-zero-"):
+                    root.exec("SET SESSION sql_mode='"+MODE+"'")
     def run_batch(self,settings,items):
         self.batch_no+=1
         name=f"batch-{self.batch_no:04d}"
@@ -137,7 +142,7 @@ class CoreExperiment(Scenario):
         event=self.command(args,timeout=240)
         events=parse_probe(event["stdout"])
         env=events[0][1];end=events[-1][1]
-        need(len(env)==21 and len(end)==11 and env[0]==end[0]==name,"probe environment field count/run ID")
+        need(len(env)==22 and len(end)==11 and env[0]==end[0]==name,"probe environment field count/run ID")
         need(env[1]==j,"JVM zone mismatch")
         need(env[2]=="25.0.2" and env[3].startswith("25.0.2+10") and "Adoptium" in env[4] and env[5]=="2025b","JVM runtime baseline mismatch: "+str(env[2:6]))
         need("26.10.0" in env[6] and env[7]=="8.4.11","driver/server version mismatch")
@@ -147,6 +152,9 @@ class CoreExperiment(Scenario):
         need(env[9:13]==[label,str(force).lower(),str(preserve).lower(),str(server).lower()],"effective JDBC config differs")
         need(env[14]==g and equivalent(env[15],sess) and equivalent(env[16],"UTC") and set(env[17].split(","))==set(mode.split(",")) and env[18]=="1","server state mismatch")
         need(set(env[19].split(","))==set(mode.split(",")) and env[20]==props(c,server,mode,extra).get("sendFractionalSeconds","true"),"driver cached mode/precision config differs")
+        actual_extra=dict(item.split("=",1) for item in env[21].split(";"))
+        for item in extra.split(";") if extra else ():
+            k,v=item.split("=",1);need(actual_extra.get(k)==v,"effective extra property mismatch: "+k)
         self.remember_id(env[13])
         need(end[4:10]==env[13:19] and end[10]==env[8],"post-state differs")
         need(end[1]==str(len(items)) and len(events)==len(items)+2,"batch count mismatch")
@@ -173,7 +181,7 @@ class CoreExperiment(Scenario):
                 if case.direction=="R" and status=="OK":
                     v=fields[12]
                     if case.java_type=="zdt" and v.endswith(("|GMT","|Z","|Etc/UTC")):v=v.rsplit("|",1)[0]+"|UTC"
-                    self.check(v==case.expected and fields[11]==case.expected_class and fields[14]==("true" if case.category=="NULL" else "false"),
+                    self.check(v==case.expected and fields[11]==case.expected_class and (case.category=="NULL_CONVERSION" or fields[14]==("true" if case.category=="NULL" else "false")),
                                case.key+": expected "+case.expected+"/"+case.expected_class+", actual "+v+"/"+fields[11])
                     if case.semantic_key:self.consistency_values[("R",case.semantic_key)].add(v)
     def observe(self,g):
@@ -199,10 +207,11 @@ class CoreExperiment(Scenario):
                             self.cli[(x.key,z)]=a[1:]
                             if x.category in ("OBSERVE","REJECT"):continue
                             value=x.expected
-                        else:value=seeds[key]
-                        expected=timestamp_at(value,z) if col.startswith("ts") else value
+                        else:
+                            value=seeds[key];self.seed_cli[(g,col,a[0],z)]=a[1:]
+                        expected=timestamp_at(value,z) if col.startswith("ts") and not value.startswith("0000-") else value
                         self.check(a[1]==expected,f"{g}/{z}/{key}: expected {expected}, actual {a[1]}")
-                        if col.startswith("ts"):
+                        if col.startswith("ts") and not value.startswith("0000-"):
                             self.check(a[2]=="NULL" if value=="NULL" else Decimal(a[2])==epoch_sql(value),f"{g}/{z}/{key}: timestamp epoch mismatch")
                         if x and x.semantic_key and z=="+00:00":
                             self.consistency_values[("W",x.semantic_key)].add(a[1])
