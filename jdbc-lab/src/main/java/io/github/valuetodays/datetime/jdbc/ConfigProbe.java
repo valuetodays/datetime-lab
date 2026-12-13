@@ -37,7 +37,7 @@ public final class ConfigProbe {
         String[] st=Probe.state(c);
         var p=ci.getPropertySet();
         Probe.emit(event,id,st[0],st[1],st[2],st[3],st[4],st[5],zone(ci),
-            p.getStringProperty(PropertyKey.connectionTimeZone).getValue(),
+            Probe.rawConnectionZone(p.getStringProperty(PropertyKey.connectionTimeZone).getValue()),
             String.valueOf(p.getBooleanProperty(PropertyKey.forceConnectionTimeZoneToSession).getValue()),
             String.valueOf(p.getBooleanProperty(PropertyKey.preserveInstants).getValue()),
             c.getMetaData().getDriverVersion(),c.getMetaData().getDatabaseProductVersion(),

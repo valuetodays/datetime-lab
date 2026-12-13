@@ -5,7 +5,7 @@ from base64 import b64encode
 from decimal import Decimal
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(1,str(Path(__file__).resolve().parents[2]/"mysql-timezone-matrix"))
-from engine import parse_probe, equivalent, epoch_sql, timestamp_at, batches
+from engine import parse_probe, equivalent, epoch_sql, timestamp_at, batches, raw_zone_matches
 from model import generate
 
 def line(kind,*fields):
@@ -14,6 +14,12 @@ def line(kind,*fields):
 class EvidenceTest(unittest.TestCase):
     def test_decode_fields_including_tabs(self):
         self.assertEqual(parse_probe("\n".join((line("ENV","a"),line("CASE","x\t\n",""),line("END","a"))))[1],("CASE",["x\t\n",""]))
+    def test_raw_default_zone(self):
+        self.assertTrue(raw_zone_matches("C01","<UNSET>"))
+        self.assertFalse(raw_zone_matches("C01","LOCAL"))
+        self.assertTrue(raw_zone_matches("C02","LOCAL"))
+        self.assertFalse(raw_zone_matches("C02","<UNSET>"))
+        self.assertFalse(raw_zone_matches("C01",""))
     def test_missing_end(self):
         with self.assertRaises(Exception):parse_probe(line("ENV","x"))
     def test_unknown_line(self):

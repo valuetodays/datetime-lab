@@ -53,6 +53,10 @@ def alias(z):
 def equivalent(a,b):
     return alias(a)==alias(b)
 
+def raw_zone_matches(config_id,raw):
+    # Source-defined distinction: omitted C01 is null, explicit C02 is LOCAL.
+    return raw==("<UNSET>" if config_id=="C01" else CONFIG[config_id][0])
+
 def epoch_sql(value):
     d=datetime.fromisoformat(value)
     diff=d.replace(tzinfo=timezone.utc)-EPOCH
@@ -192,7 +196,7 @@ class CoreExperiment(Scenario):
         conn,sess,preserve=config(j,g,c)
         need(equivalent(env[8],conn),"driver connection zone mismatch: "+str(env[8]))
         label,force,_=CONFIG[c]
-        need(env[9:13]==[label,str(force).lower(),str(preserve).lower(),str(server).lower()],"effective JDBC config differs")
+        need(raw_zone_matches(c,env[9]) and env[10:13]==[str(force).lower(),str(preserve).lower(),str(server).lower()],"raw JDBC config differs: "+str(env[9:13]))
         need(env[14]==g and equivalent(env[15],sess) and equivalent(env[16],"UTC") and set(env[17].split(","))==set(mode.split(",")) and env[18]=="1","server state mismatch")
         need(set(env[19].split(","))==set(mode.split(",")) and env[20]==props(c,server,mode,extra).get("sendFractionalSeconds","true"),"driver cached mode/precision config differs")
         actual_extra=dict(item.split("=",1) for item in env[21].split(";"))
@@ -312,6 +316,7 @@ class CoreExperiment(Scenario):
             need(x[1].isdigit() and int(x[1])>0 and x[2]==g and x[4]==self.system_value and set(x[5].split(","))==set(MODE.split(",")) and x[6]=="1" and "26.10.0" in x[11] and x[12]=="8.4.11" and x[13]=="lab_jdbc@%" and x[14]==self.uuid,"configuration environment mismatch")
         cid=(instance,a[1]);need(cid not in self.special_ids,"repeated configuration connection ID");self.special_ids.add(cid)
         if instance=="m01":self.remember_id(a[1])
+        if key=="NEG_ROUNDTRIP":self.check(a[8:11]==["<UNSET>","false","true"],key+": expected omitted raw zone/default booleans")
         if c!="?":self.check(equivalent(a[7],c),key+": unexpected driver zone")
         if s!="?":self.check(equivalent(a[3],s),key+": unexpected initial Session")
         if action=="mutate":

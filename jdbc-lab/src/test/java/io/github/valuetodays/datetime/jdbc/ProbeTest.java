@@ -18,6 +18,12 @@ class ProbeTest {
     @Test void signedDurationIsNotLocalTime() {
         assertEquals("-5400:000000000", Probe.normalize(Duration.ofMinutes(-90)));
     }
+    @Test void omittedZoneIsNotExplicitLocal() {
+        assertEquals("<UNSET>",Probe.rawConnectionZone(null));
+        assertEquals("LOCAL",Probe.rawConnectionZone("LOCAL"));
+        assertEquals("",Probe.rawConnectionZone(""));
+        assertEquals("UTC",Probe.rawConnectionZone("UTC"));
+    }
     @Test void nullAndZeroAreDistinct() {
         assertNotEquals(Probe.normalize(null),Probe.normalize(0L));
     }

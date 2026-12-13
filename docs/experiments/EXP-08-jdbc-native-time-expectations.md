@@ -149,3 +149,7 @@ NEG09/11 不要求某个具体驱动必然合并/截断，要求验证器能区�
 | 合计 | 2024 | 5433 |
 
 另有13配置专项键（含别名冲突、手工变更Session与重连、无时区表及SYSTEM识别）、12真实语义NEG、13归档变异（缺/重复/额外、JVM、Session、协议、连接身份、单错、全同错、控制、单位、微秒、哈希）。这些与上述JDBC主键单列。具体键及独立预期由 `tools/jdbc-timezone-matrix/model.py` 确定，生成过程不接触被测系统，精确分组数量为执行前自检条件。正式执行以原始事件离线重建，不接受缺失键。候选分歧的精度写键列OBSERVE，并为候选值分别生成独立CLI种子；读键不是基于实际写值生成。传统日期对象内部epoch、零日期ROUND legacy epoch与部分附加属性仍OBSERVE，不扩大契约。精确异常码与未确认诊断不要求人为匹配，但必须记录原始SQLState、vendor code及阶段；明确拒绝有针对性检查。详见方案实施记录。
+
+## 10. 首次失败后的证据表示修订（2026-12-13）
+
+Connector/J 26.10.0 的 PropertyDefinitions 将 connectionTimeZone 原始默认属性定义为 null；NativeProtocol.configureTimeZone 按 LOCAL 处理 null/空白/LOCAL。故 C01（完全不指定）的原始属性证据用 `<UNSET>` 表示 null；C02（显式LOCAL）须为 `LOCAL`。两者的有效连接区、Force/Preserve默认布尔值、Session及语义结果仍需独立验证等价。不得通过显式设置LOCAL替代C01。此为ENV证据编码修订，不改变任何正式实验键或时间值预期。

@@ -62,6 +62,10 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 [正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户已确认实施。已新增 jdbc-lab、Probe/ConfigProbe、独立模型/执行/验收工具。冻结7457个JDBC主键（2024写、5433读，含RESULT/CONTROL/OBSERVE/拒绝及NULL），另13连接专项、12业务NEG、13真实归档注入路径，核心ODT/ZDT补充180个跨JVM typed读取，15基础环境及核心810写/4050读保留。复用5个已有Compose实例按需启动；CLI独立种子和双会话观测、原始Java/Maven/SQL记录、前后哈希、同源重放。实现静态审查完成，AI沙箱仅有JDK21、无Maven且GitHub DNS不可用，未实际编译、运行Python自测或连接MySQL；不得声称PASS。下一步用户在Ubuntu实际预检并执行，完整ZIP和独立cleanup JSON供复核。B16～B24仍待验证，B01～B15状态不变。
 
+### EXP-08 首次执行失败及修订（2026-12-13）
+
+首次被测提交 `a8f5d161338876816a978f300c8cdbea290a3f36`，归档 `20261213T060720Z-ec3772e4.zip`，SHA-256 `799bdc1566ea226fb7c9ffc731fcfb1c24debd32b3fa75354a3b69e82a34f634`。AI独立重算ZIP及11个原始证据文件哈希均匹配，715条事件。Ubuntu实测版本符合基线；23/23 Python自测、5/5 Java测试、Maven构建及m01初始化成功。首批C01默认配置采集ENV时 Probe.emit 抛NPE，尚无正式JDBC CASE事件；本轮保留FAIL，B进度不变。源码显示 connectionTimeZone 原始属性默认null（PropertyDefinitions），NativeProtocol将null按LOCAL行为处理；此次NPE最有依据的原因是原始属性未设置，不能冒充显式LOCAL。修订 Probe/ConfigProbe 对此字段以<UNSET>保留原始null，验收分别断言C01与C02，实际驱动区/Session及所有语义预期不变；其他null仍报带字段索引的异常。新增1项Java及1项Python自测，待真实复验。失败容器m01保留，复验前核对所有权后只清理该实例，保留原始ZIP。
+
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |

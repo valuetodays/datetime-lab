@@ -23,9 +23,12 @@ public final class Probe {
     static String encode(String s) {
         return Base64.getEncoder().encodeToString(s.getBytes(StandardCharsets.UTF_8));
     }
+    // The raw Connector/J property is nullable; do not substitute LOCAL in evidence.
+    static String rawConnectionZone(String value) { return value == null ? "<UNSET>" : value; }
     static void emit(String kind, String... fields) {
         StringJoiner line = new StringJoiner("\t", "EXP08\t" + kind + "\t", "");
-        for (String f : fields) line.add(encode(Objects.requireNonNull(f)));
+        for (int i=0;i<fields.length;i++)
+            line.add(encode(Objects.requireNonNull(fields[i],kind+" field["+i+"] unexpectedly null")));
         System.out.println(line);
     }
     static Class<?> type(String t) {
@@ -252,7 +255,7 @@ public final class Probe {
                     System.getProperty("java.runtime.version"),System.getProperty("java.vendor"),
                     ZoneRulesProvider.getVersions("America/New_York").lastKey(),md.getDriverVersion(),
                     md.getDatabaseProductVersion(),tz,
-                    props.getStringProperty(com.mysql.cj.conf.PropertyKey.connectionTimeZone).getValue(),
+                    rawConnectionZone(props.getStringProperty(com.mysql.cj.conf.PropertyKey.connectionTimeZone).getValue()),
                     String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.forceConnectionTimeZoneToSession).getValue()),
                     String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.preserveInstants).getValue()),
                     String.valueOf(props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.useServerPrepStmts).getValue()),
