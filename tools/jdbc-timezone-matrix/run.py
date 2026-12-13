@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-08 partial core development runner. Full formal run is not enabled."""
+"""EXP-08 formal experiment runner; PASS requires replay and fault injections."""
 import sys
 sys.dont_write_bytecode=True
 from pathlib import Path
@@ -42,7 +42,7 @@ def build(driver,archive,live):
         need(event["rc"]==0,"version command failed")
         text=event["stdout"]+event["stderr"]
         if args[0]=="java":need("25.0.2" in text,"Java baseline mismatch")
-        else:need("Apache Maven 3.9.11" in text,"Maven baseline mismatch")
+        else:need("Apache Maven 3.9.11" in text and "25.0.2" in text,"Maven/Java baseline mismatch")
     event=driver.command(BUILD,timeout=900)
     need(event["rc"]==0 and "BUILD SUCCESS" in event["stdout"],"Maven build failed")
     # Store complete Surefire reports and actual runtime artifact hashes, not just BUILD SUCCESS.
@@ -71,22 +71,22 @@ def verify(archive):
     try:
         check_hashes(archive)
         meta=read(archive/"run.json")
-        need(meta["experiment"]=="EXP-08" and meta["scope"]=="development-expanded-not-formal" and meta["execution"]=="COMPLETE","partial/incomplete evidence")
+        need(meta["experiment"]=="EXP-08" and meta["scope"]=="formal-exp08-v1" and meta["execution"]=="COMPLETE","partial/incomplete evidence")
         need(old.comparable(meta["before"])==old.comparable(meta["after"])==old.comparable(snapshot()),"Git input mismatch")
         need(read(archive/"manifest.json")==manifest(),"independent manifest differs")
         need(sha(archive/"environment-baseline.json")==sha(BASELINE),"baseline differs")
         log=(archive/"selftest.log").read_text(encoding="utf-8")
         need(re.search(r"Ran "+str(meta["selftests"])+r" tests? in ",log) and re.search(r"^OK$",log,re.M),"selftest log mismatch")
-    except Exception as e:return {"status":"FAIL","scope":"development-expanded-not-formal","evidenceValid":False,"coverage":None,"correctness":None,"consistency":None,"issues":[str(e)]}
+    except Exception as e:return {"status":"FAIL","scope":"formal-exp08-v1","evidenceValid":False,"coverage":None,"correctness":None,"consistency":None,"issues":[str(e)]}
     try:
         driver=Replay(archive/"transcript.jsonl")
         build(driver,archive,False)
         result=CoreExperiment(driver,load_spec(),read(BASELINE),archive,False).execute_core()
         driver.finish()
         result["evidenceValid"]=True
-        result["status"]="CORE_PASS" if all(result[k] for k in ("coverage","correctness","consistency")) else "FAIL"
+        result["status"]="PASS" if all(result[k] for k in ("coverage","correctness","consistency")) else "FAIL"
         return result
-    except Exception as e:return {"status":"FAIL","scope":"development-expanded-not-formal","evidenceValid":True,"coverage":False,"correctness":None,"consistency":None,"issues":[str(e)]}
+    except Exception as e:return {"status":"FAIL","scope":"formal-exp08-v1","evidenceValid":True,"coverage":False,"correctness":None,"consistency":None,"issues":[str(e)]}
 
 def mutate(archive,kind):
     from base64 import b64decode,b64encode
@@ -153,10 +153,10 @@ def faults(archive):
     need(original==check_hashes(archive),"original evidence changed")
     return result
 
-def run_core():
+def run_formal():
     ident=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex[:8]
-    archive=ROOT/"local-reports/EXP-08-core"/ident;archive.mkdir(parents=True,exist_ok=False)
-    meta={"experiment":"EXP-08","scope":"development-expanded-not-formal","execution":"INCOMPLETE","startedUtc":datetime.now(timezone.utc).isoformat()}
+    archive=ROOT/"local-reports/EXP-08"/ident;archive.mkdir(parents=True,exist_ok=False)
+    meta={"experiment":"EXP-08","scope":"formal-exp08-v1","execution":"INCOMPLETE","startedUtc":datetime.now(timezone.utc).isoformat()}
     driver=None;actual=None
     try:
         need(sys.platform.startswith("linux") and not os.environ.get("DOCKER_HOST") and not os.environ.get("DOCKER_CONTEXT"),"local Linux Docker required")
@@ -183,24 +183,31 @@ def run_core():
         for k in ("coverage","correctness","consistency","counts"):
             need(result[k]==actual[k],"live/replay disagreement "+k)
     injections={}
-    if result["status"]=="CORE_PASS":
-        injections=faults(archive)
-        if not all(x["passed"] for x in injections.values()):
-            result["status"]="FAIL";result["issues"].append("development fault injections failed")
+    if result["status"]=="PASS":
+        try:
+            injections=faults(archive)
+            if not all(x["passed"] for x in injections.values()):
+                result["status"]="FAIL";result["issues"].append("fault injections failed")
+        except Exception as e:
+            result["status"]="FAIL";result["issues"].append("fault injection error: "+redact(str(e)))
     dump(archive/"fault-injection.json",injections)
     dump(archive/"validation.json",result)
-    (archive/"report.md").write_text("# EXP-08 development core only\n\n"+result["status"]+"\n\nNot RPT-08; no formal B acceptance.\n",encoding="utf-8")
+    (archive/"report.md").write_text("# EXP-08 automatic evidence\n\n"+result["status"]+"\n\nNot RPT-08; independent acceptance still required.\n",encoding="utf-8")
     z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))
     print(f"{result['status']} archive: {archive}\nZIP: {z}\nSHA-256: {sha(z)}",flush=True)
-    if result["status"]=="CORE_PASS":
+    if result["status"]=="PASS":
         need(driver and set(driver.owned)==driver.created,"ownership missing")
         ok=old.cleanup(driver.owned,archive.with_name(ident+"-cleanup.json"))
         print("Cleanup:","OK" if ok else "FAILED");return 0 if ok else 2
-    print("Resources retained on failure; this is a development core run, not formal EXP-08.");return 1
+    print("Resources retained on failure; share ZIP.");return 1
 
 if __name__=="__main__":
     if len(sys.argv)==2 and sys.argv[1]=="selftest":selftest();raise SystemExit(0)
-    if len(sys.argv)==2 and sys.argv[1]=="core":raise SystemExit(run_core())
-    if len(sys.argv)==3 and sys.argv[1]=="verify-core":
-        result=verify(Path(sys.argv[2]).resolve());print(json.dumps(result,ensure_ascii=False,indent=2));raise SystemExit(0 if result["status"]=="CORE_PASS" else 1)
-    raise SystemExit("Formal EXP-08 is not enabled. Development commands: selftest | core | verify-core ARCHIVE")
+    if len(sys.argv)==1:raise SystemExit(run_formal())
+    if len(sys.argv)==3 and sys.argv[1]=="verify":
+        archive=Path(sys.argv[2]).resolve();result=verify(archive)
+        if result["status"]=="PASS":
+            injections=faults(archive);result["faults"]={k:v["passed"] for k,v in injections.items()}
+            if not all(result["faults"].values()):result["status"]="FAIL"
+        print(json.dumps(result,ensure_ascii=False,indent=2));raise SystemExit(0 if result["status"]=="PASS" else 1)
+    raise SystemExit("usage: run.py [selftest | verify ARCHIVE]")

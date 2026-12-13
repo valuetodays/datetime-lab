@@ -1,6 +1,6 @@
-"""Phase-1 JDBC/CLI orchestration with raw transcript replay.
+"""EXP-08 JDBC/CLI orchestration with raw transcript replay.
 
-This only evaluates the explicitly enumerated core matrix, never all EXP-08.
+All declared cases and connection specialties are replayed from raw evidence.
 """
 from collections import defaultdict, Counter
 from contextlib import ExitStack
@@ -26,7 +26,7 @@ def q(x):
     need(isinstance(x,str) and re.fullmatch(r"[A-Za-z0-9_. :+/\-\[\]]+",x) is not None,"unsafe fixture value")
     return "'"+x+"'"
 
-def parse_probe(raw):
+def decode_events(raw):
     events=[]
     for line in raw.splitlines():
         if not line.startswith("EXP08\t"):
@@ -38,6 +38,10 @@ def parse_probe(raw):
             fields=[b64decode(x,validate=True).decode("utf-8") for x in pieces[2:]]
         except Exception as exc:raise ValueError("invalid base64 probe field") from exc
         events.append((pieces[1],fields))
+    return events
+
+def parse_probe(raw):
+    events=decode_events(raw)
     need(len(events)>=2 and events[0][0]=="ENV" and events[-1][0]=="END" and all(k=="CASE" for k,_ in events[1:-1]),"invalid ENV/CASE/END sequence")
     return events
 
@@ -81,7 +85,7 @@ class CoreExperiment(Scenario):
         self.archive=archive;self.live=live
         self.cases,self.seeds=generate()
         self.events={};self.cli={};self.seed_cli={};self.issues=[];self.consistency_values=defaultdict(set)
-        self.conn_ids=set();self.batch_no=0
+        self.conn_ids=set();self.special_ids=set();self.config_results={};self.negative={};self.batch_no=0
         self.observations=[]
     def check(self,ok,msg):
         if not ok:self.issues.append(msg)
@@ -217,6 +221,128 @@ class CoreExperiment(Scenario):
                             self.consistency_values[("W",x.semantic_key)].add(a[1])
                 need(seen==expected_rows,"missing CLI rows "+str(sorted(expected_rows-seen)[:10]))
                 self.state(reader,z,g)
+    def config_specialty(self,item):
+        key,instance,j,g,action,extra,c,s,category=item
+        need(instance==self.instance,"configuration instance mismatch")
+        port={"m01":19001,"m05":19005,"m09":19009,"n01":19013,"n02":19014}[instance]
+        p={"url":f"jdbc:mysql://127.0.0.1:{port}/datetime_lab"}
+        for x in extra.split(";") if extra else ():
+            k,v=x.split("=",1);p[k]=v
+        content="".join(k+"="+v+"\n" for k,v in sorted(p.items()))
+        name="config-"+key+".properties";archived=self.archive/"inputs"/name
+        if self.live:
+            archived.parent.mkdir(parents=True,exist_ok=True);archived.write_text(content,encoding="utf-8")
+            (ROOT/WORK).mkdir(parents=True,exist_ok=True);(ROOT/WORK/name).write_text(content,encoding="utf-8")
+        need(archived.read_text(encoding="utf-8")==content,"configuration input mismatch")
+        args=["java","-Duser.timezone="+j,"-cp",CP,PROBE.rsplit(".",1)[0]+".ConfigProbe",WORK+"/"+name,key,action]
+        ev=self.command(args,timeout=90);events=decode_events(ev["stdout"])
+        need(len(events)>=2 and events[0][0]=="CONFIG_START","missing CONFIG_START")
+        start=events[0][1]
+        need(len(start)==6 and start[:3]==[key,j,"25.0.2"] and start[3].startswith("25.0.2+10") and "Adoptium" in start[4] and start[5]=="2025b","configuration JVM mismatch")
+        need(all(a and a[0]==key for _,a in events),"configuration key mismatch")
+        kinds=[k for k,_ in events]
+        need(len(set(kinds))==len(kinds),"duplicate configuration evidence")
+        data=dict(events)
+        error=data.get("CONFIG_ERROR")
+        if error:
+            need(kinds[-1]=="CONFIG_ERROR" and len(error)==5 and error[2] and error[3],"incomplete connect diagnostics")
+            if category=="REJECT":
+                valid=error[1] in ("connect","detect")
+                detail=" ".join(error[2:]).lower()
+                if key=="INVALID_ZONE":valid=valid and ("invalid_zone" in detail or "zone" in detail and ("invalid" in detail or "unknown" in detail))
+                if key=="NO_TABLE_NAMED":valid=valid and ("1298" in detail or "unknown or incorrect time zone" in detail)
+                self.check(valid,key+": wrong rejection cause "+str(error))
+            elif category!="OBSERVE":self.check(False,key+": unexpected connection failure "+str(error))
+            self.config_results[key]={"outcome":"SQL_ERROR","events":events}
+            return
+        expected_kinds=["CONFIG_START","CONFIG_ENV"]+([] if action=="inspect" else (["CONFIG_MUTATED"] if action=="mutate" else [])+["CONFIG_WRITE","CONFIG_READ"])+["CONFIG_END"]
+        need(kinds==expected_kinds,"configuration event sequence differs: "+str(kinds))
+        if category=="REJECT":self.check(False,key+": unexpected connection success")
+        a=data["CONFIG_ENV"];b=data["CONFIG_END"]
+        need(len(a)==len(b)==15,"configuration ENV/END shape")
+        for x in (a,b):
+            need(x[1].isdigit() and int(x[1])>0 and x[2]==g and x[4]==self.system_value and set(x[5].split(","))==set(MODE.split(",")) and x[6]=="1" and "26.10.0" in x[11] and x[12]=="8.4.11" and x[13]=="lab_jdbc@%" and x[14]==self.uuid,"configuration environment mismatch")
+        cid=(instance,a[1]);need(cid not in self.special_ids,"repeated configuration connection ID");self.special_ids.add(cid)
+        if instance=="m01":self.remember_id(a[1])
+        if c!="?":self.check(equivalent(a[7],c),key+": unexpected driver zone")
+        if s!="?":self.check(equivalent(a[3],s),key+": unexpected initial Session")
+        if action=="mutate":
+            modified=data["CONFIG_MUTATED"]
+            need(len(modified)==15 and modified[1]==a[1] and modified[2]==g and modified[3]=="-05:00" and modified[14]==a[14],"manual Session change evidence")
+            need(b==modified,"Session state changed again unexpectedly")
+        else:need(a==b,"configuration post-state changed")
+        observed=None
+        if action!="inspect":
+            wr=data["CONFIG_WRITE"];rd=data["CONFIG_READ"]
+            need(len(wr)==len(rd)==4 and wr[3]==enc(T["T1"]) and not wr[1] and "ClientPreparedStatement" in wr[2] and not rd[3],"round-trip evidence invalid")
+            with self.connection("lab_app_b") as cli:
+                self.remember_id(str(cli.id));self.set_zone(cli,"+00:00");self.state(cli,"+00:00",g)
+                observed,_=cli.row("SELECT v, CAST(UNIX_TIMESTAMP(v) AS DECIMAL(20,6)) FROM exp08_ts6 WHERE id="+q("config-"+key))
+            if key=="NEG_ROUNDTRIP":
+                self.check(rd[1]==enc(T["T1"]) and observed==["2027-01-01 06:30:00.000000","1798785000.000000"],"round-trip failed to reveal offset")
+            # SESSION_CHANGE is a controlled real Session mutation. Driver
+            # cached zone and resulting data are recorded, not assumed refreshed.
+        self.config_results[key]={"outcome":"OK","events":events,"cli":observed}
+    def configurations(self):
+        for instance,system,tables in (("m01","UTC",True),("m05","Asia/Shanghai",True),("m09","America/New_York",True),("n01","UTC",False),("n02","UTC",True)):
+            if instance!="m01":
+                self.start(instance,system,tables)
+                with self.connection() as root:
+                    root.exec("CREATE USER 'lab_jdbc'@'%' IDENTIFIED BY '"+APP_PASSWORD+"'")
+                    root.exec("GRANT SELECT, INSERT ON datetime_lab.* TO 'lab_jdbc'@'%'")
+            g="-05:00" if instance=="m01" else "SYSTEM"
+            with self.connection() as root:
+                self.set_global(root,g);self.state(root,global_=g)
+            # Keep an independent Session open during all connection attempts
+            # and assert Force never changes it or the Global configuration.
+            with self.connection("lab_app_b") as other:
+                self.state(other,g,g)
+                for item in CONFIG_CASES:
+                    if item[1]!=instance:continue
+                    self.config_specialty(item)
+                    self.state(other,g,g)
+        need(set(self.config_results)=={x[0] for x in CONFIG_CASES},"configuration specialty keys incomplete")
+    def negatives(self):
+        cases=self.cases;T1="2026-12-31T17:30:00Z"
+        def check(name,ok):
+            self.negative[name]=bool(ok);self.check(ok,name+": expected semantic difference not detected")
+        def ws(predicate):
+            a=[self.cli.get((c.key,"+00:00")) for c in cases if c.direction=="W" and predicate(c)]
+            return a
+        def rs(predicate):
+            return [self.events[c.key] for c in cases if c.direction=="R" and predicate(c)]
+        def standard(c,config):
+            return c.group=="G01_02" and c.jvm=="Asia/Shanghai" and c.config==config and c.column=="ts6" and c.input==T1
+        for name,conf,val in (("NEG-01","C01","1798785000.000000"),("NEG-02","C06","1798756200.000000"),("NEG-06","C11","1798767000.000000")):
+            rows=ws(lambda c:standard(c,conf));check(name,len(rows)==1 and rows[0] is not None and rows[0][1]==val and Decimal(val)!=Decimal(T["T1"]))
+        r=self.config_results["NEG_ROUNDTRIP"]
+        read=dict(r["events"]).get("CONFIG_READ",[])
+        check("NEG-03",r["outcome"]=="OK" and len(read)==4 and read[1]==enc(T["T1"]) and r.get("cli")==["2027-01-01 06:30:00.000000","1798785000.000000"])
+        rows=ws(lambda c:c.group=="G03" and c.java_type=="ldt" and c.column=="ts6")
+        check("NEG-04",len(rows)==1 and rows[0] is not None and rows[0][1]=="1798767000.000000")
+        a=rs(lambda c:c.group=="G04" and c.java_type=="timestamp" and c.column=="dt6")
+        check("NEG-05",len(a)==1 and a[0][8]=="OK" and a[0][12]==enc(T["T1"]+28800))
+        rows=ws(lambda c:c.group=="G05_CAL" and c.api=="timestamp@Asia/Kolkata" and c.column=="ts6")
+        check("NEG-07",len(rows)==4 and all(x and x[1]=="1798776000.000000" for x in rows))
+        rows=ws(lambda c:c.group=="G06_NOFRAC" and c.column=="ts6" and ".123456000" in c.input)
+        check("NEG-08",len(rows)==4 and all(x and x[1]=="1798738200.000000" for x in rows))
+        folds=[]
+        for tag,z,named,gap,fold,offsets in FOLDS:
+            a=self.seed_cli.get(("+00:00","ts6",f"seed-fold-{tag}-0-ts","+00:00"))
+            b=self.seed_cli.get(("+00:00","ts6",f"seed-fold-{tag}-1-ts","+00:00"))
+            rows=rs(lambda c:c.group=="G06_DST" and c.config==named and c.java_type=="ldt" and c.column=="ts6")
+            folds.append(bool(a and b and Decimal(b[1])-Decimal(a[1])==3600 and len(rows)==4 and all(x[8]=="OK" and x[12]==fold+".000000000" for x in rows)))
+        check("NEG-09",all(folds) and len(folds)==2)
+        sec=ws(lambda c:c.group=="G06_BIGINT" and c.input==str(T["T1"]))
+        ms=ws(lambda c:c.group=="G06_BIGINT" and c.input==str(T["T1"]*1000))
+        check("NEG-10",len(sec)==len(ms)==2 and all(x and int(x[0])==T["T1"] for x in sec) and all(x and int(x[0])==T["T1"]*1000 for x in ms))
+        a=rs(lambda c:c.group=="G06_TIME" and c.java_type=="time" and c.category=="REJECT")
+        check("NEG-11",len(a)==6 and all(x[8]=="SQL_ERROR" and x[9]=="read" for x in a))
+        a=rs(lambda c:c.group=="G05_NULL" and c.api=="long" and c.category=="NULL")
+        b=rs(lambda c:c.group=="G05_NULL" and c.api=="long" and c.category=="RESULT")
+        check("NEG-12",len(a)==len(b)==2 and all(x[8]=="OK" and x[12]=="0" and x[14]=="true" for x in a) and all(x[8]=="OK" and x[12]=="0" and x[14]=="false" for x in b))
+        need(len(self.negative)==12,"negative control keys incomplete")
+
     def execute_core(self):
         self.setup()
         for g in GLOBALS:
@@ -225,9 +351,11 @@ class CoreExperiment(Scenario):
             self.observe(g)
             for settings,items in batches(self.cases,g,"R"):self.run_batch(settings,items)
         need(set(self.events)=={x.key for x in self.cases},"incomplete experiment case keys")
+        self.configurations()
+        self.negatives()
         stable=all(len(v)==1 for v in self.consistency_values.values())
         need(len(self.consistency_values)==36,"missing consistency groups")
-        return {"scope":"development-expanded-not-formal","coverage":True,"correctness":not self.issues,"consistency":stable,
+        return {"scope":"formal-exp08-v1","coverage":True,"correctness":not self.issues,"consistency":stable,
                 "issues":self.issues,"counts":{"cases":len(self.events),"writes":sum(x.direction=="W" for x in self.cases),
                 "reads":sum(x.direction=="R" for x in self.cases),"cliWriteObservations":len(self.cli),"batches":self.batch_no,
-                "observations":len(self.observations)},"observations":self.observations}
+                "observations":len(self.observations),"configCases":len(self.config_results),"negativeCases":len(self.negative)},"negative":self.negative,"configuration":self.config_results,"observations":self.observations}

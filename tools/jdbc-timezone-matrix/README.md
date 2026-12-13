@@ -1,7 +1,17 @@
-# EXP-08 JDBC matrix (development core)
+# EXP-08 JDBC 原生时间实验自动化
 
-**Incomplete implementation: not a formal execution handoff.** The original core has 5,433 keys (1,085 writes, 4,348 reads); expanded model adds G05 explicit bindings, string/long/NULL, legacy Date/Time Calendar, G06 precision (504 writes plus independently seeded reads), fractional-seconds disabled, TIME/Duration and BIGINT. Also adds G05 binary mapping, G06 DST/fold, ranges and additional property/TIME precision cases, and 13 development archive fault-injection paths. G01/02 alias/conflict/named-table/manual Session specialties, zero-date behavior, full explicit NEG coverage and formal frozen manifest remain pending. Exact expanded counts are generated from the model, not asserted as executed.
+正式方案：[EXP-08](../../docs/experiments/EXP-08-jdbc-native-time.md)，[独立预期](../../docs/experiments/EXP-08-jdbc-native-time-expectations.md)。
 
-The development-only runner uses the existing EXP-06 environment/transport helpers, an isolated new m01 container, loopback TCP for JDBC, and a lab-only SELECT/INSERT account. It stores raw Maven, JDBC and CLI evidence, validates both UTC and +08:00 observations, and replays core evidence. Core results are labeled CORE_PASS, never EXP-08 PASS. A successful core run cleans only owned resources; failure retains evidence and resources. A default invocation is deliberately disabled.
+在原 VMware Ubuntu 实验机，从仓库根目录执行：
 
-No real build/DB run has been verified in the AI sandbox; do not execute yet as formal EXP-08. Development commands (not requested from the user at this stage): `selftest`, `core`, `verify-core ARCHIVE` via run.py. Exact baseline must pass before execution. Additional implementation and review required before formal handoff.
+```bash
+python3 tools/jdbc-timezone-matrix/run.py
+```
+
+必须使用干净工作树、真实 Temurin 25.0.2+10-LTS/tzdb 2025b、Maven 3.9.11、Python 3.12.3 与原固定镜像。先检查版本、运行Python自测并Maven构建/测试，之后才启动MySQL。现有同名容器/卷/网络或远程Docker端点会被拒绝。程序复用EXP-06环境辅助函数，启动m01（主矩阵）及m05、m09、n01、n02（配置专项）；不操作生产库。TCP实验账号仅在新建容器中创建。
+
+固定 7277 JDBC 尝试键（2024写、5253读；含OBSERVE、CONTROL及拒绝），13连接专项、12NEG及13归档故障注入。自动PASS是待AI独立验收的证据，不等于RPT-08。输出 `local-reports/EXP-08/<run-id>.zip`、SHA-256及成功后独立 `<run-id>-cleanup.json`。失败保留资源与证据；不要删除旧归档或用别的提交覆盖复验。
+
+`selftest` 只运行Python测试；`verify <archive-directory>` 在原被测提交的干净工作树中校验原始证据并重复故障注入，不启动DB/Java。原档不修改。
+
+当前：代码交付，未在真实环境运行。AI沙箱缺Maven、JDK25及GitHub DNS，未执行编译、自测或MySQL实验。若预检/构建/正式结果失败，保留原始证据后修订，不降低独立预期。 

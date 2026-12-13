@@ -3,7 +3,7 @@
 ## 1. 状态及目标
 
 - 关联 OBJ-01-B / B16～B24；前置 RPT-05、RPT-06、RPT-07 已验收。不重跑 EXP-01～07。
-- 状态：方案已编写，待用户审查确认；未实现、未执行、未验收。目标进度仍为15/49。
+- 状态：用户已确认方案，代码已交付；未执行、未验收。目标进度仍为15/49。
 - 研究 Java 对象 → API → 驱动绑定/编码 → Session → 字段，以及独立反向读取。区分时间点、日期时间字段、日期、当地时刻、时长、整数和偏移/地区身份。
 - 本文件和[独立预期](EXP-08-jdbc-native-time-expectations.md)共同构成方案。实现前冻结机器可读键及预期；不能学习首组输出。任何修改记录原因、版本与影响范围，保留失败归档。
 - 不使用 Spring Boot、MyBatis、MyBatis-Plus、连接池、TypeHandler；不做业务最终验收、性能、跨数据库版本或最终工程规范。
@@ -86,3 +86,13 @@ Correctness、Consistency、Execution Completeness、Evidence Completeness 单�
 - [JDK 25 PreparedStatement](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/PreparedStatement.html)、[ResultSet](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/ResultSet.html)、[JDBC specification](https://jcp.org/en/jsr/detail?id=221)
 - [Connector/J 26.10.0 source](https://github.com/mysql/mysql-connector-j/tree/26.10.0)：NativeQueryBindings、NativeProtocol.configureTimeZone、SqlTimestampValueEncoder、Instant/OffsetDateTime/ZonedDateTime/LocalDateTimeValueEncoder、AbstractValueEncoder、SqlTimestampValueFactory、OffsetDateTime/ZonedDateTimeValueFactory、ResultSetImpl。实现阶段进一步核对绑定元数据、TimeUtil、Date/Time encoder 与警告实现，锁定源码 tag 对应提交。
 - [EXP-07 独立预期](EXP-07-mysql-field-types-expectations.md)及[RPT-07](../reports/RPT-07-mysql-field-types.md)：数据库端已验证模型。
+
+## 8. 实施记录与运行前冻结（2026-12-13）
+
+实现新增 jdbc-lab（独立 Maven/JDBC），tools/jdbc-timezone-matrix（独立 Python model、engine、run、自测）。主矩阵仅在 m01，连接专项使用 m05/m09/n01/n02；所有资源使用EXP-06所有权检查。普通TCP账号在新建实验实例内单独创建，SELECT/INSERT，既有容器内CLI账号不变。
+
+固定代码清单：7277个JDBC尝试键（2024写、5253读）；13连接专项、12NEG及13归档故障注入。精度候选结果有分歧的键仍OBSERVE；对所有候选值独立生成读取种子。CLI读和环境检查键不混入JDBC数。参见独立预期第9节。代码使用生成式冻结清单（model.generate 的固定组别/计数/值，manifest 随运行归档），而非提前提交数千条重复JSON。实际运行前需通过selftest和Maven验证。运行参数采用输入-only TSV，实际C及缓存sql_mode和精度属性由驱动观测，SQL Mode 用 sessionVariables 在驱动加载服务器属性前设置。
+
+实施差异：传统 Date/Time Calendar 读取的具体遗留对象投影列OBSERVE（写字段有正式预期）；zeroDateTimeBehavior ROUND 的传统 Timestamp epoch不提前规定，另以现代类型断言公元1年字段。TIME 精度属性细节与双舍入分歧列OBSERVE，LocalTime超范围按源码预期拒绝。命名 Session DST 歧义与缓存更新等未确定策略保留观察。实际服务器诊断精确代码未知时验证异常阶段及因果，不把任意失败当正确。未抓原始协议包，以PreparedStatement实际类及状态计数为协议证据。五个新容器依次使用，不宣称14份独立Compose均被验证。
+
+AI沙箱无Maven、仅JDK21、GitHub DNS不可用，未进行真实构建/自测或DB运行；用户负责真实执行并提交ZIP及独立清理记录。正式验证若发现代码或预期不符，保留失败归档、独立调查、修订并复跑；不提前增加 B 进度。

@@ -412,9 +412,16 @@ def generate():
                 add("G07_X","UTC",g,"C07",False,"R",col,w.row,rt,rapi,"","RESULT",val,cl,semantic=sk)
             elif j=="UTC" and k=="K3":
                 add("G07_X","Asia/Shanghai",g,"C03",False,"R",col,w.row,rt,rapi,"","RESULT",val,cl,semantic=sk)
-    counts=Counter(x.group for x in cases)
-    expected={"G01_02":360,"G03":55,"G04":60,"G05_CAL":80,"G07_W":810,"G07_R":4050,"G07_X":18}
-    if any(counts[k]!=v for k,v in expected.items()) or len({x.key for x in cases})!=len(cases):
+    counts=Counter((x.group,x.direction) for x in cases)
+    expected={("G01_02","W"):180,("G01_02","R"):180,("G03","W"):55,("G04","R"):60,
+      ("G05_CAL","W"):40,("G05_CAL","R"):40,("G05_API","W"):32,("G05_TEXT","W"):18,("G05_LONG","W"):2,
+      ("G05_NULL","W"):10,("G05_NULL","R"):32,("G05_LEGACY","W"):24,("G05_LEGACY","R"):12,
+      ("G06_PREC","W"):504,("G06_PREC","R"):512,("G06_NOFRAC","W"):16,("G06_TIME","R"):56,
+      ("G06_DURATION","W"):6,("G06_BIGINT","W"):18,("G06_BIGINT","R"):36,
+      ("G05_BINARY","W"):17,("G05_BINARY","R"):25,("G06_RANGE","W"):76,("G06_RANGE","R"):28,
+      ("G06_DST","W"):160,("G06_DST","R"):160,("G06_PROP","W"):8,("G06_PROP","R"):20,
+      ("G06_TIME_PREC","W"):48,("G06_ZERO","R"):24,("G07_W","W"):810,("G07_R","R"):4050,("G07_X","R"):18}
+    if counts!=expected or len({x.key for x in cases})!=len(cases) or len(cases)!=7277:
         raise ValueError(f"matrix drift: {counts}")
     return cases,seeds
 
@@ -438,7 +445,7 @@ CONFIG_CASES = (
 
 def manifest():
     cases,seeds=generate()
-    return {"experiment":"EXP-08","scope":"development-expanded-not-formal",
+    return {"experiment":"EXP-08","scope":"formal-exp08-v1",
             "cases":[asdict(c) for c in cases],
             "configCases":[list(x) for x in CONFIG_CASES],
             "seeds":[{"global":g,"column":col,"row":row,"value":v,"input":FOLD_INPUTS.get(row,v)} for (g,col,row),v in sorted(seeds.items())]}
