@@ -76,7 +76,7 @@ def build(d,archive,live):
     for p in reports:
         r=ET.parse(p).getroot();need(all(int(r.attrib[k])==0 for k in ("failures","errors","skipped")),"Java test failure")
         total+=int(r.attrib["tests"])
-    need(total==5,"Java test count "+str(total))
+    need(total==6,"Java test count "+str(total))
 def result_fail(e,evidence,coverage=None):
     return {"status":"FAIL","scope":SCOPE,"formalAcceptance":False,"evidenceValid":evidence,"coverage":coverage,"correctness":None,"consistency":None,"issues":[str(e)]}
 def verify(archive):

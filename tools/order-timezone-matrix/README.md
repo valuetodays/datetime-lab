@@ -2,7 +2,7 @@
 
 [正式方案](../../docs/experiments/EXP-10-order-time-persistence.md) / [独立预期](../../docs/experiments/EXP-10-order-time-persistence-expectations.md) / [覆盖审查](coverage-review.md)。
 
-用户已确认方案，实验代码、冻结清单和候选执行入口已提交。首轮真实运行 CANDIDATE_PASS，见 [证据审查](candidate-run-01.md)。收尾修订待同一HEAD完整复验；不能宣称B32～B35通过。
+用户已确认方案，实验代码、冻结清单和候选执行入口已提交。首轮真实运行 CANDIDATE_PASS，见 [证据审查](candidate-run-01.md)。第二轮收尾运行全部检查点执行，但DATE参数映射断言失败，已修正XML并新增Java测试；见[第二轮审查](candidate-run-02.md)。不能宣称B32～B35通过。
 
 ## 用户执行
 
@@ -32,3 +32,14 @@ python3 tools/order-timezone-matrix/run.py verify local-reports/EXP-10/<run-id>
 ```
 
 不执行Java或MySQL，不修改原档；校验真实原始转录及固定输入，重复19类故障注入。禁止使用生产数据库、外部Docker endpoint或未核对归属的残留资源。
+
+## 第二轮失败资源恢复（仅对应本次原始ZIP）
+
+先拉取最新代码，再运行以下命令。工具仅删除归档所有权匹配的m01资源，并单独记录恢复清理结果，不改原失败归档。若容器ID/标签或哈希不匹配，停止并回传错误，不手工强制清理。
+
+```bash
+git pull --ff-only origin main
+python3 tools/order-timezone-matrix/recover_failed.py local-reports/EXP-10/20261213T113838Z-9758fbd2.zip --sha256 93f39dba615312d3f1a4680da2c35173adf99f2b013dfd290462d9685b957558
+```
+
+Recovery cleanup OK后，执行完整candidate。

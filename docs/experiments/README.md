@@ -11,4 +11,4 @@
 | EXP-07 | [MySQL 原生字段类型与时间语义](EXP-07-mysql-field-types.md)（[独立预期](EXP-07-mysql-field-types-expectations.md)） | OBJ-01-B / B09～B15 | 已验收，详见 [RPT-07](../reports/RPT-07-mysql-field-types.md) |
 | EXP-08 | [JDBC 驱动原生时间机制及时间类型映射](EXP-08-jdbc-native-time.md)（[独立预期](EXP-08-jdbc-native-time-expectations.md)） | OBJ-01-B / B16～B24 | 已验收，详见 [RPT-08](../reports/RPT-08-jdbc-native-time.md) |
 | EXP-09 | [持久化框架时间处理机制及连接池时区一致性](EXP-09-persistence-framework-time.md)（[独立预期](EXP-09-persistence-framework-time-expectations.md)） | OBJ-01-B / B25～B31 | 已验收，详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md) |
-| EXP-10 | [订单业务生命周期与时间持久化](EXP-10-order-time-persistence.md)（[独立预期](EXP-10-order-time-persistence-expectations.md)） | OBJ-01-B / B32～B35 | 首轮候选真实通过；证据收尾修订待完整复验（[审查](../../tools/order-timezone-matrix/candidate-run-01.md)） |
+| EXP-10 | [订单业务生命周期与时间持久化](EXP-10-order-time-persistence.md)（[独立预期](EXP-10-order-time-persistence-expectations.md)） | OBJ-01-B / B32～B35 | 首轮候选通过；第二轮DATE映射断言失败已修复，待恢复清理及完整复验（[审查](../../tools/order-timezone-matrix/candidate-run-02.md)） |
