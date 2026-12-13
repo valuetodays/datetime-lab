@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.valuetodays.datetime.orderquery.OrderQueryMapper">
+  <sql id="whereTsCreated">FROM exp11_order_ts
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND created_at &gt;= #{start,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant}
+      AND created_at &lt; #{end,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsTsCreated" resultType="java.lang.String">SELECT order_id <include refid="whereTsCreated"/> ORDER BY order_id</select>
+  <select id="countTsCreated" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereTsCreated"/></select>
+  <sql id="whereTsPaid">FROM exp11_order_ts
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND paid_at &gt;= #{start,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant}
+      AND paid_at &lt; #{end,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsTsPaid" resultType="java.lang.String">SELECT order_id <include refid="whereTsPaid"/> ORDER BY order_id</select>
+  <select id="countTsPaid" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereTsPaid"/></select>
+  <sql id="whereTsExpired">FROM exp11_order_ts
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND expired_at &gt;= #{start,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant}
+      AND expired_at &lt; #{end,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsTsExpired" resultType="java.lang.String">SELECT order_id <include refid="whereTsExpired"/> ORDER BY order_id</select>
+  <select id="countTsExpired" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereTsExpired"/></select>
+  <sql id="whereTsSettlement">FROM exp11_order_ts
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND settlement_date &gt;= #{start,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
+      AND settlement_date &lt; #{end,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsTsSettlement" resultType="java.lang.String">SELECT order_id <include refid="whereTsSettlement"/> ORDER BY order_id</select>
+  <select id="countTsSettlement" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereTsSettlement"/></select>
+  <sql id="whereDtCreated">FROM exp11_order_dt
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND created_at &gt;= #{start,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime}
+      AND created_at &lt; #{end,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsDtCreated" resultType="java.lang.String">SELECT order_id <include refid="whereDtCreated"/> ORDER BY order_id</select>
+  <select id="countDtCreated" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereDtCreated"/></select>
+  <sql id="whereDtPaid">FROM exp11_order_dt
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND paid_at &gt;= #{start,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime}
+      AND paid_at &lt; #{end,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsDtPaid" resultType="java.lang.String">SELECT order_id <include refid="whereDtPaid"/> ORDER BY order_id</select>
+  <select id="countDtPaid" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereDtPaid"/></select>
+  <sql id="whereDtExpired">FROM exp11_order_dt
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND expired_at &gt;= #{start,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime}
+      AND expired_at &lt; #{end,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsDtExpired" resultType="java.lang.String">SELECT order_id <include refid="whereDtExpired"/> ORDER BY order_id</select>
+  <select id="countDtExpired" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereDtExpired"/></select>
+  <sql id="whereDtSettlement">FROM exp11_order_dt
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND settlement_date &gt;= #{start,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
+      AND settlement_date &lt; #{end,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsDtSettlement" resultType="java.lang.String">SELECT order_id <include refid="whereDtSettlement"/> ORDER BY order_id</select>
+  <select id="countDtSettlement" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereDtSettlement"/></select>
+  <sql id="whereUsCreated">FROM exp11_order_us
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND created_at &gt;= #{start,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros}
+      AND created_at &lt; #{end,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsUsCreated" resultType="java.lang.String">SELECT order_id <include refid="whereUsCreated"/> ORDER BY order_id</select>
+  <select id="countUsCreated" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereUsCreated"/></select>
+  <sql id="whereUsPaid">FROM exp11_order_us
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND paid_at &gt;= #{start,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros}
+      AND paid_at &lt; #{end,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsUsPaid" resultType="java.lang.String">SELECT order_id <include refid="whereUsPaid"/> ORDER BY order_id</select>
+  <select id="countUsPaid" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereUsPaid"/></select>
+  <sql id="whereUsExpired">FROM exp11_order_us
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND expired_at &gt;= #{start,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros}
+      AND expired_at &lt; #{end,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsUsExpired" resultType="java.lang.String">SELECT order_id <include refid="whereUsExpired"/> ORDER BY order_id</select>
+  <select id="countUsExpired" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereUsExpired"/></select>
+  <sql id="whereUsSettlement">FROM exp11_order_us
+    WHERE order_id LIKE #{pattern,javaType=java.lang.String,jdbcType=VARCHAR}
+      AND settlement_date &gt;= #{start,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
+      AND settlement_date &lt; #{end,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
+    <if test="zoneFilter != null">AND business_time_zone=#{zoneFilter,javaType=java.lang.String,jdbcType=VARCHAR}</if>
+  </sql>
+  <select id="idsUsSettlement" resultType="java.lang.String">SELECT order_id <include refid="whereUsSettlement"/> ORDER BY order_id</select>
+  <select id="countUsSettlement" resultType="java.lang.Long">SELECT COUNT(*) <include refid="whereUsSettlement"/></select>
+</mapper>
