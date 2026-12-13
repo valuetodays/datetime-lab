@@ -13,6 +13,7 @@ public final class Trace {
     public static void begin(String key){if(KEY.get()!=null)throw new IllegalStateException("nested case");KEY.set(key);}
     public static void end(){KEY.remove();}
     private static void log(String...a){String k=KEY.get();if(k!=null){String[] b=new String[a.length+1];b[0]=k;System.arraycopy(a,0,b,1,a.length);Evidence.emit("TRACE",b);}}
+    public static void mapping(String statement,String sql,String params,String results){log("MAP",statement,sql,params,results);}
     @SuppressWarnings("unchecked")
     private static <T> T wrap(Class<T> type,T target){
         return (T)Proxy.newProxyInstance(type.getClassLoader(),new Class<?>[]{type},(proxy,m,args)->{

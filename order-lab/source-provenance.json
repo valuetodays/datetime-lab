@@ -46,6 +46,6 @@
     "destination": "order-lab/src/main/java/io/github/valuetodays/datetime/persistence/Trace.java",
     "blob": "95cc3bae40290a6a6c83f24b74b018801be39205",
     "ref": "5df113f6b2eac646707f24f160f28f7c3312a18c",
-    "mode": "adapted: EXP10 evidence and actual delegate transaction events"
+    "mode": "adapted: EXP10 evidence and actual delegate transaction events; actual MappedStatement/BoundSql runtime events"
   }
 ]

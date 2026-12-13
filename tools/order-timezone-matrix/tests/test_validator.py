@@ -54,4 +54,26 @@ class ValidatorTest(unittest.TestCase):
             p=Path(d);(p/"raw.txt").write_text("one");seal(p);check_hashes(p)
             (p/"raw.txt").write_text("two")
             with self.assertRaises(Exception):check_hashes(p)
+    def test_run_scope(self):
+        from engine import scoped_rows
+        rows=manifest()["rows"];r=scoped_rows(rows,"20261213T112302Z-5cca0136")
+        self.assertEqual([x["key"] for x in r],[x["key"] for x in rows])
+        self.assertTrue(all(x["id"]=="20261213T112302Z-5cca0136-"+y["id"] for x,y in zip(r,rows)))
+        with self.assertRaises(Exception):scoped_rows(rows,"bad")
+    def test_dst_offsets(self):
+        from engine import dst_expected
+        rows=manifest()["rows"]
+        for r in rows:
+            if r["scenario"].startswith("DST_"):
+                expected=dst_expected(r)
+                self.assertEqual(expected[1:3],["-18000","-14400"] if r["scenario"]=="DST_GAP" else ["-14400","-18000"])
+                self.assertEqual(expected[3],N if r["stage"]=="C" else expected[2])
+    def test_mapping_identity(self):
+        e=Engine.__new__(Engine);e.issues=[]
+        r={"s":"ts","key":"unit","action":"PAY"}
+        sql="UPDATE exp10_order_ts SET paid_at=?,settlement_date=? WHERE order_id=?"
+        p="paid|TIMESTAMP|io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant;settlement|DATE|org.apache.ibatis.type.LocalDateTypeHandler;id|null|org.apache.ibatis.type.StringTypeHandler"
+        mapping=["MAP","io.github.valuetodays.datetime.order.OrderMapper.payTs",sql,p,""]
+        e.mapping_check(r,"update",sql,mapping);self.assertFalse(e.issues)
+        mapping[1]="wrong";e.mapping_check(r,"update",sql,mapping);self.assertTrue(e.issues)
 if __name__=="__main__":unittest.main()

@@ -28,6 +28,13 @@ public class OrderMain {
         c.setAutoCommit(false);c.setMaximumPoolSize(2);c.setMinimumIdle(0);c.setPoolName("exp10-order");return new HikariDataSource(c);
     }
     @Bean @Primary public DataSource dataSource(HikariDataSource pool){return Trace.dataSource(pool);}
+    @Bean public org.apache.ibatis.plugin.Interceptor mappingEvidence(){return new MappingEvidence();}
+    static String offsetSeconds(Instant value,ZoneId zone){return value==null?NULL:Integer.toString(zone.getRules().getOffset(value).getTotalSeconds());}
+    static void dstEvidence(String key,OrderRow row){
+        if(row==null||!"America/New_York".equals(row.zone))return;
+        ZoneId zone=ZoneId.of(row.zone);
+        emit("DST",key,zone.getId(),offsetSeconds(row.created,zone),offsetSeconds(row.expired,zone),offsetSeconds(row.paid,zone));
+    }
     static void emit(String kind,String... values){Evidence.emit(kind,values);}
     static void event(String kind,String key,String[] values){
         String[] a=new String[values.length+1];a[0]=key;System.arraycopy(values,0,a,1,values.length);emit(kind,a);
@@ -143,6 +150,7 @@ public class OrderMain {
                         catch(IllegalStateException e){if(!"SETTLEMENT_MISMATCH".equals(e.getMessage()))throw e;status="INVALID_SETTLEMENT";}
                     }
                     event("APP",key,join(new String[]{status},join(values(row),b)));
+                    dstEvidence(key,row);
                     r.commit(true);
                 }finally{Trace.end();}
                 try(Connection jdbc=DriverManager.getConnection(Evidence.URL,Evidence.props("K3"))){
@@ -190,7 +198,7 @@ public class OrderMain {
             absentCli(key,id,state[0]);
         }
     }
-    static void pollution(HikariDataSource pool,String key)throws Exception{
+    static void pollution(HikariDataSource pool,String key,String id)throws Exception{
         String old;
         try(Connection c=pool.getConnection()){
             old=state(c,key,"P0",true)[0];
@@ -206,13 +214,13 @@ public class OrderMain {
             }
             if(!refused)throw new IllegalStateException("polluted connection accepted");
             try(var p=c.prepareStatement("SELECT COUNT(*) FROM exp10_order_ts WHERE order_id=?")){
-                p.setString(1,key.substring(0,key.length()-2));try(var r=p.executeQuery()){
+                p.setString(1,id);try(var r=p.executeQuery()){
                     if(!r.next()||r.getInt(1)!=0)throw new IllegalStateException("polluted path changed data");
                     emit("PROTECT",key,"REFUSED",old,Integer.toString(r.getInt(1)));
                 }
             }
         }
-        absentCli(key,key.substring(0,key.length()-2),old);
+        absentCli(key,id,old);
         pool.getHikariPoolMXBean().softEvictConnections();
         try(Connection c=pool.getConnection()){
             String fresh=state(c,key,"P2",true)[0];
@@ -281,7 +289,7 @@ public class OrderMain {
                 String[] parts=line.split("\\t",-1);
                 if(parts[3].startsWith("QUANT_"))quant(line);
                 else{
-                    if(parts[3].equals("RECOVER"))pollution(context.getBean(HikariDataSource.class),parts[0]);
+                    if(parts[3].equals("RECOVER"))pollution(context.getBean(HikariDataSource.class),parts[0],parts[2]);
                     if(config.equals("BAD"))badProtection(context.getBean(HikariDataSource.class),parts[0],parts[2]);
                     execute(f,line);
                 }

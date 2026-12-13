@@ -17,7 +17,7 @@ spec=importlib.util.spec_from_file_location("exp06_helpers",HERE.parent/"mysql-t
 old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 dump,read,sha,seal,check_hashes=old.dump,old.read,old.sha,old.seal,old.check_hashes
 BASELINE=ROOT/"mysql-lab/environment-baseline.json"
-SCOPE="exp10-order-v1"
+SCOPE="exp10-order-v2"
 EXPECTED_JARS=("spring-boot-3.5.16.jar","mybatis-plus-spring-boot3-starter-3.5.19.jar","mybatis-plus-core-3.5.19.jar","mybatis-3.5.19.jar","mybatis-spring-3.0.6.jar","HikariCP-6.3.3.jar","mysql-connector-j-26.10.0.jar","protobuf-java-4.36.1.jar")
 DRIVER_SHA="cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e"
 def snapshot():
@@ -134,6 +134,10 @@ def mutate(archive,kind):
                 elif kind=="DUPLICATE":lines.insert(i,line)
                 else:v[0]+="-EXTRA";lines[i]=encode(k,v)
                 hit=True
+            elif kind=="MAPPING" and k=="TRACE" and v[1]=="MAP":
+                v[2]="wrong.MappedStatement";hit=True
+            elif kind=="DST_OFFSET" and k=="DST":
+                v[2]="0";hit=True
             elif kind=="SQL_COLUMN" and k=="TRACE" and core and v[1]=="SQL" and v[2].strip().upper().startswith("UPDATE"):
                 v[2]=v[2].replace("paid_at","wrong_paid_at");hit=True
             elif kind=="REJECT_MUTATION" and k=="OP" and row and row["outcome"]=="WINDOW":
@@ -167,7 +171,7 @@ def faults(archive):
             elif kind in COVERAGE_FAULTS:ok=ok and r["evidenceValid"] and r["coverage"] is False
             else:
                 ok=ok and r["evidenceValid"] and r["coverage"] and r["correctness"] is False
-                if kind=="ALL_RESULT":ok=ok and r["consistency"] is True
+                if kind in ("ALL_RESULT","MAPPING","DST_OFFSET"):ok=ok and r["consistency"] is True
                 elif kind in SEMANTIC_FAULTS:ok=ok and r["consistency"] is False
             result[kind]={"passed":bool(ok),"targets":read(HERE/"fault-targets.json")[kind],"actual":{k:v for k,v in r.items() if k!="issues"},"issues":r.get("issues",[])[:4]}
     need(check_hashes(archive)==original,"original archive mutated")

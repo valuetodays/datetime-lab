@@ -3,6 +3,7 @@ from collections import defaultdict,Counter
 from pathlib import Path
 import hashlib
 import json
+import re
 from base64 import b64decode
 from core import ROOT,need
 from scenario import Scenario,SQL_MODE,compose
@@ -35,10 +36,23 @@ def query_sql(s,ids,quant=False):
     table="exp10_"+("quant_" if quant else "order_")+s
     pk="id" if quant else "order_id"
     return "SELECT "+",".join(result)+" FROM "+table+" WHERE "+pk+" IN ("+",".join(map(sql_quote,ids))+") ORDER BY "+pk
+def scoped_rows(rows,run_id):
+    need(isinstance(run_id,str) and re.fullmatch(r"\d{8}T\d{6}Z-[a-f0-9]{8}",run_id),"invalid run namespace")
+    out=[dict(r,id=run_id+"-"+r["id"]) for r in rows]
+    need(all(len(r["id"])<=128 for r in out),"physical order id length")
+    return out
+def dst_expected(r):
+    gap=r["scenario"]=="DST_GAP"
+    need(gap or r["scenario"]=="DST_FOLD","not a DST fixture")
+    early,late=("-18000","-14400") if gap else ("-14400","-18000")
+    return ["America/New_York",early,late,N if r["paid"]==N else late]
+
 class Engine(Scenario):
     def __init__(self,driver,spec,baseline,archive,live):
         super().__init__(driver,spec,baseline)
         self.archive=archive;self.live=live;self.data=manifest()
+        run_id=archive.name if live else json.loads((archive/"run.json").read_text(encoding="utf-8"))["runId"]
+        self.data["rows"]=scoped_rows(self.data["rows"],run_id)
         self.issues=[];self.equal=defaultdict(set);self.seen=set();self.serial_batch=0
         self.counts=Counter();self.actual_ids=defaultdict(set);self.neg10=set()
     def check(self,ok,msg):
@@ -89,26 +103,34 @@ class Engine(Scenario):
             need(state[3] in UTC and state[7] in UTC and state[8:11]==["UTC","true","true"],"actual C/S mismatch "+r["key"])
     def traces(self,r,role,events):
         # Group actual prepared statements and their delegate invocations.
-        groups=[];tx=[]
+        groups=[];tx=[];pending=None
         for v in events:
             need(len(v)>=2,"trace shape")
-            if v[0]=="SQL":groups.append([v[1],[]])
+            if v[0]=="MAP":
+                need(pending is None and len(v)==5,"duplicate or malformed mapping evidence "+r["key"])
+                pending=v
+            elif v[0]=="SQL":
+                need(pending is not None,"missing actual MappedStatement/BoundSql "+r["key"])
+                groups.append([v[1],[],pending]);pending=None
             elif v[0]=="TX":tx.append(v[1])
             else:
                 need(bool(groups),"trace before SQL")
                 groups[-1][1].append(v)
+        need(pending is None,"mapping without delegate SQL "+r["key"])
         action=r["action"];ok=r["outcome"]=="OK"
         expected_ops=["SELECT"] if role=="A" else []
         if role=="W":
             if action in PAY_ACTIONS:expected_ops.append("SELECT")
             if ok and action in CREATE_ACTIONS:expected_ops.append("INSERT")
             if ok and action in PAY_ACTIONS:expected_ops.append("UPDATE")
-        actual_ops=[sql.strip().split()[0].upper() for sql,_ in groups]
+        actual_ops=[sql.strip().split()[0].upper() for sql,_,_ in groups]
         need(len(actual_ops)>=len(expected_ops),"missing actual SQL evidence "+r["key"]+"/"+role)
         self.check(actual_ops==expected_ops,"actual SQL operation sequence "+r["key"]+"/"+role+" "+str(actual_ops))
         need(("commit" if role=="A" or ok else "rollback") in tx,"missing actual delegate commit/rollback "+r["key"]+"/"+role)
-        for sql,items in groups:
+        for sql,items,mapping in groups:
             compact=" ".join(sql.lower().split());op=compact.split()[0]
+            self.mapping_check(r,op,sql,mapping)
+            self.counts["mappedStatements"]+=1
             self.check("exp10_order_"+r["s"] in compact,"SQL table "+r["key"])
             if op=="insert":self.check("(order_id,created_at,expired_at,paid_at,settlement_date,business_time_zone)" in compact,"INSERT columns "+r["key"])
             if op=="update":
@@ -156,6 +178,30 @@ class Engine(Scenario):
                 id_index=1 if op=="insert" else 4 if action=="BAD_UPDATE" else 3
                 self.check(any(x[3]==str(id_index) and x[1]=="setString" and x[5]==r["id"] for x in binds),"DML id binding "+r["key"])
                 self.check(len(binds)==(6 if op=="insert" else 4 if action=="BAD_UPDATE" else 3),"DML parameter count "+r["key"])
+    def mapping_check(self,r,op,sql,mapping):
+        _,statement,bound,params,results=mapping
+        ns="io.github.valuetodays.datetime.order.OrderMapper."
+        suffix={"ts":"Ts","dt":"Dt","us":"Us"}[r["s"]]
+        handler="io.github.valuetodays.datetime.persistence.Handlers$"+{"ts":"TimestampInstant","dt":"UtcDatetime","us":"EpochMicros"}[r["s"]]
+        jdbc="BIGINT" if r["s"]=="us" else "TIMESTAMP"
+        names={"select":"select","insert":"insert","update":"badPay" if r["action"]=="BAD_UPDATE" else "pay"}
+        self.check(statement==ns+names[op]+suffix and " ".join(bound.split())==" ".join(sql.split()),"actual statement identity/BoundSql "+r["key"])
+        pm=[x.split("|") for x in params.split(";")] if params else []
+        rm=[x.split("|") for x in results.split(";")] if results else []
+        props={"select":["id"],"insert":["id","created","expired","paid","settlement","zone"],"update":(["created","paid","settlement","id"] if r["action"]=="BAD_UPDATE" else ["paid","settlement","id"])}[op]
+        self.check(all(len(x)==3 for x in pm) and [x[0] for x in pm]==props,"actual parameter mapping order "+r["key"])
+        for x in pm:
+            if len(x)!=3:continue
+            if x[0] in ("created","expired","paid"):self.check(x[1:]==[jdbc,handler],"actual time parameter Handler "+r["key"])
+            elif x[0]=="settlement":self.check(x[1:]==["DATE","org.apache.ibatis.type.LocalDateTypeHandler"],"actual DATE parameter Handler "+r["key"])
+        if op=="select":
+            wanted=[("id","order_id"),("created","created_at"),("expired","expired_at"),("paid","paid_at"),("settlement","settlement_date"),("zone","business_time_zone")]
+            self.check(all(len(x)==5 and x[0]==ns+"map"+suffix for x in rm) and [(x[1],x[2]) for x in rm if len(x)==5]==wanted,"actual resultMap "+r["key"])
+            for x in rm:
+                if len(x)!=5:continue
+                if x[1] in ("created","expired","paid"):self.check(x[3:]==[jdbc,handler],"actual time result Handler "+r["key"])
+                elif x[1]=="settlement":self.check(x[3:]==["DATE","org.apache.ibatis.type.LocalDateTypeHandler"],"actual DATE result Handler "+r["key"])
+        else:self.check(not rm,"unexpected DML result mappings "+r["key"])
     def verify_batch(self,j,g,config,rows,events):
         need(events and events[0][0]=="ENV" and events[-1]==("END",[str(len(rows))]),"batch boundaries")
         env=events[0][1]
@@ -207,6 +253,7 @@ class Engine(Scenario):
                 bind=one("QUANT_BIND");self.check(bind==[{"ts":"setTimestamp","dt":"setObject","us":"setLong"}[r["s"]],{"ts":"TIMESTAMP","dt":"DATETIME","us":"BIGINT"}[r["s"]],"com.mysql.cj.jdbc.ClientPreparedStatement","1"],"quant binding "+key)
                 self.counts["quant"]+=1;continue
             allowed={"STATE","TX","OP","APP","JDBC","TRACE"}
+            if r["scenario"].startswith("DST_"):allowed.add("DST")
             if r["outcome"]!="OK":allowed.add("REJECT")
             if r["action"]=="BAD_NULL":allowed.add("BAD_NULL")
             if r["action"]=="RECOVER":allowed|={"PROTECT","RECOVERY","PROTECT_CLI"}
@@ -229,6 +276,9 @@ class Engine(Scenario):
             status,ea,booleans=expected_app(r)
             self.check(app[0]==status and actual_a==ea and app[7:]==booleans,"application value "+key)
             self.check(actual_j==expected(r),"independent JDBC value "+key)
+            if r["scenario"].startswith("DST_"):
+                self.check(one("DST")==dst_expected(r),"actual persisted business zone offsets "+key)
+                self.counts["dstOffsets"]+=1
             if r["scenario"].startswith("O"):
                 for role,value in (("APP",actual_a),("JDBC",actual_j)):
                     self.equal[r["scenario"],r["stage"],role].add(tuple(value[1:]))
@@ -319,6 +369,7 @@ class Engine(Scenario):
                     self.check(set(data)==self.actual_ids[s,q] and len(data)==len(set(data)),"unexpected final table rows "+table)
             self.set_global(r,"SYSTEM");self.state(r,global_="SYSTEM")
         need(len(self.seen)==len(self.data["rows"])==1551,"incomplete frozen manifest")
+        need(self.counts["dstOffsets"]==36 and self.counts["mappedStatements"]==3230,"missing mapping/offset coverage")
         need(self.counts["core"]==1035 and self.counts["expiryAssertions"]==3105 and self.counts["quant"]==36 and self.counts["quantChanged"]==18 and self.counts["neg10"]==45 and self.counts["negativeDetected"]==60 and self.counts["nullControl"]==1,"formal coverage counts")
         self.check(len(self.neg10)==1,"all-wrong actual rows not consistent")
         consistent=len(self.equal)==46 and all(len(v)==1 for v in self.equal.values())
