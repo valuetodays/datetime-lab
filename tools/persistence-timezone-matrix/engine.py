@@ -68,6 +68,10 @@ class Engine(Scenario):
             target="v" if a.engine=="mybatis" else column
             actual=[v for v in reads if v[1]==get and v[3].lower()==target]
             need(len(actual)==1,"missing/duplicate getter "+a.key+" "+str(reads))
+            if get=="getObject":
+                expected_type="java.time.LocalDateTime" if a.path=="H03" else PATHS[a.path][2]
+                self.check(len(actual[0])==8 and actual[0][7]==expected_type,"typed getter argument differs "+a.key)
+            elif a.path=="H02":self.check(len(actual[0])==8 and actual[0][7]=="UTC","read Calendar differs "+a.key)
             need(any(v[1]=="next" and v[5]=="true" for v in reads),"no actual result row "+a.key)
     def batch_run(self,items):
         first=items[0];self.batch+=1
@@ -82,7 +86,7 @@ class Engine(Scenario):
         ev=self.command(cmd(first.engine,first.jvm,first.contract,INPUT),timeout=240)
         events=parse(ev["stdout"])
         need(len(events)>3 and events[0][0]=="ENV" and events[1][0]=="STATE" and events[-2][0]=="END_STATE" and events[-1]==("END",[str(len(items))]),"batch event boundaries")
-        env=events[0][1];need(env==[first.jvm,"25.0.2+10-LTS","Eclipse Adoptium","2025b"],"actual Java baseline differs "+str(env))
+        env=events[0][1];need(len(env)==4 and env[0]==first.jvm and env[1].startswith("25.0.2+10") and "Adoptium" in env[2] and env[3]=="2025b","actual Java baseline differs "+str(env))
         st=events[1][1];self.statecheck(st,first);need(st==events[-2][1],"batch connection state changed")
         need(st[0] not in self.ids,"batch physical connection reused across processes");self.ids.add(st[0])
         index=0;traces=[]

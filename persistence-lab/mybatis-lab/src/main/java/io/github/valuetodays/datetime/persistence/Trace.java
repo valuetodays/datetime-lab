@@ -29,7 +29,9 @@ public final class Trace {
             }
             if(target instanceof ResultSet && (name.equals("next")||name.equals("wasNull")||name.startsWith("get")) && !name.equals("getMetaData")&&!name.equals("getStatement")){
                 StringJoiner signature=new StringJoiner(",");for(Class<?> c:m.getParameterTypes())signature.add(c.getName());
-                log("READ",name,signature.toString(),args==null?"-":String.valueOf(args[0]),Evidence.cls(out),Evidence.norm(out),Evidence.raw(out));
+                log("READ",name,signature.toString(),args==null?"-":String.valueOf(args[0]),Evidence.cls(out),Evidence.norm(out),Evidence.raw(out),
+                    args!=null && args.length>1 && args[1] instanceof Class<?> c?c.getName():
+                    args!=null && args.length>1 && args[1] instanceof Calendar cal?cal.getTimeZone().getID():"-");
             }
             if(target instanceof PreparedStatement ps && name.startsWith("execute")){
                 SQLWarning w=ps.getWarnings();log("EXEC",name,ps.unwrap(ClientPreparedStatement.class).getClass().getName(),w==null?"-":Evidence.diagnostics(w));

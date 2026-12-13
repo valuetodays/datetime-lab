@@ -81,6 +81,91 @@ def verify(archive):
         r["status"]="SLICE_PASS" if all(r[k] for k in ("coverage","correctness","consistency")) else "FAIL"
         return r
     except Exception as e:return {"status":"FAIL","scope":SCOPE,"formalAcceptance":False,"evidenceValid":True,"coverage":False,"correctness":None,"consistency":None,"issues":[str(e)]}
+# The core slice has no precision/fill events yet; those faults belong to the formal runner.
+FAULTS=("MISSING","DUPLICATE","EXTRA","JVM","SESSION","PROTOCOL","CONNECTION",
+        "SINGLE_RESULT","ALL_RESULT","CONTROL","UNIT","HASH","HANDLER","JDBC_API",
+        "PHYSICAL_ID","POOL_ORDER","INIT_EVENT","SQL_COLUMN")
+COVERAGE_FAULTS={"MISSING","DUPLICATE","EXTRA","JVM","SESSION","PROTOCOL","CONNECTION",
+                 "PHYSICAL_ID","POOL_ORDER","INIT_EVENT","SQL_COLUMN"}
+def mutate(archive,kind):
+    from base64 import b64decode,b64encode
+    from model import generate
+    bykey={a.key:a for a in generate()}
+    path=archive/"transcript.jsonl"
+    events=[json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()]
+    changed=0
+    for ev in events:
+        if ev.get("op")!="command" or not ev.get("args") or ev["args"][0]!="java" or "-cp" not in ev["args"]:continue
+        lines=ev["stdout"].splitlines()
+        i=0
+        while i<len(lines):
+            line=lines[i]
+            if not line.startswith("EXP09\t"):i+=1;continue
+            p=line.split("\t");event=p[1];v=[b64decode(x,validate=True).decode() for x in p[2:]]
+            def replace(index,value):
+                v[index]=value
+                lines[i]="EXP09\t"+event+"\t"+"\t".join(b64encode(x.encode()).decode() for x in v)
+            hit=False
+            if event=="ENV" and kind=="JVM":replace(0,"WRONG");hit=True
+            elif event=="STATE" and kind in ("SESSION","CONNECTION"):
+                replace(3 if kind=="SESSION" else 0,"WRONG" if kind=="SESSION" else "0");hit=True
+            elif event=="TRACE":
+                a=bykey.get(v[0])
+                if kind=="PROTOCOL" and v[1]=="EXEC":replace(3,"WrongStatement");hit=True
+                elif kind=="JDBC_API" and v[1]=="BIND" and a and a.op=="W" and v[4]=="2":
+                    replace(2,"setString");hit=True
+                elif kind=="SQL_COLUMN" and v[1]=="SQL" and a:
+                    from model import PATHS
+                    replace(2,v[2].replace(PATHS[a.path][0],"wrong_column"));hit=True
+            elif event=="CASE":
+                a=bykey[v[0]]
+                if kind in ("MISSING","DUPLICATE","EXTRA") and a.op=="R":
+                    if kind=="MISSING":del lines[i]
+                    elif kind=="DUPLICATE":lines.insert(i,line)
+                    else:replace(0,"unexpected-case")
+                    hit=True
+                elif kind in ("SINGLE_RESULT","ALL_RESULT","HASH") and a.op=="R" and a.path=="W01" and a.sample=="T1":
+                    replace(9,"2026-12-31T17:30:01Z");hit=True
+                elif kind=="UNIT" and a.op=="R" and a.path=="W09":replace(9,"1798738200");hit=True
+                elif kind=="HANDLER" and a.op=="W":replace(6,"wrong.Handler");hit=True
+            elif event=="POOL":
+                if kind=="PHYSICAL_ID" and v[0]=="evicted":
+                    first=next(x for x in lines if x.startswith("EXP09\tPOOL\t"))
+                    replace(1,b64decode(first.split("\t")[3]).decode());hit=True
+                elif kind=="POOL_ORDER" and v[0]=="reborrow":replace(0,"evicted");hit=True
+                elif kind=="INIT_EVENT" and v[0]=="evicted":replace(len(v)-1,"changed");hit=True
+            elif event=="POOL_READ" and kind=="CONTROL":replace(1,"2026-12-31T17:30:01Z");hit=True
+            if hit:
+                changed+=1
+                if kind!="ALL_RESULT":break
+            i+=1
+        ev["stdout"]="\n".join(lines)+"\n"
+        if changed and kind!="ALL_RESULT":break
+    need(changed>0,"fault mutation has no target "+kind)
+    if kind=="ALL_RESULT":
+        need(changed==sum(a.op=="R" and a.path=="W01" and a.sample=="T1" for a in bykey.values()),"incomplete all-result mutation")
+    path.write_text("".join(json.dumps(x,ensure_ascii=False)+"\n" for x in events),encoding="utf-8")
+    if kind!="HASH":seal(archive)
+
+def faults(archive):
+    import tempfile
+    original=check_hashes(archive)
+    result={}
+    for kind in FAULTS:
+        with tempfile.TemporaryDirectory(prefix="exp09-core-fault-") as t:
+            dst=Path(t)/"archive";shutil.copytree(archive,dst)
+            mutate(dst,kind);r=verify(dst)
+            ok=r["status"]=="FAIL"
+            if kind=="HASH":ok=ok and r["evidenceValid"] is False
+            elif kind in COVERAGE_FAULTS:ok=ok and r["evidenceValid"] and r["coverage"] is False
+            else:
+                ok=ok and r["evidenceValid"] and r["coverage"] and r["correctness"] is False
+                if kind=="ALL_RESULT":ok=ok and r["consistency"] is True
+                elif kind=="SINGLE_RESULT":ok=ok and r["consistency"] is False
+            result[kind]={"passed":bool(ok),"actual":{k:v for k,v in r.items() if k!="issues"},"issues":r.get("issues",[])[:3]}
+    need(original==check_hashes(archive),"fault injection modified original")
+    return result
+
 def run_slice():
     ident=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex[:8]
     archive=ROOT/"local-reports/EXP-09"/ident;archive.mkdir(parents=True,exist_ok=False)
@@ -105,6 +190,13 @@ def run_slice():
     if actual and result.get("coverage"):
         for k in ("coverage","correctness","consistency","counts"):
             if result[k]!=actual[k]:result["status"]="FAIL";result["issues"].append("live/replay mismatch "+k)
+    injections={}
+    if result["status"]=="SLICE_PASS":
+        try:
+            injections=faults(archive)
+            if not all(v["passed"] for v in injections.values()):result["status"]="FAIL";result["issues"].append("slice fault injections failed")
+        except Exception as e:result["status"]="FAIL";result["issues"].append("slice fault injection error: "+redact(str(e)))
+    dump(archive/"fault-injection.json",injections)
     dump(archive/"validation.json",result)
     (archive/"report.md").write_text("# EXP-09 core slice\n\n"+result["status"]+"\n\nNOT formal EXP-09 acceptance.\n",encoding="utf-8")
     z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))
@@ -119,5 +211,9 @@ if __name__=="__main__":
     elif sys.argv[1:]==["manifest"]:print(json.dumps(manifest(),ensure_ascii=False,indent=2))
     elif sys.argv[1:]==["core-slice"]:raise SystemExit(run_slice())
     elif len(sys.argv)==3 and sys.argv[1]=="verify":
-        r=verify(Path(sys.argv[2]).resolve());print(json.dumps(r,ensure_ascii=False,indent=2));raise SystemExit(0 if r["status"]=="SLICE_PASS" else 1)
+        archive=Path(sys.argv[2]).resolve();r=verify(archive)
+        if r["status"]=="SLICE_PASS":
+            injections=faults(archive);r["faults"]={k:v["passed"] for k,v in injections.items()}
+            if not all(r["faults"].values()):r["status"]="FAIL"
+        print(json.dumps(r,ensure_ascii=False,indent=2));raise SystemExit(0 if r["status"]=="SLICE_PASS" else 1)
     else:raise SystemExit("EXP-09 formal runner NOT IMPLEMENTED. Usage: run.py [selftest | manifest | core-slice | verify ARCHIVE]")

@@ -1,6 +1,6 @@
 # EXP-09：持久化框架时间处理机制及连接池时区一致性
 
-状态：正式设计稿，D01～D06 已由用户确认；本稿及[独立预期](EXP-09-persistence-framework-time-expectations.md)待用户审查确认后实施。尚无 EXP-09 实测结果。设计基于 main 2e963e8ed622ae095c117b15765f059aafbf03f2。
+状态：正式设计稿，D01～D06 已由用户确认；本稿及[独立预期](EXP-09-persistence-framework-time-expectations.md)已由用户确认，实施中（核心批次，非正式运行交付）。尚无 EXP-09 实测结果。设计基于 main 2e963e8ed622ae095c117b15765f059aafbf03f2。
 
 ## 1. 目标与继承关系
 
@@ -120,4 +120,4 @@ LC01 首建；LC02 同物理归还再借；LC03 改 G 后旧连接；LC04 同池
 
 ## 9. 下一步
 
-用户审查本稿与独立预期；确认后 AI 实现三模块及工具、机械展开并审查完整 manifest、冻结预期和依赖，再提交交付。当前不运行实验，不创建代码或 RPT-09。
+用户已确认本稿及独立预期。AI 已开始三模块及工具实施，当前核心批次与缺项见 [工具README](../../tools/persistence-timezone-matrix/README.md)。继续补齐全部正式专项、机械展开并审查完整 manifest、冻结预期和依赖，再提交完整运行交付。当前不要求用户真实执行，不创建 RPT-09。
