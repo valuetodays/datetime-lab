@@ -60,7 +60,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.1 当前阶段：EXP-08 代码已交付，待真实执行
 
-[正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户已确认实施。已新增 jdbc-lab、Probe/ConfigProbe、独立模型/执行/验收工具。冻结7277个JDBC主键（2024写、5253读，含RESULT/CONTROL/OBSERVE/拒绝及NULL），另13连接专项、12业务NEG、13真实归档注入路径，15基础环境及核心810写/4050读保留。复用5个已有Compose实例按需启动；CLI独立种子和双会话观测、原始Java/Maven/SQL记录、前后哈希、同源重放。实现静态审查完成，AI沙箱仅有JDK21、无Maven且GitHub DNS不可用，未实际编译、运行Python自测或连接MySQL；不得声称PASS。下一步用户在Ubuntu实际预检并执行，完整ZIP和独立cleanup JSON供复核。B16～B24仍待验证，B01～B15状态不变。
+[正式方案](experiments/EXP-08-jdbc-native-time.md) / [独立预期](experiments/EXP-08-jdbc-native-time-expectations.md)。已完成方案讨论及初稿，拟固定 Connector/J 26.10.0，Java基线沿用RPT-05（Ubuntu预检待做）；独立 CLI 写读、55×双方向能力普查、15环境核心矩阵、双协议、Calendar、精度及DST专项。用户已确认实施。已新增 jdbc-lab、Probe/ConfigProbe、独立模型/执行/验收工具。冻结7457个JDBC主键（2024写、5433读，含RESULT/CONTROL/OBSERVE/拒绝及NULL），另13连接专项、12业务NEG、13真实归档注入路径，核心ODT/ZDT补充180个跨JVM typed读取，15基础环境及核心810写/4050读保留。复用5个已有Compose实例按需启动；CLI独立种子和双会话观测、原始Java/Maven/SQL记录、前后哈希、同源重放。实现静态审查完成，AI沙箱仅有JDK21、无Maven且GitHub DNS不可用，未实际编译、运行Python自测或连接MySQL；不得声称PASS。下一步用户在Ubuntu实际预检并执行，完整ZIP和独立cleanup JSON供复核。B16～B24仍待验证，B01～B15状态不变。
 
 ## 6. 重要历史代码及报告提交
 

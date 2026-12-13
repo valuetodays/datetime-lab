@@ -240,6 +240,14 @@ public final class Probe {
             var props=ci.getPropertySet();
             String tz=ci.getSession().getServerSession().getSessionTimeZone().getID();
             DatabaseMetaData md=c.getMetaData();
+            String account,uuid;
+            try(Statement s=c.createStatement(); ResultSet r=s.executeQuery("SELECT CURRENT_USER(), @@server_uuid")){
+                if(!r.next())throw new SQLException("missing account/server identity");
+                account=r.getString(1);uuid=r.getString(2);
+                if(r.next())throw new SQLException("duplicate account/server identity");
+            }
+            Instant t1=Instant.parse("2026-12-31T17:30:00Z"),t2=Instant.parse("2026-07-01T17:30:00Z");
+            TimeZone ct=ci.getSession().getServerSession().getSessionTimeZone();
             emit("ENV",args[2],ZoneId.systemDefault().getId(),System.getProperty("java.version"),
                     System.getProperty("java.runtime.version"),System.getProperty("java.vendor"),
                     ZoneRulesProvider.getVersions("America/New_York").lastKey(),md.getDriverVersion(),
@@ -256,7 +264,12 @@ public final class Probe {
                     +";treatMysqlDatetimeAsTimestamp="+props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.treatMysqlDatetimeAsTimestamp).getValue()
                     +";treatUtilDateAsTimestamp="+props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.treatUtilDateAsTimestamp).getValue()
                     +";noDatetimeStringSync="+props.getBooleanProperty(com.mysql.cj.conf.PropertyKey.noDatetimeStringSync).getValue()
-                    +";zeroDateTimeBehavior="+props.getEnumProperty(com.mysql.cj.conf.PropertyKey.zeroDateTimeBehavior).getValue());
+                    +";zeroDateTimeBehavior="+props.getEnumProperty(com.mysql.cj.conf.PropertyKey.zeroDateTimeBehavior).getValue(),
+                    account,uuid,
+                    String.valueOf(ZoneId.systemDefault().getRules().getOffset(t1).getTotalSeconds()),
+                    String.valueOf(ZoneId.systemDefault().getRules().getOffset(t2).getTotalSeconds()),
+                    String.valueOf(ct.getOffset(t1.toEpochMilli())/1000),
+                    String.valueOf(ct.getOffset(t2.toEpochMilli())/1000));
             long prep=counter(c,"Com_stmt_prepare"), exec=counter(c,"Com_stmt_execute");
             int n=0;
             for(String line:Files.readAllLines(cases,StandardCharsets.UTF_8)) {

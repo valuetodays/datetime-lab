@@ -91,7 +91,7 @@ Correctness、Consistency、Execution Completeness、Evidence Completeness 单�
 
 实现新增 jdbc-lab（独立 Maven/JDBC），tools/jdbc-timezone-matrix（独立 Python model、engine、run、自测）。主矩阵仅在 m01，连接专项使用 m05/m09/n01/n02；所有资源使用EXP-06所有权检查。普通TCP账号在新建实验实例内单独创建，SELECT/INSERT，既有容器内CLI账号不变。
 
-固定代码清单：7277个JDBC尝试键（2024写、5253读）；13连接专项、12NEG及13归档故障注入。精度候选结果有分歧的键仍OBSERVE；对所有候选值独立生成读取种子。CLI读和环境检查键不混入JDBC数。参见独立预期第9节。代码使用生成式冻结清单（model.generate 的固定组别/计数/值，manifest 随运行归档），而非提前提交数千条重复JSON。实际运行前需通过selftest和Maven验证。运行参数采用输入-only TSV，实际C及缓存sql_mode和精度属性由驱动观测，SQL Mode 用 sessionVariables 在驱动加载服务器属性前设置。
+固定代码清单：7457个JDBC尝试键（2024写、5433读）；13连接专项、12NEG及13归档故障注入。核心ODT/ZDT每行增加一个不同JVM typed读取（180键）；各批记录实际TCP账号、服务器UUID及JVM/驱动冬夏偏移，前后验证运行jar哈希。精度候选结果有分歧的键仍OBSERVE；对所有候选值独立生成读取种子。CLI读和环境检查键不混入JDBC数。参见独立预期第9节。代码使用生成式冻结清单（model.generate 的固定组别/计数/值，manifest 随运行归档），而非提前提交数千条重复JSON。实际运行前需通过selftest和Maven验证。运行参数采用输入-only TSV，实际C及缓存sql_mode和精度属性由驱动观测，SQL Mode 用 sessionVariables 在驱动加载服务器属性前设置。
 
 实施差异：传统 Date/Time Calendar 读取的具体遗留对象投影列OBSERVE（写字段有正式预期）；zeroDateTimeBehavior ROUND 的传统 Timestamp epoch不提前规定，另以现代类型断言公元1年字段。TIME 精度属性细节与双舍入分歧列OBSERVE，LocalTime超范围按源码预期拒绝。命名 Session DST 歧义与缓存更新等未确定策略保留观察。实际服务器诊断精确代码未知时验证异常阶段及因果，不把任意失败当正确。未抓原始协议包，以PreparedStatement实际类及状态计数为协议证据。五个新容器依次使用，不宣称14份独立Compose均被验证。
 

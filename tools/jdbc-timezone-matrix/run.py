@@ -64,8 +64,22 @@ def build(driver,archive,live):
     need(tests==5,"unexpected Java unit-test count")
     deps=read(archive/"dependency-hashes.json")
     need("mysql-connector-j-26.10.0.jar" in deps and all(re.fullmatch("[0-9a-f]{64}",v) for v in deps.values()),"driver dependency hash missing")
+    check_artifacts(driver,archive)
     tree=driver.command(["mvn","-B","-ntp","-f","jdbc-lab/pom.xml","dependency:tree"],timeout=300)
     need(tree["rc"]==0 and "com.mysql:mysql-connector-j:jar:26.10.0" in tree["stdout"],"driver dependency tree mismatch")
+
+def check_artifacts(driver,archive):
+    expected=read(archive/"dependency-hashes.json")
+    paths=["jdbc-lab/target/dependency/"+name for name in sorted(expected)]
+    ev=driver.command(["sha256sum",*paths])
+    need(ev["rc"]==0,"dependency hash command failed")
+    actual={}
+    for line in ev["stdout"].splitlines():
+        digest,path=line.split(None,1)
+        name=Path(path.strip()).name
+        need(name not in actual,"duplicate artifact hash")
+        actual[name]=digest
+    need(actual==expected,"runtime artifact hash differs")
 
 def verify(archive):
     try:
@@ -82,6 +96,7 @@ def verify(archive):
         driver=Replay(archive/"transcript.jsonl")
         build(driver,archive,False)
         result=CoreExperiment(driver,load_spec(),read(BASELINE),archive,False).execute_core()
+        check_artifacts(driver,archive)
         driver.finish()
         result["evidenceValid"]=True
         result["status"]="PASS" if all(result[k] for k in ("coverage","correctness","consistency")) else "FAIL"
@@ -167,6 +182,7 @@ def run_formal():
         os.environ["EXP08_JDBC_PASSWORD"]=APP_PASSWORD
         build(driver,archive,True)
         actual=CoreExperiment(driver,load_spec(),read(BASELINE),archive,True).execute_core()
+        check_artifacts(driver,archive)
         driver.finish()
         meta["after"]=snapshot()
         need(old.comparable(meta["before"])==old.comparable(meta["after"]),"inputs changed during execution")
@@ -181,7 +197,8 @@ def run_formal():
     result=verify(archive)
     if actual and result.get("coverage"):
         for k in ("coverage","correctness","consistency","counts"):
-            need(result[k]==actual[k],"live/replay disagreement "+k)
+            if result[k]!=actual[k]:
+                result["status"]="FAIL";result["issues"].append("live/replay disagreement "+k)
     injections={}
     if result["status"]=="PASS":
         try:

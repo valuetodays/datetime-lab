@@ -58,6 +58,45 @@ def epoch_sql(value):
     diff=d.replace(tzinfo=timezone.utc)-EPOCH
     return Decimal(diff.days*86400+diff.seconds)+Decimal(diff.microseconds)/1000000
 
+def independent_input(case):
+    t,s=case.java_type,case.input
+    if t=="null":return "<NULL>"
+    if t in ("string","long","sqlDate","date"):return s
+    if t in ("time","sqlTime"):
+        return s.split(".")[0]+"."+((s.split(".")[1] if "." in s else "")+"000000000")[:9]
+    if t=="ldt":
+        return s.split(".")[0]+"."+((s.split(".")[1] if "." in s else "")+"000000000")[:9]
+    if t=="duration":
+        return {"PT36H30M":"131400:000000000","PT-90M":"-5400:000000000","PT12H30M0.123456S":"45000:123456000"}[s]
+    match=re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?(Z|[+-]\d\d:\d\d)(?:\[([^\]]+)\])?",s)
+    need(match is not None,"unrecognized temporal fixture: "+s)
+    d,n,off,z=match.groups()
+    sec=instant(datetime.fromisoformat(d),"UTC" if off=="Z" else off)
+    nano=int(((n or "")+"000000000")[:9])
+    if t=="sqlDateEpoch":return local(sec,case.jvm).date().isoformat()
+    if t=="sqlTimeEpoch":return local(sec,case.jvm).time().isoformat(timespec="seconds")+".000000000"
+    if t=="utilDate":nano=nano//1000000*1000000
+    v=enc(sec,nano)
+    if t in ("odt","zdt"):v+="|"+("Z" if off in ("+00:00","-00:00") else off)
+    if t=="zdt":v+="|"+z
+    need(t in ("timestamp","instant","utilDate","odt","zdt"),"unrecognized Java input type")
+    return v
+
+def normalize_zoned(v):
+    head,sep,z=v.rpartition("|")
+    return head+sep+alias(z) if sep else v
+
+def diagnostic_matches(case,detail):
+    if case.java_type=="instant" and case.direction=="R":
+        return "conversion not supported" in detail and "java.time.instant" in detail
+    if case.group=="G06_TIME":
+        return "time" in detail and ("invalid" in detail or "illegal" in detail or "out of" in detail)
+    if case.group=="G06_ZERO":
+        return "zero" in detail and ("date" in detail or "timestamp" in detail)
+    if case.group=="G06_RANGE":
+        return any(w in detail for w in ("1292","1264","22007","22003","out of range","incorrect datetime","invalid timestamp"))
+    return False
+
 def timestamp_at(value,z):
     if value=="NULL":return value
     d=datetime.fromisoformat(value).replace(tzinfo=timezone.utc).astimezone(zone(z))
@@ -146,7 +185,7 @@ class CoreExperiment(Scenario):
         event=self.command(args,timeout=240)
         events=parse_probe(event["stdout"])
         env=events[0][1];end=events[-1][1]
-        need(len(env)==22 and len(end)==11 and env[0]==end[0]==name,"probe environment field count/run ID")
+        need(len(env)==28 and len(end)==11 and env[0]==end[0]==name,"probe environment field count/run ID")
         need(env[1]==j,"JVM zone mismatch")
         need(env[2]=="25.0.2" and env[3].startswith("25.0.2+10") and "Adoptium" in env[4] and env[5]=="2025b","JVM runtime baseline mismatch: "+str(env[2:6]))
         need("26.10.0" in env[6] and env[7]=="8.4.11","driver/server version mismatch")
@@ -159,6 +198,8 @@ class CoreExperiment(Scenario):
         actual_extra=dict(item.split("=",1) for item in env[21].split(";"))
         for item in extra.split(";") if extra else ():
             k,v=item.split("=",1);need(actual_extra.get(k)==v,"effective extra property mismatch: "+k)
+        need(env[22:24]==["lab_jdbc@%",self.uuid],"JDBC account/server identity mismatch")
+        need(env[24:28]==[str(offset_seconds(T[k],z)) for z in (j,conn) for k in ("T1","T2")],"actual JVM/driver sample offsets differ")
         self.remember_id(env[13])
         need(end[4:10]==env[13:19] and end[10]==env[8],"post-state differs")
         need(end[1]==str(len(items)) and len(events)==len(items)+2,"batch count mismatch")
@@ -176,16 +217,20 @@ class CoreExperiment(Scenario):
                 need(bool(fields[16]) and fields[16].split("|")[1] not in ("","null"),"missing SQL diagnostic")
                 if statement:need(("ServerPreparedStatement" in statement) if server else ("ClientPreparedStatement" in statement and "ServerPreparedStatement" not in statement),"unexpected statement class")
             self.events[case.key]=fields
+            if case.direction=="W":
+                self.check(fields[7]==independent_input(case),case.key+": Java input differs from independent fixture")
             if case.category=="OBSERVE":
                 self.observations.append({"key":case.key,"status":status,"stage":stage,"class":fields[11],"value":fields[12],"diagnostic":fields[16],"warnings":fields[15]})
             elif case.category=="REJECT":
-                self.check(status=="SQL_ERROR" and stage in (("read",) if case.direction=="R" else ("bind","execute")),case.key+": expected SQL rejection")
+                self.check(status=="SQL_ERROR" and stage in (("read",) if case.direction=="R" else ("bind","execute")) and diagnostic_matches(case,fields[16].lower()),case.key+": expected specific SQL rejection, actual "+fields[16])
             else:
                 self.check(status=="OK" and not fields[15],case.key+": unexpected SQL failure/warning "+fields[16]+fields[15])
                 if case.direction=="R" and status=="OK":
                     v=fields[12]
-                    if case.java_type=="zdt" and v.endswith(("|GMT","|Z","|Etc/UTC")):v=v.rsplit("|",1)[0]+"|UTC"
-                    self.check(v==case.expected and fields[11]==case.expected_class and (case.category=="NULL_CONVERSION" or fields[14]==("true" if case.category=="NULL" else "false")),
+                    expected=case.expected
+                    if case.java_type=="zdt" and v!="<NULL>":
+                        v=normalize_zoned(v);expected=normalize_zoned(expected)
+                    self.check(v==expected and fields[11]==case.expected_class and (case.category=="NULL_CONVERSION" or fields[14]==("true" if case.category=="NULL" else "false")),
                                case.key+": expected "+case.expected+"/"+case.expected_class+", actual "+v+"/"+fields[11])
                     if case.semantic_key:self.consistency_values[("R",case.semantic_key)].add(v)
     def observe(self,g):
@@ -253,6 +298,9 @@ class CoreExperiment(Scenario):
                 if key=="NO_TABLE_NAMED":valid=valid and ("1298" in detail or "unknown or incorrect time zone" in detail)
                 self.check(valid,key+": wrong rejection cause "+str(error))
             elif category!="OBSERVE":self.check(False,key+": unexpected connection failure "+str(error))
+            else:
+                detail=" ".join(error[2:]).lower()
+                self.check(error[1] in ("connect","detect") and any(x in detail for x in ("zone","timezone","timezone","property","ambiguous")),key+": unrelated infrastructure failure "+str(error))
             self.config_results[key]={"outcome":"SQL_ERROR","events":events}
             return
         expected_kinds=["CONFIG_START","CONFIG_ENV"]+([] if action=="inspect" else (["CONFIG_MUTATED"] if action=="mutate" else [])+["CONFIG_WRITE","CONFIG_READ"])+["CONFIG_END"]

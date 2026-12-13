@@ -50,6 +50,14 @@ def zone(z):
 def local(e,z):
     return (EPOCH+timedelta(seconds=e)).astimezone(zone(z)).replace(tzinfo=None)
 
+def offset_seconds(e,z):
+    return int((EPOCH+timedelta(seconds=e)).astimezone(zone(z)).utcoffset().total_seconds())
+
+def offset_text(e,z):
+    seconds=offset_seconds(e,z)
+    if not seconds:return "Z"
+    return ("+" if seconds>0 else "-")+f"{abs(seconds)//3600:02d}:{abs(seconds)%3600//60:02d}"
+
 def instant(d,z):
     v=d.replace(tzinfo=zone(z)).astimezone(timezone.utc)-EPOCH
     return v.days*86400+v.seconds
@@ -407,6 +415,13 @@ def generate():
         w=add("G07_W",j,g,c,False,"W",col,"",t,api,inp,"RESULT",db,semantic=sk)
         for reader in JVM:
             add("G07_R",reader,g,c,False,"R",col,w.row,rt,rapi,"","RESULT",val,cl,semantic=sk)
+        if t in ("odt","zdt"):
+            # A separate typed read from another JVM for every core ODT/ZDT row.
+            reader=JVM[(JVM.index(j)+1)%len(JVM)]
+            conn,_,_=config(reader,g,c)
+            val=enc(e)+"|"+offset_text(e,conn)
+            if t=="zdt":val+="|"+conn
+            add("G07_TYPED",reader,g,c,False,"R",col,w.row,t,"typed","","RESULT",val,CLASS[t])
         if g=="+08:00" and sample=="T1":
             if j=="Asia/Shanghai" and k=="K2":
                 add("G07_X","UTC",g,"C07",False,"R",col,w.row,rt,rapi,"","RESULT",val,cl,semantic=sk)
@@ -420,8 +435,8 @@ def generate():
       ("G06_DURATION","W"):6,("G06_BIGINT","W"):18,("G06_BIGINT","R"):36,
       ("G05_BINARY","W"):17,("G05_BINARY","R"):25,("G06_RANGE","W"):76,("G06_RANGE","R"):28,
       ("G06_DST","W"):160,("G06_DST","R"):160,("G06_PROP","W"):8,("G06_PROP","R"):20,
-      ("G06_TIME_PREC","W"):48,("G06_ZERO","R"):24,("G07_W","W"):810,("G07_R","R"):4050,("G07_X","R"):18}
-    if counts!=expected or len({x.key for x in cases})!=len(cases) or len(cases)!=7277:
+      ("G06_TIME_PREC","W"):48,("G06_ZERO","R"):24,("G07_W","W"):810,("G07_R","R"):4050,("G07_X","R"):18,("G07_TYPED","R"):180}
+    if counts!=expected or len({x.key for x in cases})!=len(cases) or len(cases)!=7457:
         raise ValueError(f"matrix drift: {counts}")
     return cases,seeds
 

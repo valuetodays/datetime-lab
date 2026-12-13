@@ -9,13 +9,14 @@ class MatrixTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.cases,cls.seeds=generate()
     def test_counts(self):
-        self.assertEqual(len(self.cases),7277)
-        self.assertEqual(Counter(x.direction for x in self.cases),{"W":2024,"R":5253})
+        self.assertEqual(len(self.cases),7457)
+        self.assertEqual(Counter(x.direction for x in self.cases),{"W":2024,"R":5433})
         groups=Counter(x.group for x in self.cases)
         self.assertEqual(sum(groups[k] for k in ("G01_02","G03","G04","G05_CAL","G07_W","G07_R","G07_X")),5433)
         self.assertEqual(sum(x.group=="G06_PREC" and x.direction=="W" for x in self.cases),504)
         self.assertEqual(groups["G05_API"],32)
         self.assertEqual(groups["G06_NOFRAC"],16)
+        self.assertEqual(groups["G07_TYPED"],180)
     def test_wire_excludes_expected(self):
         for x in self.cases:
             self.assertEqual(len(x.wire().split("\t")),7)
