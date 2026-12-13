@@ -16,7 +16,7 @@ spec=importlib.util.spec_from_file_location("exp06_helpers",HERE.parent/"mysql-t
 old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 dump,read,sha,seal,check_hashes=old.dump,old.read,old.sha,old.seal,old.check_hashes
 BASELINE=ROOT/"mysql-lab/environment-baseline.json"
-SCOPE="exp09-core-slice-v1"
+SCOPE="exp09-core-slice-v2"
 def snapshot():
     s=old.snapshot()
     paths=old.git("ls-files","-z","--","persistence-lab","tools/persistence-timezone-matrix","docs/experiments/EXP-09-persistence-framework-time.md","docs/experiments/EXP-09-persistence-framework-time-expectations.md").split("\0")
@@ -81,12 +81,12 @@ def verify(archive):
         r["status"]="SLICE_PASS" if all(r[k] for k in ("coverage","correctness","consistency")) else "FAIL"
         return r
     except Exception as e:return {"status":"FAIL","scope":SCOPE,"formalAcceptance":False,"evidenceValid":True,"coverage":False,"correctness":None,"consistency":None,"issues":[str(e)]}
-# The core slice has no precision/fill events yet; those faults belong to the formal runner.
+# The core slice has no precision boundary events yet; MICRO belongs to the formal runner.
 FAULTS=("MISSING","DUPLICATE","EXTRA","JVM","SESSION","PROTOCOL","CONNECTION",
         "SINGLE_RESULT","ALL_RESULT","CONTROL","UNIT","HASH","HANDLER","JDBC_API",
-        "PHYSICAL_ID","POOL_ORDER","INIT_EVENT","SQL_COLUMN")
+        "PHYSICAL_ID","POOL_ORDER","INIT_EVENT","SQL_COLUMN","FILL_EVENT")
 COVERAGE_FAULTS={"MISSING","DUPLICATE","EXTRA","JVM","SESSION","PROTOCOL","CONNECTION",
-                 "PHYSICAL_ID","POOL_ORDER","INIT_EVENT","SQL_COLUMN"}
+                 "PHYSICAL_ID","POOL_ORDER","INIT_EVENT","SQL_COLUMN","FILL_EVENT"}
 def mutate(archive,kind):
     from base64 import b64decode,b64encode
     from model import generate
@@ -128,6 +128,8 @@ def mutate(archive,kind):
                     replace(9,"2026-12-31T17:30:01Z");hit=True
                 elif kind=="UNIT" and a.op=="R" and a.path=="W09":replace(9,"1798738200");hit=True
                 elif kind=="HANDLER" and a.op=="W":replace(6,"wrong.Handler");hit=True
+            elif event=="FILL" and kind=="FILL_EVENT":
+                del lines[i];hit=True
             elif event=="POOL":
                 if kind=="PHYSICAL_ID" and v[0]=="evicted":
                     first=next(x for x in lines if x.startswith("EXP09\tPOOL\t"))

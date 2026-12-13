@@ -12,8 +12,8 @@ public final class AuditFill implements MetaObjectHandler {
     void configure(String key,Clock clock,boolean enabled,boolean overwrite){
         this.key=key;this.clock=clock;this.enabled=enabled;this.overwrite=overwrite;
     }
-    @Override public boolean openInsertFill(){return enabled;}
-    @Override public boolean openUpdateFill(){return enabled;}
+    @Override public boolean openInsertFill(org.apache.ibatis.mapping.MappedStatement statement){return enabled;}
+    @Override public boolean openUpdateFill(org.apache.ibatis.mapping.MappedStatement statement){return enabled;}
     @Override public void insertFill(MetaObject m){
         emit("INSERT_BEFORE",m);
         Instant now=Instant.now(clock);LocalDateTime local=LocalDateTime.ofInstant(now,clock.getZone());

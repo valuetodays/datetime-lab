@@ -8,8 +8,10 @@ from model import *
 from core import ROOT, need
 from scenario import Scenario, SQL_MODE
 from transport import APP_PASSWORD
+import specialties
+from audit_model import audit_batches,config_batches
 
-MODULES={"mybatis":("mybatis-lab","NativeMain"),"mp":("mybatis-plus-lab","MpMain"),"pool":("connection-pool-lab","PoolMain")}
+MODULES={"mybatis":("mybatis-lab","NativeMain"),"mp":("mybatis-plus-lab","MpMain"),"pool":("connection-pool-lab","PoolMain"),"config":("connection-pool-lab","PoolConfigMain")}
 PKG="io.github.valuetodays.datetime.persistence."
 INPUT="persistence-lab/mybatis-lab/target/exp09-input.tsv"
 def parse(raw):
@@ -33,6 +35,7 @@ class Engine(Scenario):
         super().__init__(driver,spec,baseline)
         self.archive=archive;self.live=live;self.issues=[];self.values=defaultdict(set);self.ids=set()
         self.seen=set();self.cli=0;self.pool_count=0;self.batch=0
+        self.audit_count=0;self.audit_cli=0;self.config_count=0;self.config_cli=0
     def check(self,condition,message):
         if not condition:self.issues.append(message)
     def statecheck(self,s,c):
@@ -167,7 +170,7 @@ class Engine(Scenario):
             admin.exec("GRANT SELECT, INSERT, UPDATE, DELETE ON datetime_lab.* TO 'lab_exp09'@'%'")
             admin.query("SHOW GRANTS FOR 'lab_exp09'@'%'")
             ddl="CREATE TABLE exp09_core (id VARCHAR(128) PRIMARY KEY,"+",".join(v[0]+" "+v[1]+" NULL" for v in PATHS.values())+") ENGINE=InnoDB"
-            admin.exec(ddl);admin.query("SHOW CREATE TABLE exp09_core")
+            admin.exec(ddl);admin.query("SHOW CREATE TABLE exp09_core");specialties.create(self,admin)
         cases=generate()
         for g in GLOBALS:
             with self.connection() as admin:
@@ -181,8 +184,13 @@ class Engine(Scenario):
             pool=[]
             for j in JVM:pool+=self.pool_run(j,g)
             self.observe(g,pool,True)
+            for b in audit_batches():
+                if b["global"]==g:specialties.audit(self,b,cmd,parse)
+            for b in config_batches():
+                if b["global"]==g:specialties.config(self,b,cmd,parse)
         need(self.seen=={a.key for a in cases} and self.pool_count==15 and self.cli==1932,"execution totals mismatch")
+        need(self.audit_count==15*24+17*17 and self.audit_cli==15*9+17*10 and self.config_count==54 and self.config_cli==228,"specialty totals mismatch")
         with self.connection() as admin:
             admin.exec("SET GLOBAL time_zone='SYSTEM'");self.state(admin,global_="SYSTEM")
         return {"coverage":True,"correctness":not self.issues,"consistency":all(len(v)==1 for v in self.values.values()),
-                "issues":self.issues,"counts":{"cases":len(self.seen),"batches":self.batch,"cli":self.cli,"pool":self.pool_count}}
+                "issues":self.issues,"counts":{"cases":len(self.seen),"batches":self.batch,"cli":self.cli,"pool":self.pool_count,"audit":self.audit_count,"auditCli":self.audit_cli,"config":self.config_count,"configCli":self.config_cli}}
