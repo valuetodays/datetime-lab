@@ -169,7 +169,7 @@ public class OrderMain {
     static void absentCli(String key,String id,String old)throws Exception{
         if(!id.matches("[A-Za-z0-9_-]+"))throw new IllegalArgumentException("bad fixture id");
         String query="SELECT CONNECTION_ID(),@@session.time_zone,@@global.time_zone,@@server_uuid,(SELECT COUNT(*) FROM exp10_order_ts WHERE order_id='"+id+"')";
-        var cmd=List.of("docker","exec","-i","-e","MYSQL_PWD","datetime-lab-m01","mysql","--no-defaults","--no-login-paths","--protocol=socket","--batch","--raw","--skip-column-names","--skip-reconnect","-u","root","datetime_lab","--execute","SET SESSION time_zone='+00:00'; "+query);
+        var cmd=List.of("docker","exec","-i","-e","MYSQL_PWD","datetime-lab-m01","mysql","--no-defaults","--no-login-paths","--protocol=socket","--batch","--raw","--skip-column-names","--skip-reconnect","-u","root","--execute","SET SESSION time_zone='+00:00'; "+query,"datetime_lab");
         var pb=new ProcessBuilder(cmd).redirectErrorStream(true);
         pb.environment().put("MYSQL_PWD",Objects.requireNonNull(System.getenv("EXP10_ROOT_PASSWORD")));
         var p=pb.start();

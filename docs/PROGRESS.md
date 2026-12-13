@@ -26,7 +26,7 @@
 | [EXP-07](experiments/EXP-07-mysql-field-types.md) | B09～B15 | mysql-lab | 已验收 | [RPT-07](reports/RPT-07-mysql-field-types.md)：12/12组、2090写、11984读、25/25自测、10/10故障注入 |
 | [EXP-08](experiments/EXP-08-jdbc-native-time.md) | B16～B24 | jdbc-lab | 已验收 | [RPT-08](reports/RPT-08-jdbc-native-time.md)：7457键、15环境、12 NEG、13注入 |
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
-| [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab（拟） | 方案待确认、未实施 | [独立预期](experiments/EXP-10-order-time-persistence-expectations.md) |
+| [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab | 已实现候选版、待真实执行 | [独立预期](experiments/EXP-10-order-time-persistence-expectations.md) |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -87,7 +87,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.3 当前阶段：EXP-10 方案设计
 
-2026-12-13 用户确认D01～D06：EXP-10 B32～35、EXP-11 B36～38、EXP-12 B39～40、EXP-13 B41～42、EXP-14 B43～49；独立order-lab、三存储契约TS6/UTC DT6/BIGINT微秒、15环境×3契约=45组、继承原订单业务规则。已编写[正式方案设计稿](experiments/EXP-10-order-time-persistence.md)及[独立预期](experiments/EXP-10-order-time-persistence-expectations.md)，待用户确认方案（包括严格微秒精度契约及专项范围），之后才实现代码及冻结执行清单。未创建工程、未执行实验；正式进度仍31/49，B32～49待验收。后续不重做历史实验、不提前制定最终规范。
+2026-12-13 用户确认D01～D06：EXP-10 B32～35、EXP-11 B36～38、EXP-12 B39～40、EXP-13 B41～42、EXP-14 B43～49；独立order-lab、三存储契约TS6/UTC DT6/BIGINT微秒、15环境×3契约=45组、继承原订单业务规则。已编写[正式方案设计稿](experiments/EXP-10-order-time-persistence.md)及[独立预期](experiments/EXP-10-order-time-persistence-expectations.md)，用户已确认正式方案及独立预期（严格微秒契约、11核心场景、专项及验收标准），现已新增 order-lab、tools/order-timezone-matrix，固定1551检查点（1035核心、225精度、36 DST、99 seed、119 NEG、36量化、1 pool），17类归档变异及独立重放。候选入口 python3 tools/order-timezone-matrix/run.py candidate。见[覆盖审查](../tools/order-timezone-matrix/coverage-review.md)。AI环境缺Maven、GitHub网络不可达，未运行同源Python/Java/MySQL；用户真实VM执行待办，提供终端、ZIP及cleanup JSON。正式进度仍31/49，B32～49待验收。后续不重做历史实验、不提前制定最终规范。
 
 ## 6. 重要历史代码及报告提交
 
@@ -122,6 +122,6 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际HEAD、README、AGENTS、PROGRESS、OBJ-01-B、RPT-05～09及EXP-10方案和独立预期。A01～34与B01～31已验收；D01～06已确认，EXP-10设计稿待用户确认，未实现。只开展B32～35，确认方案后实施，保留历史证据与版本，不提前验收或制定最终规范。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际HEAD、README、AGENTS、PROGRESS、OBJ-01-B、RPT-05～09及EXP-10方案和独立预期。A01～34与B01～31已验收；D01～06已确认，EXP-10方案和独立预期已获确认，候选代码和1551检查点已提交，先读覆盖审查；接续真实VM candidate执行及独立复核。只开展B32～35，保留历史证据与版本，不提前验收或制定最终规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。

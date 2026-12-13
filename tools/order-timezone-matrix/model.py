@@ -76,7 +76,9 @@ def manifest():
     data=json.loads(MANIFEST.read_text(encoding="utf-8"));rows=data["rows"]
     need(data["schema"]==1 and data["experiment"]=="EXP-10" and tuple(data["jvm"])==JVM and tuple(data["globals"])==GLOBALS and tuple(data["contracts"])==CONTRACTS,"manifest axes")
     need(len(rows)==1551 and len({r["key"] for r in rows})==1551,"manifest total or duplicate keys")
-    need(data["counts"]=={"O":1035,"Q":225,"DST":36,"SEED":99,"NEG":119,"QUANT":36,"POOL":1},"manifest count")
+    want_counts={"O":1035,"Q":225,"DST":36,"SEED":99,"NEG":119,"QUANT":36,"POOL":1}
+    actual_counts=Counter("QUANT" if r["scenario"].startswith("QUANT_") else "Q" if r["scenario"].startswith("Q0") else next((p for p in ("O","DST","SEED","NEG","POOL") if r["scenario"].startswith(p)),"UNKNOWN") for r in rows)
+    need(data["counts"]==want_counts and actual_counts==want_counts,"manifest count")
     groups=Counter()
     core=[("O01",T0,P0,"OK",P0),("O02",T0,N,"OK",N),("O03",T0,T0,"OK",T0),
           ("O04",T0,"2026-12-31T17:29:59.999999Z","WINDOW",N),
@@ -103,6 +105,14 @@ def manifest():
     need(Counter(r["outcome"] for r in rows if r["scenario"].startswith("O"))=={"OK":855,"WINDOW":135,"DUPLICATE":45},"core outcomes")
     need(sum(r["outcome"]=="PRECISION" for r in rows)==135,"precision coverage")
     need(sum(r.get("seed",False) for r in rows)==99 and sum(bool(r.get("quant")) for r in rows)==36,"special coverage")
+    need(sum(r.get("negative",False) and r["action"]!="BAD_NULL" for r in rows)==60,"negative difference key count")
+    need(sum(r["action"]=="BAD_NULL" for r in rows)==1,"NULL control")
+    need(sum(r["scenario"]=="NEG10" and r["stage"]=="F" for r in rows)==45,"all-wrong control count")
+    for r in rows:
+        if r.get("quant"):
+            need(r["action"] in ("QUANT_ROUND","QUANT_TRUNC") and us(r["quant"])%1000000==(0 if r["action"]=="QUANT_ROUND" else 999999),"quant expected")
+        elif not r.get("missing"):
+            expected(r);expected_app(r)
     return data
 def wire(rows):
     return "".join("\t".join(r[k] for k in ("key","s","id","action","c","p","zone"))+"\n" for r in rows)

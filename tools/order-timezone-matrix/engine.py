@@ -45,6 +45,9 @@ class Engine(Scenario):
         if not ok:self.issues.append(msg)
     def start_lab(self):
         self.preflight()
+        os_release=self.output(["cat","/etc/os-release"])
+        need('VERSION_ID="24.04"' in os_release and "Ubuntu 24.04.4 LTS" in os_release,"Ubuntu baseline")
+        need("29.5.2" in self.output(["docker","--version"]) and "v5.1.4" in self.output(["docker","compose","version"]),"Docker baseline")
         self.instance="m01";self.system="UTC";self.uuid=self.system_value=None
         self.driver.created.add("m01")
         self.command(compose("m01","up","-d","--pull","never"),timeout=180)
@@ -239,7 +242,9 @@ class Engine(Scenario):
                 self.neg10.add(tuple(actual_j[1:]))
                 self.check(actual_j[4]=="2026-12-31" and ea[4]=="2026-12-31" and app[0]=="INVALID_SETTLEMENT","all-wrong negative not detected")
                 self.counts["neg10"]+=1
-            if r["action"]=="BAD_NULL":self.check(one("BAD_NULL")==["0","true","1970-01-01T00:00:00Z","true"],"NULL/zero control")
+            if r["action"]=="BAD_NULL":
+                self.check(one("BAD_NULL")==["0","true","1970-01-01T00:00:00Z","true"],"NULL/zero control")
+                self.counts["nullControl"]+=1
             if r["action"]=="RECOVER" or r.get("badConfig"):
                 cli=one("PROTECT_CLI")
                 need(len(cli)==3 and cli[1]=="0" and "docker exec -i -e MYSQL_PWD datetime-lab-m01 mysql" in cli[0],"independent protection CLI evidence")
@@ -314,7 +319,7 @@ class Engine(Scenario):
                     self.check(set(data)==self.actual_ids[s,q] and len(data)==len(set(data)),"unexpected final table rows "+table)
             self.set_global(r,"SYSTEM");self.state(r,global_="SYSTEM")
         need(len(self.seen)==len(self.data["rows"])==1551,"incomplete frozen manifest")
-        need(self.counts["core"]==1035 and self.counts["expiryAssertions"]==3105 and self.counts["quant"]==36 and self.counts["quantChanged"]==18 and self.counts["neg10"]==45 and self.counts["negativeDetected"]==60,"formal coverage counts")
+        need(self.counts["core"]==1035 and self.counts["expiryAssertions"]==3105 and self.counts["quant"]==36 and self.counts["quantChanged"]==18 and self.counts["neg10"]==45 and self.counts["negativeDetected"]==60 and self.counts["nullControl"]==1,"formal coverage counts")
         self.check(len(self.neg10)==1,"all-wrong actual rows not consistent")
         consistent=len(self.equal)==46 and all(len(v)==1 for v in self.equal.values())
         return {"coverage":True,"correctness":not self.issues,"consistency":consistent,"counts":dict(self.counts),"issues":self.issues}
