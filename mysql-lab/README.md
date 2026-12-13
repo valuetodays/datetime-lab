@@ -2,7 +2,7 @@
 
 MySQL 原生时间机制实验的独立部署环境。关联 [EXP-06](../docs/experiments/EXP-06-mysql-native-time.md)。
 
-已提供部署配置、SQL 初始化及 B01～B08 自动化编排首版，真实运行及正式验收尚未完成。用户已提供 VMware Ubuntu 虚拟机的环境及 MySQL 8.4.11 本地镜像 inspect 输出；已按该输出固定镜像 digest 与 linux/amd64，实际 MySQL 服务端及客户端版本、时区规则和配置仍需真实启动后验证。详见 [environment-baseline.json](environment-baseline.json)。所有配置沿用用户提供的字符集 utf8mb4、排序规则 utf8mb4_0900_ai_ci，并明确固定 SQL mode 等控制项。不会修改用户原先的 MySQL 容器或导入其密码。全部配置为一次性本地实验使用：镜像、容器名、端口、数据卷及公开的测试凭证固定，不使用 .env 或 Compose 参数覆盖。测试密码不是生产秘密，禁止复用于真实环境。
+EXP-06（B01～B08）已于 2026-12-13 完成真实运行及正式验收，12/12 基础组、384/384 正式记录、25/25 工具自测、4/4 故障注入及 12/12 验收标准通过，详见 [RPT-06](../docs/reports/RPT-06-mysql-native-time.md)。VMware Ubuntu 实验环境、MySQL 服务端及 CLI 8.4.11、固定镜像 digest、linux/amd64、实际时区规则及配置均已在该次运行的范围内核验。详见 [environment-baseline.json](environment-baseline.json)。所有配置沿用用户提供的字符集 utf8mb4、排序规则 utf8mb4_0900_ai_ci，并明确固定 SQL mode 等控制项。不会修改用户原先的 MySQL 容器或导入其密码。全部配置为一次性本地实验使用：镜像、容器名、端口、数据卷及公开的测试凭证固定，不使用 .env 或 Compose 参数覆盖。测试密码不是生产秘密，禁止复用于真实环境。
 
 ## 环境清单
 
@@ -31,7 +31,7 @@ N01/N02 是命名时区专项，不计入 12 组基础矩阵。官方镜像在�
 
 ## 已记录的实验宿主环境
 
-| 项目 | 实际预检输出 |
+| 项目 | EXP-06 预检及正式运行环境 |
 |---|---|
 | VMware 虚拟机 | Ubuntu 24.04.4 LTS / x86_64 |
 | Docker | 29.5.2 (79eb04c) |
@@ -41,7 +41,7 @@ N01/N02 是命名时区专项，不计入 12 组基础矩阵。官方镜像在�
 | 镜像平台 | linux/amd64 |
 | RepoDigest / image ID | `sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364` |
 
-预检信息由用户于 2026-12-13 提供，属于环境选择依据，不是正式运行证据。EXP-06 原生 SQL 与 Docker 编排均在虚拟机内执行，Windows 物理机不需要远程访问容器。宿主机工具版本在正式执行时重新采集并核对，差异应记录；镜像及平台须符合固定基线。
+预检信息由用户于 2026-12-13 提供，随后正式运行已核对该环境；实际证据及验证边界以 RPT-06 为准。EXP-06 原生 SQL 与 Docker 编排均在虚拟机内执行，Windows 物理机不需要远程访问容器。宿主机工具版本在正式执行时重新采集并核对，差异应记录；镜像及平台须符合固定基线。
 
 ## 自动化执行
 
@@ -64,7 +64,7 @@ docker compose logs --tail 50 mysql
 - 数据库：datetime_lab。
 - root 实验密码：lab-root-test-only（公开的一次性测试凭证，禁止生产复用）。
 - 端口：127.0.0.1:19001～19014，容器内部均为 3306。
-- root 仅允许容器内本地连接；实验普通账号由后续 SQL 初始化创建，不使用镜像默认的数据库级 ALL 授权。
+- root 仅允许容器内本地连接；实验普通账号由自动化工具执行 mysql-lab/sql/init.sql 创建，不使用镜像默认的数据库级 ALL 授权。
 
 若端口或容器名称已被占用，检查并处理冲突，不自动停止既有服务。不同环境选择不同目录；无需同时启动 14 个实例。
 
@@ -83,7 +83,7 @@ SELECT COUNT(*) FROM mysql.time_zone_name;
 SELECT NOW(), UTC_TIMESTAMP();
 ```
 
-实际 system_time_zone 可能显示缩写，不应仅据此推断地区时区。M01～M12、N02 预期时区表非空且目标名称可用；N01 预期为空且命名时区设置被拒绝。需要真实执行验证。
+实际 system_time_zone 可能显示缩写，不应仅据此推断地区时区。EXP-06 已实测 M01/M05/M09、N02 时区名称表各有 1795 条，目标名称可用；N01 为 0 条且命名时区设置被拒绝。其余九份固定 Global 配置未独立启动；12 组基础矩阵由三个实例动态切换 Global 完成。新运行仍须重新核验实际状态。
 
 核对本地镜像：
 
@@ -92,7 +92,7 @@ docker image inspect mysql:8.4.11 --format '{{json .RepoDigests}}'
 docker image inspect mysql:8.4.11 --format '{{.Id}} {{.Os}}/{{.Architecture}}'
 ```
 
-当前 14 份 Compose 已按用户提供的 RepoDigests 固定引用和平台，后续工具需核对实际容器镜像、服务端及客户端版本是否与基线一致。不需要另设变量或手工选择镜像；仅有 inspect 输出不能证明 MySQL 已启动或通过实验。
+当前 14 份 Compose 已固定镜像引用和平台；EXP-06 已在实际启动的五个实例中核对容器镜像、服务端及客户端版本。每次新运行仍须执行前置检查，不需要另设变量或手工选择镜像。
 
 ## 停止和销毁
 
@@ -115,4 +115,4 @@ docker compose down -v
 - [MySQL 8.4 Server Time Zone Support](https://dev.mysql.com/doc/refman/8.4/en/time-zone-support.html)
 - [Docker Official Image: mysql](https://hub.docker.com/_/mysql)
 
-当前配置未在用户环境实际启动验收，不能视为 B01～B08 通过。
+EXP-06 已验收，OBJ-01-B 当前完成 B01～B08（8/49），其余研究范围待验证。正式被测提交为 [a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd](https://github.com/valuetodays/datetime-lab/commit/a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd)；本 README 与环境基线的验收后状态同步不改变历史证据。复验原始归档必须使用该被测提交的干净工作树，而非当前 main。

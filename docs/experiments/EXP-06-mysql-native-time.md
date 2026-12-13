@@ -14,7 +14,7 @@
 | 部署 | Docker Compose；三种 System × 四种 Global；固定偏移及命名时区均覆盖 |
 | 正式报告 | [RPT-06](../reports/RPT-06-mysql-native-time.md) |
 
-本方案记录独立预期与验收条件，不是实际实验结果。用户已确认版本系列、部署方式、12 组矩阵和命名时区范围。AI 负责方案及后续实现、验收；用户执行真实实验并提供证据。本次只提交设计文档。
+本方案记录独立预期与验收条件，不是实际实验结果。用户已确认版本系列、部署方式、12 组矩阵和命名时区范围。AI 负责方案及后续实现、验收；用户执行真实实验并提供证据。第 2～12 节保留实验设计、独立预期及执行要求；实际验收结论见第 13 节及 RPT-06。
 
 ## 2. 研究目的与边界
 
@@ -48,7 +48,7 @@
 | 时间来源 | 固定 epoch 与真实时钟分开 |
 | 命名时区表 | 主矩阵已加载；独立无表实例作对照 |
 
-固定条件：镜像与平台、SQL mode（ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION，已在部署配置固定，实际生效待核对）、explicit_defaults_for_timestamp=ON、init_connect 为空、正式动态矩阵及重启专项启动默认时区 SYSTEM（M01/M05/M09；独立固定 Global 配置除外）、sysdate-is-now 关闭、字符集及客户端选项、表定义、账号权限、SQL、样本、初始数据和预期清单。记录 Docker/Compose/Python/Git 版本、宿主机及容器 OS、架构、MySQL server/client 实际版本、镜像 ID/digest、zoneinfo 来源/版本或可核对的文件哈希、时区表加载来源和状态；不假定宿主时区等于容器时区。禁用 mysql 客户端自动重连及可能注入时区配置的选项文件（受控认证文件除外），保证同一连接内多步操作及标记顺序。记录连接 ID、服务端 UUID/容器标识；重启后连接 ID 可复用，不能仅凭数字区分跨实例连接。
+固定条件：镜像与平台、SQL mode（ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION，已在部署配置固定，每次运行须核对实际生效）、explicit_defaults_for_timestamp=ON、init_connect 为空、正式动态矩阵及重启专项启动默认时区 SYSTEM（M01/M05/M09；独立固定 Global 配置除外）、sysdate-is-now 关闭、字符集及客户端选项、表定义、账号权限、SQL、样本、初始数据和预期清单。记录 Docker/Compose/Python/Git 版本、宿主机及容器 OS、架构、MySQL server/client 实际版本、镜像 ID/digest、zoneinfo 来源/版本或可核对的文件哈希、时区表加载来源和状态；不假定宿主时区等于容器时区。禁用 mysql 客户端自动重连及可能注入时区配置的选项文件（受控认证文件除外），保证同一连接内多步操作及标记顺序。记录连接 ID、服务端 UUID/容器标识；重启后连接 ID 可复用，不能仅凭数字区分跨实例连接。
 
 ## 4. 基础环境矩阵
 
@@ -166,7 +166,7 @@ SYSTEM 的预期由所属 System 行决定，不能把启动时缩写（如 EST/
 
 ## 10. 输出、自动化及证据
 
-建议后续实现 mysql-lab/（Compose、SQL、说明）及 tools/mysql-timezone-matrix/（标准库编排、固定预期清单、校验器、自测）；允许等价目录调整，先提交独立预期再执行正式矩阵。入口 python3 tools/mysql-timezone-matrix/run.py、run.py verify <archive> 已实现；真实 MySQL 执行及完整离线复验仍待验证。
+建议后续实现 mysql-lab/（Compose、SQL、说明）及 tools/mysql-timezone-matrix/（标准库编排、固定预期清单、校验器、自测）；允许等价目录调整，先提交独立预期再执行正式矩阵。入口 python3 tools/mysql-timezone-matrix/run.py、run.py verify <archive> 已实现；首次真实 MySQL 执行及用户本地同源离线复验已通过，详见第 13 节。
 
 使用持续运行的 mysql CLI 子进程实现多个并存连接，批处理模式输出原始文本，明确逐步完成标记、超时、退出码及预期 SQL 错误；失败对照不能通过忽略所有错误实现。若客户端在预期错误后退出，按方案另建受控连接并说明哪些状态检查无法用该连接证明；实现必须保证需要检查失败前后同连接的用例能继续且逐条识别错误。禁止静默自动重连、合并不同实例数据或用预期值替代实际 SQL 输出。
 
@@ -217,9 +217,9 @@ ENV：实际环境、配置、账号/授权和连接身份。RESULT：固定样�
 - [DATE, DATETIME, and TIMESTAMP Types](https://dev.mysql.com/doc/refman/8.4/en/datetime.html)
 - [Automatic Initialization and Updating](https://dev.mysql.com/doc/refman/8.4/en/timestamp-initialization.html)
 
-方案、固定预期、独立 Compose、SQL 初始化及执行工具首版已交付。用户从 VMware 虚拟机运行工具并提供完整 ZIP；AI 验收、分析、必要时修复及重跑，最后编写 RPT-06。成功归档后只销毁本轮自建的五个实例；失败时保留环境。尚未发生任何 MySQL 实际运行，不创建空报告或最终存储规范。
+方案、固定预期、独立 Compose、SQL 初始化及执行工具已交付。用户已在 VMware 虚拟机完成首次正式运行并提供完整 ZIP，AI 已完成独立证据复核并提交 RPT-06。成功归档后只销毁本轮自建的五个实例；失败时保留环境。下一步为 EXP-07（B09～B15）方案讨论，暂不制定最终存储规范。
 
 
 ## 13. 正式执行及验收记录
 
-2026-12-13 用户在 VMware 虚拟机执行，被测提交 a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd，归档 20261213T042926Z-242cebfe。12/12 基础组、384/384 记录、25/25 工具自测、四项真实归档故障注入通过；AI 独立复核证据、记录及输入哈希通过。正式结果、验证方式和限制见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。本节记录实际结果，前述方案及预期保留为历史设计。
+2026-12-13 用户在 VMware 虚拟机执行，被测提交 a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd，归档 20261213T042926Z-242cebfe。12/12 基础组、384/384 记录、25/25 工具自测、四项真实归档故障注入通过；AI 独立复核证据、记录及输入哈希通过。正式结果、验证方式和限制见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。本节记录实际结果，前述方案及预期保留为历史设计。验收后仅同步文档与环境基线状态；原始归档与正式被测提交不变，复验使用该原始提交的干净工作树。

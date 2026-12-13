@@ -1,6 +1,6 @@
 {
   "experiment": "EXP-06",
-  "status": "selected-from-user-preflight-not-server-verified",
+  "status": "verified-exp-06-accepted",
   "observedDate": "2026-12-13",
   "host": {
     "virtualization": "VMware",
@@ -19,11 +19,42 @@
     "platform": "linux/amd64",
     "composeReference": "mysql:8.4.11@sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364"
   },
-  "pendingVerification": [
-    "digest-pinned image resolves and starts",
-    "server and mysql CLI actual versions",
-    "container zoneinfo and MySQL time-zone table state",
-    "effective SQL configuration",
-    "formal execution and evidence"
-  ]
+  "pendingVerification": [],
+  "verification": {
+    "date": "2026-12-13",
+    "report": "docs/reports/RPT-06-mysql-native-time.md",
+    "testedCommit": "a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd",
+    "archiveId": "20261213T042926Z-242cebfe",
+    "archiveSha256": "0ce3a51a3640545c37234e8a353452d4bc4243f6be3d3b7bc697e54401ff0b8f",
+    "serverVersion": "8.4.11",
+    "clientVersion": "8.4.11",
+    "startedInstances": [
+      "m01",
+      "m05",
+      "m09",
+      "n01",
+      "n02"
+    ],
+    "dynamicMatrixGroups": 12,
+    "independentComposeStartupNotVerified": [
+      "m02",
+      "m03",
+      "m04",
+      "m06",
+      "m07",
+      "m08",
+      "m10",
+      "m11",
+      "m12"
+    ],
+    "verified": [
+      "digest-pinned image resolves and starts in five tested instances",
+      "server and mysql CLI actual versions",
+      "container zoneinfo and MySQL time-zone table state in tested instances",
+      "effective SQL configuration",
+      "formal execution and evidence within EXP-06 scope"
+    ],
+    "scope": "EXP-06 B01-B08 only; each future execution must recheck actual environment",
+    "historicalReplay": "Use testedCommit and archived baseline snapshot; this metadata was updated after acceptance."
+  }
 }
