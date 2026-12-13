@@ -26,6 +26,10 @@ public final class SupplementPool {
             try{v=NativeMain.NATIVE.read(s,Paths.W01,id);s.commit();}finally{if(traced)Trace.end();}
         }
         Evidence.emit("SUP_POOL_VALUE",id,writeId,readId,Evidence.norm(v));
+        try(Connection r=DriverManager.getConnection(Evidence.URL,Evidence.props("K3"));PreparedStatement q=r.prepareStatement("SELECT v_instant FROM exp09_core WHERE id=?")){
+            Evidence.emit("SUP_INDEPENDENT_STATE",id,String.join("|",Evidence.state(r)));q.setString(1,id);
+            try(ResultSet rs=q.executeQuery()){if(!rs.next())throw new SQLException("independent reader missing");Evidence.emit("SUP_INDEPENDENT_VALUE",id,Evidence.norm(rs.getTimestamp(1)));if(rs.next())throw new SQLException("extra row");}
+        }
     }
     private static void configs(String prefix)throws Exception{
         for(String p:new String[]{"P01","P02","P03","P04","P05","P06","P07","P08","P02_FALSE"}){
@@ -41,7 +45,7 @@ public final class SupplementPool {
     }
     private static void dual(String key)throws Exception{
         HikariConfig cfg=PoolConfigMain.config("P02");
-        var props=cfg.getDataSourceProperties();props.setProperty("connectionTimeZone","-05:00");
+        var props=new Properties();props.putAll(cfg.getDataSourceProperties());props.setProperty("connectionTimeZone","-05:00");
         cfg.setDataSourceProperties(props);
         try(HikariDataSource a=new HikariDataSource(PoolConfigMain.config("P02"));HikariDataSource b=new HikariDataSource(cfg);
             Connection x=a.getConnection();Connection y=b.getConnection()){
@@ -78,6 +82,9 @@ public final class SupplementPool {
             try(Connection x=pool.getConnection()){
                 state(key,"final",x);String id=PoolConfigMain.one(x,"SELECT CONNECTION_ID()");
                 PoolConfigMain.roundtrip(x,key+"-final",T1);
+                try(Connection r=DriverManager.getConnection(Evidence.URL,Evidence.props("K3"));PreparedStatement q=r.prepareStatement("SELECT COUNT(*) FROM information_schema.processlist WHERE ID=?")){
+                    q.setLong(1,Long.parseLong(old));try(ResultSet rs=q.executeQuery()){if(!rs.next())throw new SQLException("old ID visibility");Evidence.emit("SUP_NATURAL_VISIBLE",key,rs.getString(1));}
+                }
                 Evidence.emit("SUP_NATURAL_END",key,Boolean.toString(observed),old,id);
             }
         }

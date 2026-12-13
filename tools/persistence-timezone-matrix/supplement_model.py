@@ -33,5 +33,5 @@ def manifest():
     return {"scope":"exp09-supplement-v1","batches":[dict(b,rows=expected_rows(b)) for b in batches()],
             "registry":[["only","InstantTypeHandler","OnlyBigint","InstantTypeHandler"],["both","Both","Both","Both"],
                          ["only-both","Both","Both","Both"],["both-only","Both","OnlyBigint","Both"]],
-            "dateSeed":"2027-01-01","natural":{"maxLifetimeMs":30000,"idleTimeoutMs":10000,"polls":45,"intervalMs":1000,"classification":"OBSERVE"},
+            "dateSeed":"2027-01-01","auditLocal":{"omit":"2026-12-31 17:31:00.000000","fill":"2027-01-01 01:30:00.000000","null":None},"natural":{"maxLifetimeMs":30000,"idleTimeoutMs":10000,"polls":45,"intervalMs":1000,"classification":"OBSERVE"},
             "formalAcceptance":False}

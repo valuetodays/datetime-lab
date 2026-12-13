@@ -29,9 +29,10 @@ public class SupplementMp {
     @Bean public MetaObjectHandler fill(){return new MetaObjectHandler(){
         @Override public void insertFill(MetaObject m){
             if(!(m.getOriginalObject() instanceof SupplementFill))return;
-            Evidence.emit("SUP_FILL","before",Evidence.norm(m.getValue("createdAt")));
+            Evidence.emit("SUP_FILL","before",Evidence.norm(m.getValue("createdAt")),Evidence.norm(m.getValue("createdLocal")));
             strictInsertFill(m,"createdAt",Instant.class,T);
-            Evidence.emit("SUP_FILL","after",Evidence.norm(m.getValue("createdAt")));
+            strictInsertFill(m,"createdLocal",LocalDateTime.class,LocalDateTime.ofInstant(T,ZoneId.of("Asia/Shanghai")));
+            Evidence.emit("SUP_FILL","after",Evidence.norm(m.getValue("createdAt")),Evidence.norm(m.getValue("createdLocal")));
         }
         @Override public void updateFill(MetaObject m){}
     };}
@@ -55,7 +56,7 @@ public class SupplementMp {
             SupplementDefault a=new SupplementDefault();a.setId(p+"-omit");step("omit-W",()->count(d.insert(a)));
             SupplementFill b=new SupplementFill();b.setId(p+"-fill");step("fill-W",()->count(f.insert(b)));
             step("null-W",()->count(d.explicitNull(p+"-null")));
-            for(String x:new String[]{"omit","fill","null"})step(x+"-R",()->{SupplementDefault v=d.selectById(p+"-"+x);Evidence.emit("SUP_DEFAULT_VALUE",v.getId(),Evidence.norm(v.getCreatedAt()));});
+            for(String x:new String[]{"omit","fill","null"})step(x+"-R",()->{SupplementDefault v=d.selectById(p+"-"+x);Evidence.emit("SUP_DEFAULT_VALUE",v.getId(),Evidence.norm(v.getCreatedAt()),Evidence.norm(v.getCreatedLocal()));});
         }finally{try(Statement st=c.createStatement()){st.execute("SET TIMESTAMP=0");}}
     }
     public static void main(String[] args)throws Exception{

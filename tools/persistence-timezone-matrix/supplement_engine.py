@@ -44,10 +44,11 @@ class Supplement(Scenario):
         need(set(d)=={"SUP_REG","SUP_STATE","SUP_DATE"},"registry event types")
         simple=lambda name:name.split("$")[-1].split(".")[-1]
         actual=[[v[0],*[simple(x) for x in v[1:]]] for v in d["SUP_REG"]]
+        need([v[0] for v in actual]==[v[0] for v in manifest()["registry"]],"registry combinations missing/extra/order")
         self.check(actual==manifest()["registry"],"registry includeNull/order differs")
         need(len(d["SUP_STATE"])==1 and d["SUP_STATE"][0][0]=="registry","registry state")
         self.fresh(self.st(d["SUP_STATE"][0][1],b["global_"],"UTC"))
-        need(set(t)=={"auto","explicitRead"},"registry mapping trace keys")
+        need(set(t)=={"auto","explicitRead"} and [v[0] for v in d["SUP_DATE"]]==["auto","explicitRead"],"registry mapping trace/date keys")
         self.trace(t,"auto","getDate",True);self.trace(t,"explicitRead","getTimestamp",True)
         self.check(d["SUP_DATE"]==[["auto","java.util.Date","2027-01-01T00:00:00Z"],["explicitRead","java.util.Date","2027-01-01T00:00:00Z"]],"Date automatic/explicit values")
         self.counts["registry"]+=6
@@ -79,22 +80,28 @@ class Supplement(Scenario):
             self.counts["global"]+=3
         else:
             need(set(d)=={"SUP_STATE","SUP_END_STATE","SUP_DB_CLOCK","SUP_FILL","SUP_DEFAULT_VALUE"},"same-table event types")
-            self.check(d["SUP_DB_CLOCK"]==[["1798738260"]] and d["SUP_FILL"]==[["before","<NULL>"],["after",T]],"fixed DB/app clock")
-            self.check(d["SUP_DEFAULT_VALUE"]==[[p+"-omit",U],[p+"-fill",T],[p+"-null","<NULL>"]],"same-table values")
+            self.check(d["SUP_DB_CLOCK"]==[["1798738260"]] and d["SUP_FILL"]==[["before","<NULL>","<NULL>"],["after",T,"2027-01-01T01:30:00.000000000"]],"fixed DB/app clock")
+            self.check(d["SUP_DEFAULT_VALUE"]==[[p+"-omit",U,"2026-12-31T17:31:00.000000000"],[p+"-fill",T,"2027-01-01T01:30:00.000000000"],[p+"-null","<NULL>","<NULL>"]],"same-table values")
             need(set(t)=={k+"-"+op for k in ("omit","fill","null") for op in ("W","R")},"same-table trace keys")
             for k in ("omit","fill","null"):
                 rows=t[k+"-W"];q=[v[1].lower() for v in rows if v[0]=="SQL"]
                 need(len(q)==1 and len([v for v in rows if v[0]=="EXEC"])==1,"same-table SQL")
-                self.check(("created_at" in q[0])==(k!="omit"),"default column inclusion "+k)
+                self.check(("created_at" in q[0])==(k!="omit") and ("created_local" in q[0])==(k!="omit"),"default column inclusion "+k)
                 if k=="fill":self.trace(t,k+"-W","setTimestamp",col="created_at")
                 if k=="null":self.check("null" in q[0],"explicit null SQL")
                 self.trace(t,k+"-R","getTimestamp",True)
+                self.trace(t,k+"-R","getObject",True)
             self.counts["sameTable"]+=3
     def configs(self,d,t,b):
         p,j,g=b["prefix"],b["jvm"],b["global_"]
-        need(set(d)=={"SUP_POOL_STATE","SUP_POOL_VALUE","SUP_POOL_DONE"},"pool event types")
+        need(set(d)=={"SUP_POOL_STATE","SUP_POOL_VALUE","SUP_POOL_DONE","SUP_INDEPENDENT_STATE","SUP_INDEPENDENT_VALUE"},"pool event types")
         states=d["SUP_POOL_STATE"];values=d["SUP_POOL_VALUE"];keys=list(expected_rows(b))
         need(len(states)==2*len(keys) and len(values)==len(keys) and [v[0] for v in values]==keys,"pool mapped row coverage")
+        need([v[0] for v in d["SUP_INDEPENDENT_STATE"]]==keys and [v[0] for v in d["SUP_INDEPENDENT_VALUE"]]==keys,"independent pooled reader keys")
+        for i,key in enumerate(keys):
+            self.fresh(self.st(d["SUP_INDEPENDENT_STATE"][i][1],g,"UTC"))
+            wanted=datetime.fromtimestamp(expected_rows(b)[key],timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
+            self.check(d["SUP_INDEPENDENT_VALUE"][i]==[key,wanted],"independent UTC reader "+key)
         expected_trace={k+"-"+op for k in keys if "-trace-" in k for op in ("W","R")}
         need(set(t)==expected_trace,"paired traced/plain coverage")
         done=[]
@@ -128,7 +135,7 @@ class Supplement(Scenario):
         self.counts["dual"]+=2
     def natural(self,d,t,b):
         p,g=b["prefix"],b["global_"]
-        need(not t and set(d)=={"SUP_POOL_STATE","SUP_NATURAL_CONFIG","SUP_NATURAL_POLL","SUP_NATURAL_END","CONFIG_BIND","CONFIG_READ"},"natural event types")
+        need(not t and set(d)=={"SUP_POOL_STATE","SUP_NATURAL_CONFIG","SUP_NATURAL_POLL","SUP_NATURAL_END","SUP_NATURAL_VISIBLE","CONFIG_BIND","CONFIG_READ"},"natural event types")
         need(len(d["SUP_POOL_STATE"])==4 and len(d["SUP_NATURAL_END"])==2,"natural coverage")
         self.check(d["SUP_NATURAL_CONFIG"]==[[p+"-life","30000","0","1"],[p+"-idle","0","10000","0"]],"natural effective config")
         for i,kind in enumerate(("life","idle")):
@@ -141,7 +148,8 @@ class Supplement(Scenario):
             else:observed=any(v[3]!=old for v in poll)
             need(d["SUP_NATURAL_END"][i]==[key,str(observed).lower(),old,new],"natural reported observation differs")
             if observed:need(new!=old,"observed retirement without new ID")
-            self.observations.append({"key":key,"observed":observed,"old":old,"new":new,"elapsedMs":elapsed[-1]})
+            need(d["SUP_NATURAL_VISIBLE"][i]==[key,"1" if old==new else "0"],"natural old physical connection visibility")
+            self.observations.append({"key":key,"observed":observed,"old":old,"new":new,"elapsedMs":elapsed[-1],"oldVisible":d["SUP_NATURAL_VISIBLE"][i][1]})
         self.check(d["CONFIG_READ"]==[[p+"-life-final",T],[p+"-idle-final",T]],"natural replacement semantics")
         self.check(d["CONFIG_BIND"]==[[p+"-"+x+"-final","com.mysql.cj.jdbc.ClientPreparedStatement","TIMESTAMP",T] for x in ("life","idle")],"natural binding")
         self.counts["natural"]+=2
@@ -153,11 +161,14 @@ class Supplement(Scenario):
             with self.connection() as cli:
                 self.set_zone(cli,z);self.state(cli,z,b["global_"])
                 keys=",".join("'"+k+"'" for k in rows)
-                fields="id,CAST("+col+" AS CHAR)"+(",CAST(UNIX_TIMESTAMP("+col+") AS CHAR)" if mode!="epoch" else "")
+                fields="id,CAST("+col+" AS CHAR)"+(",CAST(UNIX_TIMESTAMP("+col+") AS CHAR)" if mode!="epoch" else "")+(",CAST(created_local AS CHAR)" if mode=="audit" else "")
                 raw,_,_=cli.query("SELECT "+fields+" FROM "+table+" WHERE id IN ("+keys+") ORDER BY id")
                 seen=set()
                 for line in raw:
                     key,field,*epoch=line.split("\t");need(key in rows and key not in seen,"supplement CLI identity");seen.add(key);value=rows[key]
+                    if mode=="audit":
+                        local=epoch.pop();wanted_local="NULL" if key.endswith("-null") else "2026-12-31 17:31:00.000000" if key.endswith("-omit") else "2027-01-01 01:30:00.000000"
+                        self.check(local==wanted_local,"independent local field "+key+" "+z)
                     if mode=="epoch":self.check(field==str(value) and not epoch,"global raw storage "+key)
                     elif value is None:self.check(field=="NULL" and epoch==["NULL"],"explicit null stored")
                     else:
@@ -176,7 +187,7 @@ class Supplement(Scenario):
             a.exec("CREATE TABLE exp09_config(id VARCHAR(128) PRIMARY KEY,v TIMESTAMP(6) NOT NULL)")
             a.exec("CREATE TABLE exp09_s_date(id VARCHAR(128) PRIMARY KEY,day DATE NOT NULL)")
             a.exec("CREATE TABLE exp09_s_epoch(id VARCHAR(128) PRIMARY KEY,v BIGINT)")
-            a.exec("CREATE TABLE exp09_s_audit(id VARCHAR(128) PRIMARY KEY,created_at TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6))")
+            a.exec("CREATE TABLE exp09_s_audit(id VARCHAR(128) PRIMARY KEY,created_at TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6),created_local DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6))")
             for table in ("exp09_core","exp09_config","exp09_s_date","exp09_s_epoch","exp09_s_audit"):a.query("SHOW CREATE TABLE "+table)
             a.exec("INSERT INTO exp09_s_date VALUES('seed','2027-01-01')")
             v,_=a.row("SELECT CAST(day AS CHAR) FROM exp09_s_date WHERE id='seed'");need(v==["2027-01-01"],"date seed")
