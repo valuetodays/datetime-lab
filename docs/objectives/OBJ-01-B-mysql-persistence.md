@@ -248,7 +248,7 @@ B16～B24 在 EXP-08 指定范围通过，详见 [RPT-08](../reports/RPT-08-jdbc
 
 ### 9.4 持久化框架行为
 
-[EXP-09 正式设计稿](../experiments/EXP-09-persistence-framework-time.md) 与 [独立预期](../experiments/EXP-09-persistence-framework-time-expectations.md) 已由用户确认并进入实施，首次候选版已真实通过，补充实验已交付待执行，正式验收仍待复核；B25～B31 尚未验收。
+[EXP-09 正式设计稿](../experiments/EXP-09-persistence-framework-time.md) 与 [独立预期](../experiments/EXP-09-persistence-framework-time-expectations.md) 已由用户确认并进入实施，首次候选版、补充及同提交核心回归均真实通过；[第二次证据审查](../../tools/persistence-timezone-matrix/candidate-run-02.md) 记录14项AC满足、4项待补证；B25～B31 尚未验收。
 
 | 实验编号 | 实验内容 |
 |---|---|
