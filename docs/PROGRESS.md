@@ -22,7 +22,7 @@
 | [EXP-03](experiments/EXP-03-spring-boot-time.md) | A17～A22 | spring-boot-lab | 已验收 | [RPT-03](reports/RPT-03-spring-boot-time.md)：75/75，45 个 RESULT 一致 |
 | [EXP-04](experiments/EXP-04-java-time-boundaries.md) | A23～A29 | java-lab | 已验收 | [RPT-04](reports/RPT-04-java-time-boundaries.md)：225/225（含回归），114 个新增 RESULT 一致 |
 | [EXP-05](experiments/EXP-05-java-timezone-automation.md) | A30～A34 | 两工程及独立工具 | 已验收 | [RPT-05](reports/RPT-05-java-timezone-automation.md)：300/300 Java、38/38 Python、990 RESULT 一致 |
-| [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 部署配置已交付，待完整实现 | 无 MySQL 实际运行证据 |
+| [EXP-06](experiments/EXP-06-mysql-native-time.md) | B01～B08 | mysql-lab | 首版实现已交付，待实际运行 | 无 MySQL 实际运行证据 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -43,14 +43,14 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 - 使用原生 SQL、mysql CLI、Python 标准库编排；无 Java/JDBC/ORM。
 - 固定 T1/T2 epoch，分别验证冬夏季、默认继承、权限、会话隔离、函数与默认值；独立真实时钟范围验证。
-- 用户已安装 MySQL 8.4.11，并要求每种环境独立 Compose。已新增 [mysql-lab 部署配置](../mysql-lab/README.md)：M01～M12、N01/N02 共 14 份独立文件、固定端口 19001～19014、固定镜像/容器/卷及公开一次性测试凭证；无 .env，进入各目录即可 docker compose up -d，实验结束后可明确销毁本环境数据卷。SQL mode 已在配置中固定。用户提供 VMware 虚拟机预检：Ubuntu 24.04.4 LTS/x86_64、Docker 29.5.2、Compose v5.1.4、Python 3.12.3、Git 2.43.0；镜像 RepoDigest 和 image ID 均为 `sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364`，平台 linux/amd64。已将 14 份 Compose 固定至该 digest/平台，记录 [环境基线](../mysql-lab/environment-baseline.json)。实际服务端/客户端版本、时区规则仍待核对；尚无真实启动验收、SQL 实验或自动化工具。
-- 已新增 [固定预期清单](../mysql-lab/expectations/manifest.json)，独立列出 384 条 B07/B08 记录的键及字段预期、B01～B06 的权限/继承/隔离/重启与命名时区规则；没有使用 MySQL 运行结果生成预期。已新增最小 SQL 初始化与独立记录校验核心、自测源码；持续 mysql CLI 编排、控制专项执行与证据复验仍待实现。本阶段未运行 MySQL，自测尚待执行。
+- 用户已安装 MySQL 8.4.11，并要求每种环境独立 Compose。已新增 [mysql-lab 部署配置](../mysql-lab/README.md)：M01～M12、N01/N02 共 14 份独立文件、固定端口 19001～19014、固定镜像/容器/卷及公开一次性测试凭证；无 .env，进入各目录即可 docker compose up -d，实验结束后可明确销毁本环境数据卷。SQL mode 已在配置中固定。用户提供 VMware 虚拟机预检：Ubuntu 24.04.4 LTS/x86_64、Docker 29.5.2、Compose v5.1.4、Python 3.12.3、Git 2.43.0；镜像 RepoDigest 和 image ID 均为 `sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364`，平台 linux/amd64。已将 14 份 Compose 固定至该 digest/平台，记录 [环境基线](../mysql-lab/environment-baseline.json)。实际服务端/客户端版本、时区规则仍待核对；尚无真实启动及 MySQL 实验验收证据。
+- 已新增 [固定预期清单](../mysql-lab/expectations/manifest.json)，独立列出 384 条 B07/B08 记录的键及字段预期、B01～B06 的权限/继承/隔离/重启与命名时区规则；没有使用 MySQL 运行结果生成预期。已新增 SQL 初始化、固定记录校验器、持续 mysql CLI 编排 B01～B08、完整命名时区专项、证据封存及同源离线复验/故障注入，工具自测源码已交付。未在真实 MySQL 环境运行，Python 自测执行结果待用户命令提供。
 - 12 组为原生机制矩阵，最终五 JVM × 三 MySQL Global 的 15 组业务组合仍待后续研究。
 - 不提前确定时间存储规范，不重跑已验收 Java 矩阵。
 
 ## 5. 协作交接
 
-部署配置及镜像预检基线已交付，用户可选择 M01 做启动预检；这不代替正式实验。下一步 AI 按 EXP-06 实现 SQL 初始化/实验与自动化工具并提交，用户在本地真实运行后提供完整归档，AI 验收并编写 RPT-06。此前 Java 成功及失败 ZIP 继续由用户本地保存。OBJ-01 总体仍未完成。
+首版工具已交付。用户在 VMware 虚拟机拉取最新仓库，运行 python3 tools/mysql-timezone-matrix/run.py，提供 local-reports/EXP-06 中本轮 ZIP（成功或失败均保留）。AI 核对实际运行并按需要修复、回归，最终验收并编写 RPT-06。此前 Java 成功及失败 ZIP 继续由用户本地保存。OBJ-01 总体仍未完成。
 
 ## 6. 重要历史代码及报告提交
 
@@ -79,6 +79,6 @@ OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 已完成，EXP-06 方案已确认。请读取 OBJ-01-B、EXP-06、RPT-05 和 FND-01，确认 HEAD，接续 MySQL 原生时间机制 B01～B08 的实现阶段（待用户确认），不重做已验收 Java 实验。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。请先读取 README.md、AGENTS.md、docs/PROGRESS.md、当前实验方案及相关报告，按记录的协作方式接续。OBJ-01-A 已完成，EXP-06 方案已确认。请读取 OBJ-01-B、EXP-06、RPT-05 和 FND-01，确认 HEAD，接续 MySQL 原生时间机制 B01～B08 的真实运行、失败分析或验收阶段，不重做已验收 Java 实验。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。

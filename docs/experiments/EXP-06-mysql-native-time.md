@@ -9,7 +9,7 @@
 | 覆盖范围 | B01～B08 |
 | 前置依赖 | [RPT-05](../reports/RPT-05-java-timezone-automation.md)、[FND-01](../findings/FND-01-java-timezone-independence.md) |
 | 设计基线 | a4e95a0b2680a03be24b4a06df01f1c76f26ef9f |
-| 状态 | 方案已确认，待实现、执行及验收 |
+| 状态 | 首版 SQL 与自动化实现已交付，待实际执行及验收 |
 | 被测版本 | MySQL 8.4.11；固定 linux/amd64 与用户提供的镜像 digest，实际版本待运行验证 |
 | 部署 | Docker Compose；三种 System × 四种 Global；固定偏移及命名时区均覆盖 |
 | 正式报告 | RPT-06（待真实运行后编写） |
@@ -166,7 +166,7 @@ SYSTEM 的预期由所属 System 行决定，不能把启动时缩写（如 EST/
 
 ## 10. 输出、自动化及证据
 
-建议后续实现 mysql-lab/（Compose、SQL、说明）及 tools/mysql-timezone-matrix/（标准库编排、固定预期清单、校验器、自测）；允许等价目录调整，先提交独立预期再执行正式矩阵。拟定入口 run.py、run.py verify <archive>；不是已经可执行的命令。
+建议后续实现 mysql-lab/（Compose、SQL、说明）及 tools/mysql-timezone-matrix/（标准库编排、固定预期清单、校验器、自测）；允许等价目录调整，先提交独立预期再执行正式矩阵。入口 python3 tools/mysql-timezone-matrix/run.py、run.py verify <archive> 已实现；真实 MySQL 执行及完整离线复验仍待验证。
 
 使用持续运行的 mysql CLI 子进程实现多个并存连接，批处理模式输出原始文本，明确逐步完成标记、超时、退出码及预期 SQL 错误；失败对照不能通过忽略所有错误实现。若客户端在预期错误后退出，按方案另建受控连接并说明哪些状态检查无法用该连接证明；实现必须保证需要检查失败前后同连接的用例能继续且逐条识别错误。禁止静默自动重连、合并不同实例数据或用预期值替代实际 SQL 输出。
 
@@ -217,4 +217,4 @@ ENV：实际环境、配置、账号/授权和连接身份。RESULT：固定样�
 - [DATE, DATETIME, and TIMESTAMP Types](https://dev.mysql.com/doc/refman/8.4/en/datetime.html)
 - [Automatic Initialization and Updating](https://dev.mysql.com/doc/refman/8.4/en/timestamp-initialization.html)
 
-方案及独立 Compose 部署配置已交付，尚未实测。下一阶段 AI 根据已固定的镜像 digest 和平台，核对实际配置与时区规则，编写固定预期及 SQL/自动化实现、工具自测，提交并更新 PROGRESS；用户实际执行并提供完整归档；AI 验收、分析、必要时修复及重跑，最后编写 RPT-06 并更新目标状态。尚未发生任何 MySQL 实际运行，不创建空报告或最终存储规范。
+方案、固定预期、独立 Compose、SQL 初始化及执行工具首版已交付。用户从 VMware 虚拟机运行工具并提供完整 ZIP；AI 验收、分析、必要时修复及重跑，最后编写 RPT-06。成功归档后只销毁本轮自建的五个实例；失败时保留环境。尚未发生任何 MySQL 实际运行，不创建空报告或最终存储规范。

@@ -2,7 +2,7 @@
 
 MySQL 原生时间机制实验的独立部署环境。关联 [EXP-06](../docs/experiments/EXP-06-mysql-native-time.md)。
 
-本阶段先提供部署配置，SQL 实验、普通账号初始化、自动化编排和正式验收尚未实现。用户已提供 VMware Ubuntu 虚拟机的环境及 MySQL 8.4.11 本地镜像 inspect 输出；已按该输出固定镜像 digest 与 linux/amd64，实际 MySQL 服务端及客户端版本、时区规则和配置仍需真实启动后验证。详见 [environment-baseline.json](environment-baseline.json)。所有配置沿用用户提供的字符集 utf8mb4、排序规则 utf8mb4_0900_ai_ci，并明确固定 SQL mode 等控制项。不会修改用户原先的 MySQL 容器或导入其密码。全部配置为一次性本地实验使用：镜像、容器名、端口、数据卷及公开的测试凭证固定，不使用 .env 或 Compose 参数覆盖。测试密码不是生产秘密，禁止复用于真实环境。
+已提供部署配置、SQL 初始化及 B01～B08 自动化编排首版，真实运行及正式验收尚未完成。用户已提供 VMware Ubuntu 虚拟机的环境及 MySQL 8.4.11 本地镜像 inspect 输出；已按该输出固定镜像 digest 与 linux/amd64，实际 MySQL 服务端及客户端版本、时区规则和配置仍需真实启动后验证。详见 [environment-baseline.json](environment-baseline.json)。所有配置沿用用户提供的字符集 utf8mb4、排序规则 utf8mb4_0900_ai_ci，并明确固定 SQL mode 等控制项。不会修改用户原先的 MySQL 容器或导入其密码。全部配置为一次性本地实验使用：镜像、容器名、端口、数据卷及公开的测试凭证固定，不使用 .env 或 Compose 参数覆盖。测试密码不是生产秘密，禁止复用于真实环境。
 
 ## 环境清单
 
@@ -43,7 +43,11 @@ N01/N02 是命名时区专项，不计入 12 组基础矩阵。官方镜像在�
 
 预检信息由用户于 2026-12-13 提供，属于环境选择依据，不是正式运行证据。EXP-06 原生 SQL 与 Docker 编排均在虚拟机内执行，Windows 物理机不需要远程访问容器。宿主机工具版本在正式执行时重新采集并核对，差异应记录；镜像及平台须符合固定基线。
 
-## 本地启动
+## 自动化执行
+
+从仓库根目录执行 `python3 tools/mysql-timezone-matrix/run.py`。工具先自测、检查 Git 与 Docker，再启动 M01/M05/M09、N01/N02；不复用已有实例或卷。成功生成 ZIP 并复验后清理本轮实验资源，失败保留环境与归档。详见 [自动化工具](../tools/mysql-timezone-matrix/README.md)。正式运行前无需手工启动实例。
+
+## 本地启动（仅手动预检）
 
 在仓库根目录选择一个实验目录，例如 M07（上海 System，+08:00 Global）：
 
