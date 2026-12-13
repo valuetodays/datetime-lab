@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""EXP-08 partial core development runner. Full formal run is not enabled."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+import importlib.util
+import os, json, shutil, subprocess, traceback, uuid, re
+from datetime import datetime,timezone
+from contextlib import contextmanager
+HERE=Path(__file__).resolve().parent
+sys.path.insert(1,str(HERE.parent/"mysql-timezone-matrix"))
+from core import ROOT, need, load_spec
+from transport import Live,Replay,redact,APP_PASSWORD
+from model import manifest
+from engine import CoreExperiment
+spec=importlib.util.spec_from_file_location("exp06_helpers",HERE.parent/"mysql-timezone-matrix/run.py")
+old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
+dump,read,sha,seal,check_hashes=old.dump,old.read,old.sha,old.seal,old.check_hashes
+BASELINE=ROOT/"mysql-lab/environment-baseline.json"
+
+def snapshot():
+    s=old.snapshot()
+    paths=old.git("ls-files","-z","--","jdbc-lab","tools/jdbc-timezone-matrix","docs/experiments/EXP-08-jdbc-native-time.md","docs/experiments/EXP-08-jdbc-native-time-expectations.md").split("\0")
+    s["inputs"].update({p:sha(ROOT/p) for p in paths if p})
+    return s
+
+def selftest(log=None):
+    p=subprocess.run([sys.executable,"-m","unittest","discover","-s",str(HERE/"tests"),"-v"],cwd=ROOT,text=True,capture_output=True,env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1"))
+    text=p.stdout+p.stderr
+    if log:log.write_text(text,encoding="utf-8")
+    print(text,end="",flush=True)
+    m=re.search(r"Ran (\d+) tests? in ",text)
+    need(p.returncode==0 and m and int(m[1])>0 and re.search(r"^OK$",text,re.M),"selftest failed")
+    return int(m[1])
+
+BUILD=["mvn","-B","-ntp","-f","jdbc-lab/pom.xml","clean","verify","dependency:copy-dependencies","-DincludeScope=runtime"]
+VERSIONS=(["java","-version"],["mvn","-version"])
+
+def build(driver,archive,live):
+    for args in VERSIONS:
+        event=driver.command(args)
+        need(event["rc"]==0,"version command failed")
+        text=event["stdout"]+event["stderr"]
+        if args[0]=="java":need("25.0.2" in text,"Java baseline mismatch")
+        else:need("Apache Maven 3.9.11" in text,"Maven baseline mismatch")
+    event=driver.command(BUILD,timeout=900)
+    need(event["rc"]==0 and "BUILD SUCCESS" in event["stdout"],"Maven build failed")
+    # Store complete Surefire reports and actual runtime artifact hashes, not just BUILD SUCCESS.
+    if live:
+        reports=ROOT/"jdbc-lab/target/surefire-reports"
+        dest=archive/"surefire-reports";dest.mkdir()
+        for path in sorted(reports.glob("*")):
+            if path.is_file():shutil.copyfile(path,dest/path.name)
+        deps=ROOT/"jdbc-lab/target/dependency"
+        dump(archive/"dependency-hashes.json",{p.name:sha(p) for p in sorted(deps.glob("*.jar"))})
+    import xml.etree.ElementTree as ET
+    xml=sorted((archive/"surefire-reports").glob("TEST-*.xml"))
+    need(bool(xml),"missing Surefire XML")
+    tests=0
+    for path in xml:
+        r=ET.parse(path).getroot()
+        need(r.tag=="testsuite" and all(int(r.attrib[x])==0 for x in ("failures","errors","skipped")),"test failure/skip")
+        tests+=int(r.attrib["tests"])
+    need(tests==5,"unexpected Java unit-test count")
+    deps=read(archive/"dependency-hashes.json")
+    need("mysql-connector-j-26.10.0.jar" in deps and all(re.fullmatch("[0-9a-f]{64}",v) for v in deps.values()),"driver dependency hash missing")
+    tree=driver.command(["mvn","-B","-ntp","-f","jdbc-lab/pom.xml","dependency:tree"],timeout=300)
+    need(tree["rc"]==0 and "com.mysql:mysql-connector-j:jar:26.10.0" in tree["stdout"],"driver dependency tree mismatch")
+
+def verify(archive):
+    try:
+        check_hashes(archive)
+        meta=read(archive/"run.json")
+        need(meta["experiment"]=="EXP-08" and meta["scope"]=="phase1-core-not-formal" and meta["execution"]=="COMPLETE","partial/incomplete evidence")
+        need(old.comparable(meta["before"])==old.comparable(meta["after"])==old.comparable(snapshot()),"Git input mismatch")
+        need(read(archive/"manifest.json")==manifest(),"independent manifest differs")
+        need(sha(archive/"environment-baseline.json")==sha(BASELINE),"baseline differs")
+        log=(archive/"selftest.log").read_text(encoding="utf-8")
+        need(re.search(r"Ran "+str(meta["selftests"])+r" tests? in ",log) and re.search(r"^OK$",log,re.M),"selftest log mismatch")
+    except Exception as e:return {"status":"FAIL","scope":"phase1-core-not-formal","evidenceValid":False,"coverage":None,"correctness":None,"consistency":None,"issues":[str(e)]}
+    try:
+        driver=Replay(archive/"transcript.jsonl")
+        build(driver,archive,False)
+        result=CoreExperiment(driver,load_spec(),read(BASELINE),archive,False).execute_core()
+        driver.finish()
+        result["evidenceValid"]=True
+        result["status"]="CORE_PASS" if all(result[k] for k in ("coverage","correctness","consistency")) else "FAIL"
+        return result
+    except Exception as e:return {"status":"FAIL","scope":"phase1-core-not-formal","evidenceValid":True,"coverage":False,"correctness":None,"consistency":None,"issues":[str(e)]}
+
+def run_core():
+    ident=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex[:8]
+    archive=ROOT/"local-reports/EXP-08-core"/ident;archive.mkdir(parents=True,exist_ok=False)
+    meta={"experiment":"EXP-08","scope":"phase1-core-not-formal","execution":"INCOMPLETE","startedUtc":datetime.now(timezone.utc).isoformat()}
+    driver=None;actual=None
+    try:
+        need(sys.platform.startswith("linux") and not os.environ.get("DOCKER_HOST") and not os.environ.get("DOCKER_CONTEXT"),"local Linux Docker required")
+        meta["before"]=snapshot()
+        dump(archive/"manifest.json",manifest());shutil.copyfile(BASELINE,archive/"environment-baseline.json")
+        meta["selftests"]=selftest(archive/"selftest.log")
+        driver=Live(archive/"transcript.jsonl")
+        os.environ["EXP08_JDBC_PASSWORD"]=APP_PASSWORD
+        build(driver,archive,True)
+        actual=CoreExperiment(driver,load_spec(),read(BASELINE),archive,True).execute_core()
+        driver.finish()
+        meta["after"]=snapshot()
+        need(old.comparable(meta["before"])==old.comparable(meta["after"]),"inputs changed during execution")
+        meta["execution"]="COMPLETE"
+    except Exception as e:
+        meta["error"]=redact(str(e))
+        (archive/"execution-error.txt").write_text(redact(traceback.format_exc()),encoding="utf-8")
+        if driver and not driver.log.closed:driver.finish()
+    finally:
+        os.environ.pop("EXP08_JDBC_PASSWORD",None)
+    meta["endedUtc"]=datetime.now(timezone.utc).isoformat();dump(archive/"run.json",meta);seal(archive)
+    result=verify(archive)
+    if actual and result.get("coverage"):
+        for k in ("coverage","correctness","consistency","counts"):
+            need(result[k]==actual[k],"live/replay disagreement "+k)
+    dump(archive/"validation.json",result)
+    (archive/"report.md").write_text("# EXP-08 development core only\n\n"+result["status"]+"\n\nNot RPT-08; no formal B acceptance.\n",encoding="utf-8")
+    z=Path(shutil.make_archive(str(archive),"zip",root_dir=archive))
+    print(f"{result['status']} archive: {archive}\nZIP: {z}\nSHA-256: {sha(z)}",flush=True)
+    if result["status"]=="CORE_PASS":
+        need(driver and set(driver.owned)==driver.created,"ownership missing")
+        ok=old.cleanup(driver.owned,archive.with_name(ident+"-cleanup.json"))
+        print("Cleanup:","OK" if ok else "FAILED");return 0 if ok else 2
+    print("Resources retained on failure; this is a development core run, not formal EXP-08.");return 1
+
+if __name__=="__main__":
+    if len(sys.argv)==2 and sys.argv[1]=="selftest":selftest();raise SystemExit(0)
+    if len(sys.argv)==2 and sys.argv[1]=="core":raise SystemExit(run_core())
+    if len(sys.argv)==3 and sys.argv[1]=="verify-core":
+        result=verify(Path(sys.argv[2]).resolve());print(json.dumps(result,ensure_ascii=False,indent=2));raise SystemExit(0 if result["status"]=="CORE_PASS" else 1)
+    raise SystemExit("Formal EXP-08 is not enabled. Development commands: selftest | core | verify-core ARCHIVE")
