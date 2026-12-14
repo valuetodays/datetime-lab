@@ -1,0 +1,845 @@
+{
+  "schemaVersion": 1,
+  "experiment": "EXP-14",
+  "reviewedAtCommit": "bc12a42971bb830df64d9ed36af1a397104acac2",
+  "status": "REFERENCE_REVIEW_CANDIDATE",
+  "formalAcceptance": false,
+  "reports": [
+    {
+      "reportId": "RPT-05",
+      "path": "docs/reports/RPT-05-java-timezone-automation.md",
+      "reportBlob": "02c727aa8bb6238d902662d16507a8aaceaf9f4c",
+      "testedHead": "bf72c8d8de7a9af2e9ae799de201e98fb5e7e951",
+      "acceptedItems": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34"
+      ],
+      "acceptedAcCount": 11,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "main",
+          "file": "20261212T160901Z-bf0d8092.zip",
+          "sha256": "9bad1bf209757bd1123fb1c3b8e8dbeed03a4fac286eb8723e358292fe8d4a59",
+          "testedHead": "bf72c8d8de7a9af2e9ae799de201e98fb5e7e951",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [
+        {
+          "role": "main",
+          "sha256": "8d5d827e9ad4df1caa2ddd211dfcd9676b7c0a3244e13ece4c4f0d7a1dab7e38",
+          "source": "formal report; historical raw manifest not rehashed this round"
+        }
+      ],
+      "manifestMissingReason": null,
+      "limits": "Windows 11/Python 3.12.7；五 JVM、300 Java 测试、990 RESULT；历史 AC-A01～11；Cron 注册而非真实线程触发。"
+    },
+    {
+      "reportId": "RPT-06",
+      "path": "docs/reports/RPT-06-mysql-native-time.md",
+      "reportBlob": "2cf834d707e30ba67a2574c81abc741cb68009c3",
+      "testedHead": "a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd",
+      "acceptedItems": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08"
+      ],
+      "acceptedAcCount": 12,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "main",
+          "file": "20261213T042926Z-242cebfe.zip",
+          "sha256": "0ce3a51a3640545c37234e8a353452d4bc4243f6be3d3b7bc697e54401ff0b8f",
+          "testedHead": "a4b44a68721a7ef7b53cec6c4dd1b46ebd25f4dd",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [],
+      "manifestMissingReason": "No standalone manifest SHA-256 stated in the inspected formal report; original archive contains manifest/input evidence; not inferred.",
+      "limits": "12 动态环境，五个实际启动实例；cleanup 独立 JSON 未上传，终端 OK。"
+    },
+    {
+      "reportId": "RPT-07",
+      "path": "docs/reports/RPT-07-mysql-field-types.md",
+      "reportBlob": "8b791d3aa2d06400ee5d39cb6c295de75e019ce4",
+      "testedHead": "d2797d272581f7426909682b3e6dad79bc6ccdbf",
+      "acceptedItems": [
+        "B09",
+        "B10",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15"
+      ],
+      "acceptedAcCount": 15,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "main",
+          "file": "20261213T050851Z-74f12efe.zip",
+          "sha256": "369d6fb760a765bf1ee391ce764a0b662dda9c58c89072b44b28915d8afa43c3",
+          "testedHead": "d2797d272581f7426909682b3e6dad79bc6ccdbf",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [],
+      "manifestMissingReason": "No standalone manifest SHA-256 stated in the inspected formal report; original archive contains manifest/input evidence; not inferred.",
+      "limits": "三实例、12组、11984正式读取；唯一键隔离，不是每组空表；cleanup JSON 未提供。"
+    },
+    {
+      "reportId": "RPT-08",
+      "path": "docs/reports/RPT-08-jdbc-native-time.md",
+      "reportBlob": "852d01cf2a3243fb4fbbfad25b3ff790943f7980",
+      "testedHead": "a51ac6d49e165f91fcf99bc32ee36ff69341e966",
+      "acceptedItems": [
+        "B16",
+        "B17",
+        "B18",
+        "B19",
+        "B20",
+        "B21",
+        "B22",
+        "B23",
+        "B24"
+      ],
+      "acceptedAcCount": 15,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "main",
+          "file": "20261213T062236Z-ec6edea8.zip",
+          "sha256": "f5eeb10f673c00739ee2911bdbd769323aa1bc9cd3a34cbd1c8efcd3f1a6ddd1",
+          "testedHead": "a51ac6d49e165f91fcf99bc32ee36ff69341e966",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [],
+      "manifestMissingReason": "No standalone manifest SHA-256 stated in the inspected formal report; original archive contains manifest/input evidence; not inferred.",
+      "limits": "原生 JDBC、固定 Connector/J 26.10.0；cleanup JSON 未提供；非完整业务矩阵。"
+    },
+    {
+      "reportId": "RPT-09",
+      "path": "docs/reports/RPT-09-persistence-framework-time.md",
+      "reportBlob": "1b2751ffefcc2959dec8f934e5882babc786dd51",
+      "testedHead": "c8a9f359a96baf54bbff532709222d1c8110fc4b",
+      "acceptedItems": [
+        "B25",
+        "B26",
+        "B27",
+        "B28",
+        "B29",
+        "B30",
+        "B31"
+      ],
+      "acceptedAcCount": 18,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "closure",
+          "file": "20261213T075550Z-ec00ad87-closure.zip",
+          "sha256": "c37bcdd1426e5550b2b4fe20253f5606d20758023557714855e4dc27d9b5d07b",
+          "testedHead": "c8a9f359a96baf54bbff532709222d1c8110fc4b",
+          "location": "user-local; report reference only"
+        },
+        {
+          "role": "supplement",
+          "file": "20261213T075623Z-ece00a32-supp.zip",
+          "sha256": "0d3442086e839b94222afebcc82623eb5c510d9efd2c9f5d0cb4c265fb20fa9f",
+          "testedHead": "c8a9f359a96baf54bbff532709222d1c8110fc4b",
+          "location": "user-local; report reference only"
+        },
+        {
+          "role": "main",
+          "file": "20261213T075808Z-469f1a8f.zip",
+          "sha256": "e71770a3b4201c7c3a10cb623495f2e62bd9b284a79751156354dba9412ad35c",
+          "testedHead": "c8a9f359a96baf54bbff532709222d1c8110fc4b",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [],
+      "manifestMissingReason": "No standalone manifest SHA-256 stated in the inspected formal report; original archive contains manifest/input evidence; not inferred.",
+      "limits": "同一HEAD三个独立正式运行；框架/池/重连，非完整业务。"
+    },
+    {
+      "reportId": "RPT-10",
+      "path": "docs/reports/RPT-10-order-time-persistence.md",
+      "reportBlob": "8589b36602a3e72f421d006da8dda36798e761cd",
+      "testedHead": "796685184ac8948442d35ee8d01b3b57d6ef1e22",
+      "acceptedItems": [
+        "B32",
+        "B33",
+        "B34",
+        "B35"
+      ],
+      "acceptedAcCount": 13,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "main",
+          "file": "20261213T114734Z-76107b20.zip",
+          "sha256": "fdda80ac98e0f9bb8fc9cb7e0b0011c29c34a6b99ed6708618160ec5238f477a",
+          "testedHead": "796685184ac8948442d35ee8d01b3b57d6ef1e22",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [
+        {
+          "role": "main",
+          "sha256": "decf44b07ecc6c51c8ed90f5c85cd66497c62ff8f05f4dfd03221c07d8d440d7",
+          "source": "formal report; historical raw manifest not rehashed this round"
+        }
+      ],
+      "manifestMissingReason": null,
+      "limits": "45契约、1551键，三轮仅第三轮正式；不含HTTP/报表/跨环境写读。"
+    },
+    {
+      "reportId": "RPT-11",
+      "path": "docs/reports/RPT-11-order-time-query-statistics.md",
+      "reportBlob": "ac580cba9697b3726ff4704230d4bbe9d07a8f82",
+      "testedHead": "d82986edaad87822c1a068686f0af3143457f918",
+      "acceptedItems": [
+        "B36",
+        "B37",
+        "B38"
+      ],
+      "acceptedAcCount": 16,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "main",
+          "file": "20261213T135508Z-937df9b0.zip",
+          "sha256": "cf065301a84598c29bb2c7101dec88c72143337bb5fcf2e773405e413f86ce56",
+          "testedHead": "d82986edaad87822c1a068686f0af3143457f918",
+          "location": "user-local; report reference only"
+        },
+        {
+          "role": "closure",
+          "file": "20261213T170501Z-cb9903d7.zip",
+          "sha256": "35e7360c81ce3dce7460b1f0f05754db5a88b8c3fdfd896a35e514302585909d",
+          "testedHead": "8249a6a92011f9bd2c965218c5835d98233b0e8c",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [
+        {
+          "role": "main",
+          "sha256": "2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a",
+          "source": "formal report; historical raw manifest not rehashed this round"
+        },
+        {
+          "role": "closure",
+          "sha256": "ab95bea2120c6c0d68ad983570dad78535a8b615c04190d33d8be66c28247411",
+          "source": "formal report; historical raw manifest not rehashed this round"
+        }
+      ],
+      "manifestMissingReason": null,
+      "limits": "主矩阵及独立收尾，29注入；两个正式被测HEAD，不是拼接为同HEAD；不含HTTP。",
+      "companions": [
+        {
+          "file": "20261213T135508Z-937df9b0-fault-suite.json",
+          "sha256": "92418d451c8c01ef8b182468015a190b54f94ee27899e235d76f8476f9c45da6",
+          "testedHead": "d82986edaad87822c1a068686f0af3143457f918"
+        },
+        {
+          "file": "20261213T135508Z-937df9b0-closure-fault.json",
+          "sha256": "c83d24fa70cbfe4b095762f5961bbf1ec62c67f17786371f7cdbe12e48ded034",
+          "testedHead": "d82986edaad87822c1a068686f0af3143457f918"
+        }
+      ]
+    },
+    {
+      "reportId": "RPT-12",
+      "path": "docs/reports/RPT-12-http-time-api.md",
+      "reportBlob": "3608358e80abe943ce3d157664201cdfd6618123",
+      "testedHead": "4eaae01e3888a2ff466f7e9b8f924764ffb90ae4",
+      "acceptedItems": [
+        "B39",
+        "B40"
+      ],
+      "acceptedAcCount": 11,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "main",
+          "file": "matrix-20261214T125728Z-9b7f6c03.zip",
+          "sha256": "1641b931b3a331f8ff39f96917bd5dfc96940c7d4cfc9427a81d5d44f184fd98",
+          "testedHead": "4eaae01e3888a2ff466f7e9b8f924764ffb90ae4",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [
+        {
+          "role": "main",
+          "sha256": "82ca16da27f3db3cf27706d61adab781f6a63b597df14ccbd5065e31dabce868",
+          "source": "formal report; historical raw manifest not rehashed this round"
+        }
+      ],
+      "manifestMissingReason": null,
+      "limits": "精简HTTP契约，不保存原始输入字符串；未验证浏览器UI、账户及跨环境写读。"
+    },
+    {
+      "reportId": "RPT-13",
+      "path": "docs/reports/RPT-13-cross-environment.md",
+      "reportBlob": "a603453b016fd3fa43e6691ee426c317c50c132f",
+      "testedHead": "07c2342a18ba1000d632af089b914b81da8c6706",
+      "acceptedItems": [
+        "B41",
+        "B42"
+      ],
+      "acceptedAcCount": 12,
+      "historicalAcceptance": "FORMALLY_ACCEPTED",
+      "referenceStatus": "REFERENCE_VERIFIED",
+      "rawEvidenceStatus": "NOT_REVERIFIED_THIS_ROUND",
+      "archives": [
+        {
+          "role": "main",
+          "file": "matrix-20261214T140830Z-92c2f712.zip",
+          "sha256": "52a7e1a3542f1f6cfd8f1cdd87c79c63a400d831769715f39f86d1ea7e3ae545",
+          "testedHead": "07c2342a18ba1000d632af089b914b81da8c6706",
+          "location": "user-local; report reference only"
+        }
+      ],
+      "manifestReferences": [
+        {
+          "role": "main",
+          "sha256": "682fec689d7f5d2533df1fcfaa8638310ba64fe49b3f3921bcdf38644f54ae89",
+          "source": "formal report; historical raw manifest not rehashed this round"
+        }
+      ],
+      "manifestMissingReason": null,
+      "limits": "15 A→B→A′路径及双应用五阶段；非全部225路径；49 JVM、652动作；不重复运行。"
+    }
+  ],
+  "objectiveMapping": {
+    "AC-B01": {
+      "historical": [
+        "RPT-05"
+      ],
+      "newEvidence": [
+        "CONTINUITY_REVIEW"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B02": {
+      "historical": [
+        "RPT-06",
+        "RPT-07"
+      ],
+      "newEvidence": [],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B03": {
+      "historical": [
+        "RPT-08"
+      ],
+      "newEvidence": [],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B04": {
+      "historical": [
+        "RPT-08"
+      ],
+      "newEvidence": [],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B05": {
+      "historical": [
+        "RPT-09"
+      ],
+      "newEvidence": [],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B06": {
+      "historical": [
+        "RPT-09",
+        "RPT-13"
+      ],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B07": {
+      "historical": [
+        "RPT-09",
+        "RPT-13"
+      ],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B08": {
+      "historical": [
+        "RPT-09",
+        "RPT-13"
+      ],
+      "newEvidence": [],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B09": {
+      "historical": [
+        "RPT-10",
+        "RPT-13"
+      ],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B10": {
+      "historical": [
+        "RPT-13"
+      ],
+      "newEvidence": [],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B11": {
+      "historical": [
+        "RPT-11"
+      ],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B12": {
+      "historical": [
+        "RPT-12"
+      ],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B13": {
+      "historical": [],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B14": {
+      "historical": [
+        "RPT-06",
+        "RPT-07",
+        "RPT-08",
+        "RPT-09",
+        "RPT-10",
+        "RPT-11",
+        "RPT-12",
+        "RPT-13"
+      ],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B15": {
+      "historical": [
+        "RPT-05",
+        "RPT-06",
+        "RPT-07",
+        "RPT-08",
+        "RPT-09",
+        "RPT-10",
+        "RPT-11",
+        "RPT-12",
+        "RPT-13"
+      ],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    },
+    "AC-B16": {
+      "historical": [
+        "RPT-06",
+        "RPT-07",
+        "RPT-08",
+        "RPT-09",
+        "RPT-10",
+        "RPT-11",
+        "RPT-12",
+        "RPT-13"
+      ],
+      "newEvidence": [
+        "RPT-14"
+      ],
+      "formalStatus": "PENDING_COMPOSITE_REVIEW"
+    }
+  },
+  "continuity": {
+    "historicalHead": "bf72c8d8de7a9af2e9ae799de201e98fb5e7e951",
+    "reviewedHead": "bc12a42971bb830df64d9ed36af1a397104acac2",
+    "roots": [
+      "java-lab",
+      "spring-boot-lab",
+      "tools/timezone-matrix"
+    ],
+    "baselineFiles": [
+      {
+        "path": "java-lab/pom.xml",
+        "mode": "100644",
+        "blob": "9af9f885dacd0e6518c4e73292b8c813f8b2fb16"
+      },
+      {
+        "path": "java-lab/README.md",
+        "mode": "100644",
+        "blob": "efcc0cd769413a06b251de623d7d0202e124534b"
+      },
+      {
+        "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/AppointmentTimeService.java",
+        "mode": "100644",
+        "blob": "9ad894dfb3e28300a7911977119eb055fb2da1a2"
+      },
+      {
+        "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/BusinessCalendar.java",
+        "mode": "100644",
+        "blob": "45b2e8b53bdb760017fac1227461799a7c8896d2"
+      },
+      {
+        "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/ElapsedTimeService.java",
+        "mode": "100644",
+        "blob": "c4f8d787b5e00ecd7fd123aa9d16b87c1be86991"
+      },
+      {
+        "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/Order.java",
+        "mode": "100644",
+        "blob": "ef95d98f18f56e58bd61e5f235daf0a2d74b86b5"
+      },
+      {
+        "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/OrderTimeService.java",
+        "mode": "100644",
+        "blob": "479388195220b7818735c6bc44fa2a4dc2fca606"
+      },
+      {
+        "path": "java-lab/src/main/java/io/github/valuetodays/datetime/lab/business/TimeRange.java",
+        "mode": "100644",
+        "blob": "55463102d9b78f85269fd064e612fc1d0fa35eee"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/AppointmentTimeTest.java",
+        "mode": "100644",
+        "blob": "2dfcb6de0c1b9ca20b48eb365c4cfdb8b8ba18fa"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/BoundaryFixtures.java",
+        "mode": "100644",
+        "blob": "51c5fd98fa9c19f405e525decab684f3afd1f4ae"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/BusinessDateTest.java",
+        "mode": "100644",
+        "blob": "6b07a30545f83a5633a70d2a11894bc02b3bf380"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/BusinessFixtures.java",
+        "mode": "100644",
+        "blob": "c4a91ee843d5446ce3e1f0a0f6f4153611ed9eef"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/DateBoundaryTest.java",
+        "mode": "100644",
+        "blob": "4dd12bf2b8ea137869c4ba202b769d739be2abc3"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/DaylightSavingBoundaryTest.java",
+        "mode": "100644",
+        "blob": "fb283f10076a34ba1b21f779df2445f8d1ebfbe9"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/ElapsedTimeTest.java",
+        "mode": "100644",
+        "blob": "5976d532adc53e44ea911fe5252c5abaf384a6d7"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/FractionalOffsetBoundaryTest.java",
+        "mode": "100644",
+        "blob": "d453e9bd89bdaead51323a08be5c103dcd795740"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/LeapYearBoundaryTest.java",
+        "mode": "100644",
+        "blob": "1fdec9ba2e2b2f4e995cfddfad91dfe9c3c3b24c"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/OrderCreationTest.java",
+        "mode": "100644",
+        "blob": "2772437c9d55e91df9d9c5932f580d6bf2bfb71a"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/OrderExpirationTest.java",
+        "mode": "100644",
+        "blob": "30f5eabf9d6e384ce9b7e8b23c3f5008c6cbda6a"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/ReportTimeRangeTest.java",
+        "mode": "100644",
+        "blob": "c29af0d61c74beac92fd121245173ef0654323e7"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/business/SettlementDateTest.java",
+        "mode": "100644",
+        "blob": "1b5b7bbea18cc905ff59752dca7b5fb029c962d0"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/CurrentTimeTest.java",
+        "mode": "100644",
+        "blob": "c1b88c20f27156e558df4ed21edc04b306a43c1e"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/ExplicitTimeZoneTest.java",
+        "mode": "100644",
+        "blob": "bab71a806a16a09c9ee83b60847f34174b0edfae"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/JvmDefaultTimeZoneTest.java",
+        "mode": "100644",
+        "blob": "ab7b0ea5babf86af32086f6d14524513a11734b3"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/LabEnvironmentTest.java",
+        "mode": "100644",
+        "blob": "00c66e6d4bf51da0e0c04c55c6a6d471c94407b0"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/TimeFixtures.java",
+        "mode": "100644",
+        "blob": "c14b692b864b08bd084a064a82107683f1c955b7"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/TimeFormattingTest.java",
+        "mode": "100644",
+        "blob": "91bfb0b85dcd5d8b51552f89b61eb07c794964ac"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/TimeTypeConversionTest.java",
+        "mode": "100644",
+        "blob": "799c7a741b9b0134185c76a4fddb8806a9411b09"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/TimeTypeCreationTest.java",
+        "mode": "100644",
+        "blob": "7ad5f3bfc811012a09999e0310252866b6d2bcdd"
+      },
+      {
+        "path": "java-lab/src/test/java/io/github/valuetodays/datetime/lab/UnixTimestampTest.java",
+        "mode": "100644",
+        "blob": "2bbed7fd4451e7c1f283751c3c60e98f41407831"
+      },
+      {
+        "path": "spring-boot-lab/pom.xml",
+        "mode": "100644",
+        "blob": "47d50246fa9df4356eaeca9f4dcbc1afebbff19b"
+      },
+      {
+        "path": "spring-boot-lab/README.md",
+        "mode": "100644",
+        "blob": "cae7eda4dbfee23e2344ffafb4aae021997647e6"
+      },
+      {
+        "path": "spring-boot-lab/src/main/java/io/github/valuetodays/datetime/springlab/BusinessSchedule.java",
+        "mode": "100644",
+        "blob": "f44f49f17887bbe77cc0b2a47cc72675c04e45a6"
+      },
+      {
+        "path": "spring-boot-lab/src/main/java/io/github/valuetodays/datetime/springlab/BusinessTimeService.java",
+        "mode": "100644",
+        "blob": "6a9bb266331bd32b065e3f62a9396ffc88accc5b"
+      },
+      {
+        "path": "spring-boot-lab/src/main/java/io/github/valuetodays/datetime/springlab/ScheduleConfiguration.java",
+        "mode": "100644",
+        "blob": "e9194bf47bdebaca40af06da0c82cda8f34f8243"
+      },
+      {
+        "path": "spring-boot-lab/src/main/java/io/github/valuetodays/datetime/springlab/SpringTimeLabApplication.java",
+        "mode": "100644",
+        "blob": "17fac4d1ae58092f3153948a87fcca0eee9ca718"
+      },
+      {
+        "path": "spring-boot-lab/src/main/java/io/github/valuetodays/datetime/springlab/TimeConfiguration.java",
+        "mode": "100644",
+        "blob": "fdb48d32dbe1d56c63200326ee4c514271ac485d"
+      },
+      {
+        "path": "spring-boot-lab/src/main/java/io/github/valuetodays/datetime/springlab/TimeController.java",
+        "mode": "100644",
+        "blob": "f2cf96cdeb353d5325edaf093d30faa927efe498"
+      },
+      {
+        "path": "spring-boot-lab/src/main/java/io/github/valuetodays/datetime/springlab/TimeInputAdvice.java",
+        "mode": "100644",
+        "blob": "cc6e38b0c5a3a3fdaf5327c0dcbdbcd95aa78135"
+      },
+      {
+        "path": "spring-boot-lab/src/main/resources/application.properties",
+        "mode": "100644",
+        "blob": "ca3a47142d6cf434874476811822df59518dbee2"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/CronRegistration.java",
+        "mode": "100644",
+        "blob": "265e05981479580e31970943d6073ecaaac11bda"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/DefaultCronTest.java",
+        "mode": "100644",
+        "blob": "dec25ead077606cc042814101dd6b2461fdb6432"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/ExplicitCronTest.java",
+        "mode": "100644",
+        "blob": "de783d22afdfa84ff9f94553a535fa08db7b0329"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/FixedTimeTestConfiguration.java",
+        "mode": "100644",
+        "blob": "a22881c0ed1069814314891a540637cbb156329e"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/JacksonDeserializationTest.java",
+        "mode": "100644",
+        "blob": "e6346ba7eeaa0343edabfaec37f8d442b13e39e2"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/JacksonSerializationTest.java",
+        "mode": "100644",
+        "blob": "9cc748d5d0f9a9c95ce9c945fb12ab1ba5c40475"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/LabEnvironmentTest.java",
+        "mode": "100644",
+        "blob": "e8009ce356f8379b1ea8ad6f682c29738f4c0306"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/LabFixtures.java",
+        "mode": "100644",
+        "blob": "6ee00261956b3015da3f0576b89fd18f0c0819f2"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/RecordingScheduler.java",
+        "mode": "100644",
+        "blob": "b6344b8fd25b96705836b0d94877777e75ed15bd"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/RestTimeRequestTest.java",
+        "mode": "100644",
+        "blob": "fa109df84009fc223772e759fe673210933fb85e"
+      },
+      {
+        "path": "spring-boot-lab/src/test/java/io/github/valuetodays/datetime/springlab/RestTimeResponseTest.java",
+        "mode": "100644",
+        "blob": "f342f6f08858c6fd61bc81be3f5708c92709fea0"
+      },
+      {
+        "path": "tools/timezone-matrix/core.py",
+        "mode": "100644",
+        "blob": "943056a1712c4f04d2a0e8ce882ff32e83dcf120"
+      },
+      {
+        "path": "tools/timezone-matrix/expectations/manifest.json",
+        "mode": "100644",
+        "blob": "655045b5956cf405b5e0d951314331c7da3a9e25"
+      },
+      {
+        "path": "tools/timezone-matrix/expectations/README.md",
+        "mode": "100644",
+        "blob": "7d4b14d6fd8660e75946c340a6d92d2ef1919b5d"
+      },
+      {
+        "path": "tools/timezone-matrix/README.md",
+        "mode": "100644",
+        "blob": "9182c5a9b29f4254b00b86df9e7f8f6dff281605"
+      },
+      {
+        "path": "tools/timezone-matrix/run.py",
+        "mode": "100644",
+        "blob": "cb532a308a43fa9c26cdc8251e9b9876347d14d4"
+      },
+      {
+        "path": "tools/timezone-matrix/tests/test_matrix.py",
+        "mode": "100644",
+        "blob": "47c81368cd390b8693ffb25c4e84221b799c2e41"
+      }
+    ],
+    "comparison": {
+      "historicalCount": 57,
+      "currentCount": 57,
+      "identical": 56,
+      "differences": [
+        {
+          "path": "tools/timezone-matrix/README.md",
+          "before": "9182c5a9b29f4254b00b86df9e7f8f6dff281605",
+          "after": "b55ea68f8c7bcbaf406c221ada85697ff033601c"
+        }
+      ]
+    },
+    "allowedDocumentationChange": "tools/timezone-matrix/README.md",
+    "rootGitignore": {
+      "historicalBlob": "8525153b387309dd42b6b0b57dda9377fa86f69a",
+      "reviewedBlob": "21635c20ddfd9189d9054dfb7617b8c24cd54790",
+      "change": "only added /local-reports/ ignore rule; no build/dependency effect"
+    },
+    "historicalEnvironment": "Windows 11, Temurin 25.0.2+10-LTS, Maven 3.9.11, Python 3.12.7, zh_CN UTF-8, tzdb 2025b; no current rerun",
+    "currentExecutionConditions": "PENDING_FINAL_REVIEW",
+    "acB01": "PENDING_COMPOSITE_REVIEW"
+  }
+}

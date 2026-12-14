@@ -249,6 +249,12 @@ class Experiment:
             self.command([sys.executable,"-B",str(HERE/"test_model.py")],timeout=120)
             self.command([sys.executable,"-B",str(HERE/"test_runtime.py")],timeout=120)
             self.command([sys.executable,"-B",str(HERE/"test_verify.py")],timeout=120)
+            self.command([sys.executable,"-B",str(HERE/"test_history.py")],timeout=120)
+        with self.timing.stage("historical-reference-review"):
+            from history import INDEX, audit
+            raw=INDEX.read_bytes()
+            (self.out/"historical-evidence.json").write_bytes(raw)
+            atomic(self.out/"historical-review.json",audit(raw,self.head,lambda args:self.command(args).stdout))
         with self.timing.stage("build"):
             mvn=["mvn","-B","-ntp","-f","order-lab/pom.xml"]
             self.command(mvn+["clean","test"],timeout=900)
