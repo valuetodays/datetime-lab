@@ -109,7 +109,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.6 下一阶段：EXP-13 / B41～B42
 
-2026-12-14 用户逐项确认D01～D07：G01 15路径×3存储=45订单、A→B→A′三独立JVM；G02双应用五阶段Session隔离；复用order-lab及EXP-12业务，新增独立实验控制层；分离应用K3 guard与Global实验检查；固定样本、2真实反例及6归档注入。已编写[正式方案设计稿](experiments/EXP-13-cross-environment.md)及[独立预期](experiments/EXP-13-cross-environment-expectations.md)，待用户审阅确认。当前仅文档，无新实验代码/机器manifest/实际运行；B41/B42待验证、OBJ-01-B仍40/49。下一步用户确认文档后，AI实现、冻结清单并准备预演，用户暂不执行命令。不重跑历史、不扩大到B43～B49、不提前制定最终规范。
+2026-12-14 用户逐项确认D01～D07：G01 15路径×3存储=45订单、A→B→A′三独立JVM；G02双应用五阶段Session隔离；复用order-lab及EXP-12业务，新增独立实验控制层；分离应用K3 guard与Global实验检查；固定样本、2真实反例及6归档注入。已编写[正式方案设计稿](experiments/EXP-13-cross-environment.md)及[独立预期](experiments/EXP-13-cross-environment-expectations.md)，用户已确认方案及独立预期。第一阶段新增ordercross独立启动入口、K3 guard/trace、本地Session控制与隔离NEG-01写入口、4个guard单元测试；历史Java/DDL/POM不改。AI环境无Maven/Docker，尚未编译执行，不能认为代码已通过。自动化编排/机器manifest/离线验证/注入及实际运行尚未完成；B41/B42待验证、OBJ-01-B仍40/49。下一步AI完成独立模型、自动化工具及预演，用户暂不执行命令。不重跑历史、不扩大到B43～B49、不提前制定最终规范。
 
 ## 6. 重要历史代码及报告提交
 
