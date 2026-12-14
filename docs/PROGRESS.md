@@ -28,7 +28,7 @@
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
 | [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab | 已验收 | [RPT-10](reports/RPT-10-order-time-persistence.md) |
 | [EXP-11](experiments/EXP-11-order-time-query-statistics.md) | B36～B38 | order-lab | 已验收 | [RPT-11](reports/RPT-11-order-time-query-statistics.md)：16/16 AC、45组合、29/29注入 |
-| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 方案及独立预期草案待用户审阅 | 尚未执行 |
+| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 方案已确认；HTTP 入口及无数据库准备工具实现中 | 尚未执行 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -99,13 +99,17 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.5 当前阶段：EXP-12 / B39～B40
 
-已与用户确认本轮只研究业务时间数据类型，以及 Docker、Linux、JVM、JDBC Driver 的时区配置；不开发账户系统或浏览器页面，不保存原始时间字符串。用户账户时区用于客户端显示，订单业务时区独立保存；历史订单展示跟随当前账户时区。
+用户已确认本轮只研究业务时间数据类型，以及 Docker、Linux、JVM、JDBC Driver 的时区配置；不开发账户系统或浏览器页面。用户账户时区用于客户端显示，订单业务时区独立保存；历史订单展示跟随当前账户时区。
 
-已形成[EXP-12 方案草案](experiments/EXP-12-http-time-api.md)及[独立预期草案](experiments/EXP-12-http-time-api-expectations.md)，待用户审阅确认。候选 Java 类型为事件时间 Instant、HTTP 带 offset 请求 DTO OffsetDateTime、业务日期 LocalDate、订单业务时区 ZoneId；数据库继续比较 TS6、UTC DT6、BIGINT 微秒三种既有契约。
+[EXP-12 方案](experiments/EXP-12-http-time-api.md)及[独立预期](experiments/EXP-12-http-time-api-expectations.md)已确认。实现时遵循用户此前选择的方案 B：支付请求的原始时间字符串完整保留，包括小数位数和 offset 表示；数据库同时保存规范化时间点和 paid_at_original，GET 的 paidAt 原样回显，paidAtInstant 独立返回规范化 UTC Instant。四种等价原始表示纳入冻结预期。
 
-环境设计固定 Linux 宿主机 UTC、Docker MySQL 容器 TZ=UTC、MySQL System UTC、K3 Driver/Session UTC；变化维度为五种独立 JVM 默认时区与三种 MySQL Global 时区，合计 45 个 J/G/S 组合。每组合只执行最小 HTTP 创建、支付、GET 和独立 CLI 核对，不扩大 DST 或统计场景。HTTP JVM 运行在 Linux 宿主机，本轮不构建应用 Docker 镜像。
+当前已新增 orderapi 独立 HTTP 入口、EXP-12 专用 Mapper/DDL/证据链及独立 Python 模型/180 案例 manifest；正在补齐无数据库准备测试工具。EXP-10/11 入口、Mapper、DDL、工具及历史报告保持隔离。尚未执行 Maven、Python 自测或真实 HTTP/MySQL；不能标记 PREPARE_PASS。
 
-当前没有新增代码或真实执行。下一步由用户审阅方案及独立预期；确认后再实现独立 HTTP 入口和自动化工具。B41～42 留 EXP-13，B43～49 留 EXP-14；不提前验收总体或制定最终规范。
+下一步完成静态审查并提交实现，然后由用户在固定 VMware Ubuntu 环境运行：
+- python3 tools/http-time-api-matrix/run.py selftest
+- python3 tools/http-time-api-matrix/run.py prepare
+
+prepare 只构建/测试和检查依赖，不启动数据库。通过后再进行单环境 MySQL 预演。B41～42 留 EXP-13，B43～49 留 EXP-14；不提前验收总体或制定最终规范。
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |

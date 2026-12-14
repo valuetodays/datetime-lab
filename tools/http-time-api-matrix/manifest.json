@@ -1,0 +1,3478 @@
+{
+  "schemaVersion": 1,
+  "experiment": "EXP-12",
+  "scope": [
+    "B39",
+    "B40"
+  ],
+  "axes": {
+    "jvmZones": [
+      "UTC",
+      "Asia/Shanghai",
+      "America/New_York",
+      "Europe/London",
+      "Asia/Kolkata"
+    ],
+    "mysqlGlobalZones": [
+      "+00:00",
+      "+08:00",
+      "-05:00"
+    ],
+    "storageContracts": [
+      "ts",
+      "dt",
+      "us"
+    ],
+    "originalTimestampForms": [
+      {
+        "id": "V01",
+        "value": "2027-01-01T01:45:00.654321+08:00"
+      },
+      {
+        "id": "V02",
+        "value": "2027-01-01T01:45:00.654321000+08:00"
+      },
+      {
+        "id": "V03",
+        "value": "2026-12-31T17:45:00.654321Z"
+      },
+      {
+        "id": "V04",
+        "value": "2026-12-31T17:45:00.654321+00:00"
+      }
+    ]
+  },
+  "fixed": {
+    "businessTimeZone": "Asia/Shanghai",
+    "createdAt": "2026-12-31T17:30:00.123456Z",
+    "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+    "expiredAt": "2026-12-31T18:00:00.123456Z",
+    "validitySeconds": 1800,
+    "missingOffsetNegative": "2027-01-01T01:45:00.654321",
+    "subMicrosecondNegative": "2027-01-01T01:45:00.654321001+08:00"
+  },
+  "caseCount": 180,
+  "httpRequestCount": 540,
+  "cases": [
+    {
+      "caseId": "j00-g00-ts-v01",
+      "orderId": "EXP12-j00-g00-ts-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-ts-v02",
+      "orderId": "EXP12-j00-g00-ts-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-ts-v03",
+      "orderId": "EXP12-j00-g00-ts-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-ts-v04",
+      "orderId": "EXP12-j00-g00-ts-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-dt-v01",
+      "orderId": "EXP12-j00-g00-dt-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-dt-v02",
+      "orderId": "EXP12-j00-g00-dt-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-dt-v03",
+      "orderId": "EXP12-j00-g00-dt-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-dt-v04",
+      "orderId": "EXP12-j00-g00-dt-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-us-v01",
+      "orderId": "EXP12-j00-g00-us-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-us-v02",
+      "orderId": "EXP12-j00-g00-us-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-us-v03",
+      "orderId": "EXP12-j00-g00-us-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g00-us-v04",
+      "orderId": "EXP12-j00-g00-us-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-ts-v01",
+      "orderId": "EXP12-j00-g01-ts-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-ts-v02",
+      "orderId": "EXP12-j00-g01-ts-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-ts-v03",
+      "orderId": "EXP12-j00-g01-ts-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-ts-v04",
+      "orderId": "EXP12-j00-g01-ts-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-dt-v01",
+      "orderId": "EXP12-j00-g01-dt-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-dt-v02",
+      "orderId": "EXP12-j00-g01-dt-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-dt-v03",
+      "orderId": "EXP12-j00-g01-dt-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-dt-v04",
+      "orderId": "EXP12-j00-g01-dt-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-us-v01",
+      "orderId": "EXP12-j00-g01-us-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-us-v02",
+      "orderId": "EXP12-j00-g01-us-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-us-v03",
+      "orderId": "EXP12-j00-g01-us-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g01-us-v04",
+      "orderId": "EXP12-j00-g01-us-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-ts-v01",
+      "orderId": "EXP12-j00-g02-ts-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-ts-v02",
+      "orderId": "EXP12-j00-g02-ts-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-ts-v03",
+      "orderId": "EXP12-j00-g02-ts-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-ts-v04",
+      "orderId": "EXP12-j00-g02-ts-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-dt-v01",
+      "orderId": "EXP12-j00-g02-dt-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-dt-v02",
+      "orderId": "EXP12-j00-g02-dt-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-dt-v03",
+      "orderId": "EXP12-j00-g02-dt-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-dt-v04",
+      "orderId": "EXP12-j00-g02-dt-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-us-v01",
+      "orderId": "EXP12-j00-g02-us-v01",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-us-v02",
+      "orderId": "EXP12-j00-g02-us-v02",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-us-v03",
+      "orderId": "EXP12-j00-g02-us-v03",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j00-g02-us-v04",
+      "orderId": "EXP12-j00-g02-us-v04",
+      "jvmZone": "UTC",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-ts-v01",
+      "orderId": "EXP12-j01-g00-ts-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-ts-v02",
+      "orderId": "EXP12-j01-g00-ts-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-ts-v03",
+      "orderId": "EXP12-j01-g00-ts-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-ts-v04",
+      "orderId": "EXP12-j01-g00-ts-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-dt-v01",
+      "orderId": "EXP12-j01-g00-dt-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-dt-v02",
+      "orderId": "EXP12-j01-g00-dt-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-dt-v03",
+      "orderId": "EXP12-j01-g00-dt-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-dt-v04",
+      "orderId": "EXP12-j01-g00-dt-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-us-v01",
+      "orderId": "EXP12-j01-g00-us-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-us-v02",
+      "orderId": "EXP12-j01-g00-us-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-us-v03",
+      "orderId": "EXP12-j01-g00-us-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g00-us-v04",
+      "orderId": "EXP12-j01-g00-us-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-ts-v01",
+      "orderId": "EXP12-j01-g01-ts-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-ts-v02",
+      "orderId": "EXP12-j01-g01-ts-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-ts-v03",
+      "orderId": "EXP12-j01-g01-ts-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-ts-v04",
+      "orderId": "EXP12-j01-g01-ts-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-dt-v01",
+      "orderId": "EXP12-j01-g01-dt-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-dt-v02",
+      "orderId": "EXP12-j01-g01-dt-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-dt-v03",
+      "orderId": "EXP12-j01-g01-dt-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-dt-v04",
+      "orderId": "EXP12-j01-g01-dt-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-us-v01",
+      "orderId": "EXP12-j01-g01-us-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-us-v02",
+      "orderId": "EXP12-j01-g01-us-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-us-v03",
+      "orderId": "EXP12-j01-g01-us-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g01-us-v04",
+      "orderId": "EXP12-j01-g01-us-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-ts-v01",
+      "orderId": "EXP12-j01-g02-ts-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-ts-v02",
+      "orderId": "EXP12-j01-g02-ts-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-ts-v03",
+      "orderId": "EXP12-j01-g02-ts-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-ts-v04",
+      "orderId": "EXP12-j01-g02-ts-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-dt-v01",
+      "orderId": "EXP12-j01-g02-dt-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-dt-v02",
+      "orderId": "EXP12-j01-g02-dt-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-dt-v03",
+      "orderId": "EXP12-j01-g02-dt-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-dt-v04",
+      "orderId": "EXP12-j01-g02-dt-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-us-v01",
+      "orderId": "EXP12-j01-g02-us-v01",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-us-v02",
+      "orderId": "EXP12-j01-g02-us-v02",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-us-v03",
+      "orderId": "EXP12-j01-g02-us-v03",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j01-g02-us-v04",
+      "orderId": "EXP12-j01-g02-us-v04",
+      "jvmZone": "Asia/Shanghai",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-ts-v01",
+      "orderId": "EXP12-j02-g00-ts-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-ts-v02",
+      "orderId": "EXP12-j02-g00-ts-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-ts-v03",
+      "orderId": "EXP12-j02-g00-ts-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-ts-v04",
+      "orderId": "EXP12-j02-g00-ts-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-dt-v01",
+      "orderId": "EXP12-j02-g00-dt-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-dt-v02",
+      "orderId": "EXP12-j02-g00-dt-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-dt-v03",
+      "orderId": "EXP12-j02-g00-dt-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-dt-v04",
+      "orderId": "EXP12-j02-g00-dt-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-us-v01",
+      "orderId": "EXP12-j02-g00-us-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-us-v02",
+      "orderId": "EXP12-j02-g00-us-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-us-v03",
+      "orderId": "EXP12-j02-g00-us-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g00-us-v04",
+      "orderId": "EXP12-j02-g00-us-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-ts-v01",
+      "orderId": "EXP12-j02-g01-ts-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-ts-v02",
+      "orderId": "EXP12-j02-g01-ts-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-ts-v03",
+      "orderId": "EXP12-j02-g01-ts-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-ts-v04",
+      "orderId": "EXP12-j02-g01-ts-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-dt-v01",
+      "orderId": "EXP12-j02-g01-dt-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-dt-v02",
+      "orderId": "EXP12-j02-g01-dt-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-dt-v03",
+      "orderId": "EXP12-j02-g01-dt-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-dt-v04",
+      "orderId": "EXP12-j02-g01-dt-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-us-v01",
+      "orderId": "EXP12-j02-g01-us-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-us-v02",
+      "orderId": "EXP12-j02-g01-us-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-us-v03",
+      "orderId": "EXP12-j02-g01-us-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g01-us-v04",
+      "orderId": "EXP12-j02-g01-us-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-ts-v01",
+      "orderId": "EXP12-j02-g02-ts-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-ts-v02",
+      "orderId": "EXP12-j02-g02-ts-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-ts-v03",
+      "orderId": "EXP12-j02-g02-ts-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-ts-v04",
+      "orderId": "EXP12-j02-g02-ts-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-dt-v01",
+      "orderId": "EXP12-j02-g02-dt-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-dt-v02",
+      "orderId": "EXP12-j02-g02-dt-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-dt-v03",
+      "orderId": "EXP12-j02-g02-dt-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-dt-v04",
+      "orderId": "EXP12-j02-g02-dt-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-us-v01",
+      "orderId": "EXP12-j02-g02-us-v01",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-us-v02",
+      "orderId": "EXP12-j02-g02-us-v02",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-us-v03",
+      "orderId": "EXP12-j02-g02-us-v03",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j02-g02-us-v04",
+      "orderId": "EXP12-j02-g02-us-v04",
+      "jvmZone": "America/New_York",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-ts-v01",
+      "orderId": "EXP12-j03-g00-ts-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-ts-v02",
+      "orderId": "EXP12-j03-g00-ts-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-ts-v03",
+      "orderId": "EXP12-j03-g00-ts-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-ts-v04",
+      "orderId": "EXP12-j03-g00-ts-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-dt-v01",
+      "orderId": "EXP12-j03-g00-dt-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-dt-v02",
+      "orderId": "EXP12-j03-g00-dt-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-dt-v03",
+      "orderId": "EXP12-j03-g00-dt-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-dt-v04",
+      "orderId": "EXP12-j03-g00-dt-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-us-v01",
+      "orderId": "EXP12-j03-g00-us-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-us-v02",
+      "orderId": "EXP12-j03-g00-us-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-us-v03",
+      "orderId": "EXP12-j03-g00-us-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g00-us-v04",
+      "orderId": "EXP12-j03-g00-us-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-ts-v01",
+      "orderId": "EXP12-j03-g01-ts-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-ts-v02",
+      "orderId": "EXP12-j03-g01-ts-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-ts-v03",
+      "orderId": "EXP12-j03-g01-ts-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-ts-v04",
+      "orderId": "EXP12-j03-g01-ts-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-dt-v01",
+      "orderId": "EXP12-j03-g01-dt-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-dt-v02",
+      "orderId": "EXP12-j03-g01-dt-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-dt-v03",
+      "orderId": "EXP12-j03-g01-dt-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-dt-v04",
+      "orderId": "EXP12-j03-g01-dt-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-us-v01",
+      "orderId": "EXP12-j03-g01-us-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-us-v02",
+      "orderId": "EXP12-j03-g01-us-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-us-v03",
+      "orderId": "EXP12-j03-g01-us-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g01-us-v04",
+      "orderId": "EXP12-j03-g01-us-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-ts-v01",
+      "orderId": "EXP12-j03-g02-ts-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-ts-v02",
+      "orderId": "EXP12-j03-g02-ts-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-ts-v03",
+      "orderId": "EXP12-j03-g02-ts-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-ts-v04",
+      "orderId": "EXP12-j03-g02-ts-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-dt-v01",
+      "orderId": "EXP12-j03-g02-dt-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-dt-v02",
+      "orderId": "EXP12-j03-g02-dt-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-dt-v03",
+      "orderId": "EXP12-j03-g02-dt-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-dt-v04",
+      "orderId": "EXP12-j03-g02-dt-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-us-v01",
+      "orderId": "EXP12-j03-g02-us-v01",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-us-v02",
+      "orderId": "EXP12-j03-g02-us-v02",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-us-v03",
+      "orderId": "EXP12-j03-g02-us-v03",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j03-g02-us-v04",
+      "orderId": "EXP12-j03-g02-us-v04",
+      "jvmZone": "Europe/London",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-ts-v01",
+      "orderId": "EXP12-j04-g00-ts-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-ts-v02",
+      "orderId": "EXP12-j04-g00-ts-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-ts-v03",
+      "orderId": "EXP12-j04-g00-ts-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-ts-v04",
+      "orderId": "EXP12-j04-g00-ts-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-dt-v01",
+      "orderId": "EXP12-j04-g00-dt-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-dt-v02",
+      "orderId": "EXP12-j04-g00-dt-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-dt-v03",
+      "orderId": "EXP12-j04-g00-dt-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-dt-v04",
+      "orderId": "EXP12-j04-g00-dt-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-us-v01",
+      "orderId": "EXP12-j04-g00-us-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-us-v02",
+      "orderId": "EXP12-j04-g00-us-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-us-v03",
+      "orderId": "EXP12-j04-g00-us-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g00-us-v04",
+      "orderId": "EXP12-j04-g00-us-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+00:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-ts-v01",
+      "orderId": "EXP12-j04-g01-ts-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-ts-v02",
+      "orderId": "EXP12-j04-g01-ts-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-ts-v03",
+      "orderId": "EXP12-j04-g01-ts-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-ts-v04",
+      "orderId": "EXP12-j04-g01-ts-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-dt-v01",
+      "orderId": "EXP12-j04-g01-dt-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-dt-v02",
+      "orderId": "EXP12-j04-g01-dt-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-dt-v03",
+      "orderId": "EXP12-j04-g01-dt-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-dt-v04",
+      "orderId": "EXP12-j04-g01-dt-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-us-v01",
+      "orderId": "EXP12-j04-g01-us-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-us-v02",
+      "orderId": "EXP12-j04-g01-us-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-us-v03",
+      "orderId": "EXP12-j04-g01-us-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g01-us-v04",
+      "orderId": "EXP12-j04-g01-us-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "+08:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-ts-v01",
+      "orderId": "EXP12-j04-g02-ts-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-ts-v02",
+      "orderId": "EXP12-j04-g02-ts-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-ts-v03",
+      "orderId": "EXP12-j04-g02-ts-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-ts-v04",
+      "orderId": "EXP12-j04-g02-ts-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "ts",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-dt-v01",
+      "orderId": "EXP12-j04-g02-dt-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-dt-v02",
+      "orderId": "EXP12-j04-g02-dt-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-dt-v03",
+      "orderId": "EXP12-j04-g02-dt-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-dt-v04",
+      "orderId": "EXP12-j04-g02-dt-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "dt",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-us-v01",
+      "orderId": "EXP12-j04-g02-us-v01",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V01",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-us-v02",
+      "orderId": "EXP12-j04-g02-us-v02",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V02",
+      "paidAtOriginal": "2027-01-01T01:45:00.654321000+08:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-us-v03",
+      "orderId": "EXP12-j04-g02-us-v03",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V03",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321Z",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "caseId": "j04-g02-us-v04",
+      "orderId": "EXP12-j04-g02-us-v04",
+      "jvmZone": "Asia/Kolkata",
+      "mysqlGlobal": "-05:00",
+      "storage": "us",
+      "variant": "V04",
+      "paidAtOriginal": "2026-12-31T17:45:00.654321+00:00",
+      "expected": {
+        "createdAt": "2026-12-31T17:30:00.123456Z",
+        "expiredAt": "2026-12-31T18:00:00.123456Z",
+        "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+        "createdAtEpochMicros": 1798738200123456,
+        "expiredAtEpochMicros": 1798740000123456,
+        "paidAtEpochMicros": 1798739100654321,
+        "settlementDate": "2027-01-01",
+        "businessTimeZone": "Asia/Shanghai"
+      }
+    }
+  ]
+}

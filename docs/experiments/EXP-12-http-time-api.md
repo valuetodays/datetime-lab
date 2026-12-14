@@ -251,7 +251,7 @@ Coverage、Correctness、Consistency、Evidence Valid 必须独立判断。
 | AC-EXP12-06 | 三种数据库存储契约的真实物理值、DATE 和业务 Zone 均符合独立预期 |
 | AC-EXP12-07 | B39 的 HTTP 请求、业务对象、SQL/绑定、提交和数据库实际值形成完整证据链 |
 | AC-EXP12-08 | B40 的新 HTTP GET 实际读取数据库，Instant、LocalDate、业务 Zone 的 JSON 响应正确 |
-| AC-EXP12-09 | 45 个组合全部符合独立预期，等价业务值跨环境一致 |
+| AC-EXP12-09 | 180 个 J/G/S/原始表示案例全部符合独立预期，等价业务值跨环境一致 |
 | AC-EXP12-10 | 反例、归档自测、原始证据哈希、四维验证及资源清理符合预期 |
 | AC-EXP12-11 | EXP-10/11 历史实现及归档保持不变；不扩大到 B41～B49 或最终规范 |
 
@@ -269,7 +269,7 @@ Coverage、Correctness、Consistency、Evidence Valid 必须独立判断。
 8. 用户执行正式矩阵并提供原始 HTTP/SQL/CLI 日志、ZIP 和独立清理结果。
 9. AI 独立复核四维、编写 RPT-12 并同步进度。
 
-在方案和独立预期正式确认之前，不开始代码实现或真实实验。
+方案及独立预期已于 2026-12-14 确认。当前进入独立 HTTP 入口及无数据库准备工具实现；只有无数据库准备通过后，才进入单环境 MySQL 预演。
 
 ## 13. 明确限制
 
