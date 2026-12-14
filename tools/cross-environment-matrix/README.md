@@ -2,9 +2,9 @@
 
 [方案](../../docs/experiments/EXP-13-cross-environment.md) / [独立预期](../../docs/experiments/EXP-13-cross-environment-expectations.md)
 
-当前：候选实现已提交，尚无真实编译/运行证据；B41/B42未验收。manifest.json 为待审查冻结清单：652有序动作（G01 45启动/180正向HTTP/225业务SQL/225 CLI，G02 2启动/30正向HTTP/3拒绝/36业务SQL/36 CLI，NEG01另计）。动作含进程、状态控制，不等于业务检查点。
+当前：无数据库Prepare已通过独立审查，[审查与冻结记录](prepare-review.md)。尚无真实MySQL业务运行证据；B41/B42未验收。manifest.json 为正式冻结清单：652有序动作（G01 45启动/180正向HTTP/225业务SQL/225 CLI，G02 2启动/30正向HTTP/3拒绝/36业务SQL/36 CLI，NEG01另计）。动作含进程、状态控制，不等于业务检查点。
 
-## 第一阶段：无数据库准备
+## 第一阶段：无数据库准备（已完成，历史入口）
 
 在固定VMware Ubuntu、干净main工作树：
 ```bash
@@ -13,6 +13,16 @@ git rev-parse HEAD
 python3 tools/cross-environment-matrix/run.py prepare
 ```
 prepare仅执行8项模型自测、7项验证器自测、Maven编译/历史及新guard回归、依赖/版本及输入哈希检查，不启动MySQL。提交完整输出、prepare ZIP、cleanup JSON。AI审查实际HEAD、manifest SHA及依赖/测试后，才共同确认冻结并开始预演。
+
+## 第二阶段：真实环境预演（当前执行）
+
+```bash
+git pull --ff-only origin main
+git rev-parse HEAD
+python3 tools/cross-environment-matrix/run.py pilot --sha256 682fec689d7f5d2533df1fcfaa8638310ba64fe49b3f3921bcdf38644f54ae89
+```
+
+回传完整终端、pilot ZIP、cleanup JSON及.verify.json（若存在）。不提前运行matrix。
 
 ## 后续入口（当前不要求执行）
 
