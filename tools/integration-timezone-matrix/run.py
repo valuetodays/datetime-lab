@@ -248,6 +248,7 @@ class Experiment:
         with self.timing.stage("selftest"):
             self.command([sys.executable,"-B",str(HERE/"test_model.py")],timeout=120)
             self.command([sys.executable,"-B",str(HERE/"test_runtime.py")],timeout=120)
+            self.command([sys.executable,"-B",str(HERE/"test_verify.py")],timeout=120)
         with self.timing.stage("build"):
             mvn=["mvn","-B","-ntp","-f","order-lab/pom.xml"]
             self.command(mvn+["clean","test"],timeout=900)

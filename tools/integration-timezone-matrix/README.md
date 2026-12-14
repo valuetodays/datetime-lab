@@ -24,3 +24,11 @@
 - 目前仅编排候选，尚未执行 Python 自测或 Maven/Docker；prepare 尚未纳入全部自测及历史索引/最终验收工具，不向用户交付命令。execute/setup/cleanup 已编写但没有接入可执行正式路径。禁止手动解锁。下一阶段需完成 verifier、FI 和候选 hash/审查记录校验，接入全流程后再实际 prepare。
 - Reader 以环境单批 TSV 驱动，完成键来自真实 JVM 日志，不预填 expected；HTTP/CLI 保留客户端原始内容，Reader/Writer 保留 JVM raw log。当前在线 HTTP/CLI 值检查只用于早期异常发现，不替代离线四维复验。失败保留原始记录，禁止自动删除未知资源。
 - 尚需接入每存储 Reader 阶段计时（现按环境/写入组/Reader批次）、归档长任务心跳和完整外部复验、FI、报告端到端耗时；本轮执行器不宣称 D08 全部实现。
+
+## 第四阶段：原始证据复验候选
+
+verify.py 接受外部可信完整 manifest 字节、历史索引字节、被测 HEAD、原始 ZIP SHA；拒绝仅以 ZIP 内预期为可信源。支持原始 HTTP 客户端/服务端、CLI、JVM base64、SQL/MAP/BIND/EXEC/READ、实际连接状态、进程、事务、成员、COUNT、报表分区、同存储和跨存储实际值比较；四维诊断独立，缺覆盖不提升完整正确性/一致性为 PASS。原始归档检查拒绝重复/非法路径，当前内存读取上限 1 GiB 解压大小，Pilot 后核查是否需流式实现。机器结果仅 REPLAY_CANDIDATE_PASS，不签发正式验收。
+
+fault_suite.py 实现十类原始归档副本变异；FI04/05 同时改变客户端、编排事件及服务端响应原文以保留证据关联；领域/JDBC 与 HTTP 值矛盾归 Correctness。FI06/07 改 Reader 原始 MEMBER/COUNT，SQL READ 独立观察仍保留。FI01/02 故意制造客户端覆盖及关联缺陷；FI03 改实际 JVM ENV；FI08 改实际 STATE；FI09 改历史引用；FI10 不重封。每类输出独立 ZIP、SHA、命中数、实际四维与具体诊断；原档不变。test_verify.py 新增9项自测，仅候选，未运行；其中为局部构造数据，不冒充真实成功归档。完整十类预期仍须真实 Pilot 复验。
+
+待接入：run.json 的 manifestSha256、manifest.json、historical-evidence.json 的外部可信审查输入（历史索引 schema：reports 数组，每条 reportId/testedHead 等），可信历史索引内容及 Git/归档引用审查；在线完整复验、清理、离线复验、FI、报告与审查授权。仍禁止解锁 pilot/matrix。当前 verifier 尚需固定 VM 验证实际 MAP/READ/事务等协议及细化原始证据和历史连续性检查；不能将代码存在等同 D07/D08 全部满足。
