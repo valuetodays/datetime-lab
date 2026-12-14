@@ -38,7 +38,9 @@ def hash_file(path):
 
 def port_free(port):
     with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         sock.bind(("127.0.0.1",port))
+        sock.listen(1)
 
 class Experiment:
     def __init__(self,mode):
@@ -97,8 +99,11 @@ class Experiment:
         n=json.loads(self.command(["docker","network","inspect",NETWORK]).stdout)[0]
         for x in (c["Config"],v,n):
             need((x.get("Labels") or {}).get("com.docker.compose.project")==NAME,"resource ownership label")
+        need(c["State"]["Running"],"owned MySQL container not running")
         return {"containerId":c["Id"],"imageId":c["Image"],"volumeName":v["Name"],
-                "volumeCreatedAt":v.get("CreatedAt"),"networkId":n["Id"]}
+                "volumeCreatedAt":v.get("CreatedAt"),"networkId":n["Id"],
+                "containerStartedAt":c["State"]["StartedAt"],"containerPid":c["State"]["Pid"],
+                "containerRestartCount":c["RestartCount"]}
 
     def tracked(self):
         paths=self.command(["git","ls-files","order-lab","tools/cross-environment-matrix",
@@ -302,8 +307,11 @@ class Experiment:
 
     def cleanup(self):
         need(not self.live,"live JVMs remain")
-        need(self.resources()==self.owned,"resource ownership changed; cleanup refused")
+        actual=self.resources()
+        write(self.out/"owned-before-cleanup.json",actual)
+        need(actual==self.owned,"resource ownership/lifecycle changed; cleanup refused")
         self.sql("SET GLOBAL time_zone='SYSTEM';")
+        need(self.sql("SELECT @@global.time_zone,@@server_uuid;").stdout.strip().split("\t")==["SYSTEM",self.uuid],"Global restore or server identity")
         self.command(COMPOSE+["down","-v"],timeout=180)
         need(self.absent(),"owned resource cleanup incomplete")
         return {"status":"OK","owned":self.owned}

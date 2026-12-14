@@ -123,7 +123,7 @@ def verify(files,provisional=False):
         check(E,"Ran 8 tests" in commands and "Ran 7 tests" in commands,"Python selftest evidence")
         if not provisional:
             check(E,load("evidence-hashes.json")=={n:sha(v) for n,v in files.items() if n!="evidence-hashes.json"},"file hash/set mismatch")
-            check(E,load("cleanup.json")=={"status":"OK","owned":load("owned.json")},"cleanup ownership")
+            check(E,load("cleanup.json")=={"status":"OK","owned":load("owned.json")} and load("owned-before-cleanup.json")==load("owned.json"),"cleanup ownership and container continuity")
             check(E,load("result.json").get("status")=="RUNTIME_PASS","runtime status")
     except Exception as ex:
         errors[E].append("metadata: "+repr(ex))
@@ -354,8 +354,8 @@ def verify(files,provisional=False):
     check(E,len(set(cli_ids))==len(cli_ids) and not set(cli_ids)&set(roles.values()),"CLI/native reader physical identities")
     check(I,all(len(groups[k])==n and len(set(groups[k]))==1 for k,n in expected_groups.items()),"normalized HTTP phase consistency")
     check(I,all(len(physical_groups[k])==n and len(set(physical_groups[k]))==1 for k,n in expected_physical.items()),"physical per-storage/session/phase consistency")
-    counts=dict(actions=len(raw),processes=len(starts),http=sum(p["op"]=="http" for p in planned),cli=sum(p["op"]=="cli" for p in planned),
-                businessSql=sum(len(business_sql(p)) for p in planned if p["op"]=="http"),control=sum(p["op"]=="control" for p in planned))
+    counts=dict(actions=len(raw),processes=sum(r["op"]=="start" for r in raw),http=sum(r["op"]=="http" for r in raw),cli=sum(r["op"]=="cli" for r in raw),
+                businessSql=sum(len(rec(p["key"],"SQL")) for p in planned if p["op"]=="http"),control=sum(r["op"]=="control" for r in raw))
     return report(errors,counts)
 
 def report(errors,counts):
@@ -488,14 +488,23 @@ def main():
         head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip()
         status=subprocess.check_output(["git","status","--porcelain"],cwd=root,text=True)
         inputs=json.loads(files["inputs-before.json"])
-        current={p:sha((root/p).read_bytes()) for p in inputs if (root/p).is_file()}
+        tracked=subprocess.check_output(["git","ls-files","order-lab","tools/cross-environment-matrix",
+            "mysql-lab/environments/m01","mysql-lab/environment-baseline.json",
+            "docs/experiments/EXP-13-cross-environment.md",
+            "docs/experiments/EXP-13-cross-environment-expectations.md"],cwd=root,text=True).splitlines()
+        current={p:sha((root/p).read_bytes()) for p in tracked}
         if head!=run["head"] or status.strip() or current!=inputs:
             result["errors"][E].append("offline replay requires same clean tested HEAD and input hashes")
             result["dimensions"][E]="FAIL"
     except Exception as ex:
         result["errors"][E].append("offline HEAD: "+repr(ex));result["dimensions"][E]="FAIL"
     result["archiveSha256"]=sha(raw)
-    result["mutations"]=mutations(files) if all(v=="PASS" for v in result["dimensions"].values()) else {}
+    result["mutations"]={}
+    if all(v=="PASS" for v in result["dimensions"].values()):
+        try:
+            result["mutations"]=mutations(files)
+        except Exception as ex:
+            result["mutationError"]=repr(ex)
     result["status"]="VERIFY_PASS" if all(v=="PASS" for v in result["dimensions"].values()) and len(result["mutations"])==6 and all(v["pass"] for v in result["mutations"].values()) else "VERIFY_FAIL"
     path=a.archive.with_suffix(".verify.json");path.write_bytes(json_bytes(result))
     print(json.dumps(result,ensure_ascii=False,indent=2))
