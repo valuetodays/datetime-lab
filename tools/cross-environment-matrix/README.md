@@ -2,10 +2,22 @@
 
 [方案](../../docs/experiments/EXP-13-cross-environment.md) / [独立预期](../../docs/experiments/EXP-13-cross-environment-expectations.md)
 
-当前：实施中的独立预期与有序动作清单。manifest.json 为候选冻结清单，包含15跨环境路径、G02五阶段、NEG01；首次真实运行前审阅并固定SHA-256。G01 45启动、180正向HTTP、225业务SQL、225 CLI；G02 2启动、30正向HTTP、3拒绝、36业务SQL、36 CLI；NEG01另计。动作含控制/生命周期，不等于业务检查点。pilot仅X02、完整G02、NEG01。
+当前：候选实现已提交，尚无真实编译/运行证据；B41/B42未验收。manifest.json 为待审查冻结清单：652有序动作（G01 45启动/180正向HTTP/225业务SQL/225 CLI，G02 2启动/30正向HTTP/3拒绝/36业务SQL/36 CLI，NEG01另计）。动作含进程、状态控制，不等于业务检查点。
 
-仅独立模型自测（不需要Java/MySQL）：
+## 第一阶段：无数据库准备
+
+在固定VMware Ubuntu、干净main工作树：
 ```bash
-python3 tools/cross-environment-matrix/test_model.py
+git pull --ff-only origin main
+git rev-parse HEAD
+python3 tools/cross-environment-matrix/run.py prepare
 ```
-目前不要求用户运行；编排器、离线证据验证与归档注入完成后再进入预演。旧实验原样保留。
+prepare仅执行8项模型自测、7项验证器自测、Maven编译/历史及新guard回归、依赖/版本及输入哈希检查，不启动MySQL。提交完整输出、prepare ZIP、cleanup JSON。AI审查实际HEAD、manifest SHA及依赖/测试后，才共同确认冻结并开始预演。
+
+## 后续入口（当前不要求执行）
+
+- pilot --sha256 <共同预审的manifest SHA>：X02单路径（三存储）+完整G02+NEG01。
+- matrix --sha256 <同一冻结manifest SHA>：15路径+G02+NEG01。
+- python3 tools/cross-environment-matrix/verify.py <ZIP> --sha256 <ZIP SHA>：同一被测HEAD干净工作树离线四维复验与6个实际归档副本故障注入。
+
+运行入口只使用本地独占m01，拒绝外部Docker、残留资源和未审阅manifest。原始日志/HTTP/CLI/控制/进程/哈希保存在local-reports/EXP-13。语义预复验通过才清理本次资源，再自动封存及执行正式离线复验。失败保留原始证据和必要资源，禁止手工删除其他资源。任何工具PASS均不是正式验收。
