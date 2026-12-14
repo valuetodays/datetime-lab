@@ -30,6 +30,7 @@
 | [EXP-11](experiments/EXP-11-order-time-query-statistics.md) | B36～B38 | order-lab | 已验收 | [RPT-11](reports/RPT-11-order-time-query-statistics.md)：16/16 AC、45组合、29/29注入 |
 | [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 已验收 | [RPT-12](reports/RPT-12-http-time-api.md)：11/11 AC、45组合、5/5注入 |
 | [EXP-13](experiments/EXP-13-cross-environment.md) | B41～B42 | order-lab | 已验收 | [RPT-13](reports/RPT-13-cross-environment.md)：12/12 AC、652动作、6/6注入 |
+| [EXP-14](experiments/EXP-14-integrated-timezone-acceptance.md) | B43～B49 | order-lab | 方案待整体审阅 | [独立预期](experiments/EXP-14-integrated-timezone-acceptance-expectations.md)，D01～09 已确认 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -114,7 +115,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.7 下一阶段：EXP-14 / B43～B49
 
-仅讨论最终综合验收设计，明确既有证据复用、最终15环境矩阵、正反例、跨环境比较及报告生成，不重跑历史，不提前确定最终规范。用户确认新增要求：从EXP-14开始，Python命令说明预计耗时，终端及结构化归档记录UTC开始/结束、单调总耗时、阶段耗时与成功/失败状态；不追溯修改EXP-01～13。重要研究决策逐项确认，正式方案审阅后再实现。
+2026-12-14 用户逐项确认 D01～D09。已编写[正式方案设计稿](experiments/EXP-14-integrated-timezone-acceptance.md)及[独立预期](experiments/EXP-14-integrated-timezone-acceptance-expectations.md)，待用户整体审阅确认后实现。历史证据复用+轻量真实综合实验；15环境×3存储=45组，同批订单贯穿 HTTP、持久化、独立读取、过期及统计；每组6订单，共270；4类真实反例/12覆盖组合、10类归档注入；三层语义比较、四维独立验收；自动化进度、UTC/monotonic_ns 耗时、历史索引及原始归档；逐项综合 B43～49、AC-B01～16、OBJ-01 AC-01～08。保护历史代码和清单，不重跑历史、不提前确定工程规范。未实现、未冻结机器manifest、未执行，无需用户运行命令；B仍42/49，OBJ-01仍未通过。
 
 ## 6. 重要历史代码及报告提交
 
@@ -155,7 +156,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～13、EXP-13 方案/独立预期及实际代码。A01～34、B01～42及EXP-01～13已正式验收；OBJ-01-B仍未整体通过。下一步仅讨论EXP-14（B43～49）最终综合验收方案，用户逐项确认后实施；不重跑历史、不提前制定最终规范。遵循EXP-14起的执行耗时规范。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～13、EXP-13 方案/独立预期及实际代码。A01～34、B01～42及EXP-01～13已正式验收；OBJ-01-B仍未整体通过。EXP-14（B43～49）D01～D09已确认，正式方案与独立预期已写入仓库，待用户整体审阅确认后实现；不重跑历史、不提前制定最终规范。遵循EXP-14起的执行耗时规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
 
