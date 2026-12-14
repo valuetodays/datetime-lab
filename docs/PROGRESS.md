@@ -28,7 +28,7 @@
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
 | [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab | 已验收 | [RPT-10](reports/RPT-10-order-time-persistence.md) |
 | [EXP-11](experiments/EXP-11-order-time-query-statistics.md) | B36～B38 | order-lab | 已验收 | [RPT-11](reports/RPT-11-order-time-query-statistics.md)：16/16 AC、45组合、29/29注入 |
-| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 探索版单环境预演通过；恢复精简契约，待回归预演 | [预演审查](../tools/http-time-api-matrix/pilot-review.md) |
+| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 精简契约回归预演通过；完整矩阵待执行 | [精简预演审查](../tools/http-time-api-matrix/pilot-review-02.md) |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -105,7 +105,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 本次恢复确认的 [EXP-12 方案](experiments/EXP-12-http-time-api.md) 及 [独立预期](experiments/EXP-12-http-time-api-expectations.md)：OffsetDateTime 请求 DTO，Instant 领域/响应，LocalDate，ZoneId；三种存储不增加原始字符串列；五种 JVM×三种 Global×三存储=45 案例，135 正向请求，另2反例。原时间样本不变。四种等价格式保留在单元测试。
 
-下一步在固定 VMware Ubuntu 拉取新版本执行 python3 tools/http-time-api-matrix/pilot_run.py pilot；先验证3案例/9正向/2反例，之后才进入完整矩阵和四维离线核验。新版尚未编译或运行；B39/B40 未验收，B仍38/49。B41～49留后续。
+精简版在 81a082f765c4bc64e99680cf5c1bea84a06403aa 真实回归预演 PILOT_PASS：3订单、9正向HTTP、2反例、6支付后CLI、12 SQL、33 BIND、54 READ、9 COMMIT/1 ROLLBACK、22 Java/11 Python；归档与14文件哈希重算一致，cleanup OK。详见 [精简预演审查](../tools/http-time-api-matrix/pilot-review-02.md)。已提交 matrix_run.py 与 verify.py，复用原 m01，15独立JVM、45订单、135正向HTTP+2反例、90支付后CLI；离线四维复核及5项归档变异。Java及冻结manifest不变。下一步用户在固定VMware Ubuntu执行 python3 tools/http-time-api-matrix/matrix_run.py matrix，自动离线复核后提供ZIP、cleanup、verify JSON及完整终端。新增工具尚未在真实环境执行，B39/B40未验收，B仍38/49。B41～49留后续。
 
 ## 6. 重要历史代码及报告提交
 
@@ -146,7 +146,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～11、EXP-12 方案/独立预期及 order-lab 实际代码。A01～34、B01～38及EXP-01～11已正式验收；OBJ-01-B仍未整体通过。EXP-12（B39～40）探索版预演通过；已恢复最后确认的45案例/UTC响应/无原始字符串方案，下一步执行精简回归预演。B41～49留后续，不重跑历史，不提前制定最终规范。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～11、EXP-12 方案/独立预期及 order-lab 实际代码。A01～34、B01～38及EXP-01～11已正式验收；OBJ-01-B仍未整体通过。EXP-12（B39～40）精简版回归预演通过；下一步执行完整45案例矩阵及离线四维复核，依据实际证据验收。B41～49留后续，不重跑历史，不提前制定最终规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
 
