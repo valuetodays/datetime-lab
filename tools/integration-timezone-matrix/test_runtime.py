@@ -39,7 +39,9 @@ class RuntimeContractTest(unittest.TestCase):
             self.assertEqual([x["status"] for x in result["stages"]],["SUCCESS","FAIL"])
             self.assertTrue(all(x["durationNs"]>=0 and x["finishedAtUtc"] for x in result["stages"]))
             self.assertTrue(result["finishedAtUtc"])
-    def test_runtime_locked(self):
-        self.assertFalse(RUNTIME_ENABLED)
+    def test_runtime_requires_review(self):
+        self.assertTrue(RUNTIME_ENABLED)
+        from gate import check_review
+        with self.assertRaises(ValueError):check_review(b"{}","pilot","a","b","c","d")
 
 if __name__=="__main__":unittest.main()

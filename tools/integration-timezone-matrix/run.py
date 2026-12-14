@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-14 candidate orchestrator. Runtime deliberately locked until verifier/review integration."""
+"""EXP-14 orchestrator. Prepare is DB-free; real execution requires external stage review."""
 from __future__ import annotations
 import argparse
 import base64
@@ -14,6 +14,8 @@ import subprocess
 import sys
 import time
 import traceback
+import threading
+from contextlib import contextmanager
 from urllib.request import Request, build_opener, ProxyHandler
 from urllib.error import HTTPError
 import zipfile
@@ -37,7 +39,7 @@ READER_MAIN="io.github.valuetodays.datetime.orderintegration.Exp14ReaderMain"
 NEG_MAIN="io.github.valuetodays.datetime.ordercross.Exp14NegativeWriter"
 HTTP_PORT=19012
 HEARTBEAT=5
-RUNTIME_ENABLED=False  # Must remain locked until independent verifier, fault suite and review gate exist.
+RUNTIME_ENABLED=True  # No runtime without externally reviewed stage authorization.
 ALLOWED_DOCS={
     "docs/PROGRESS.md","docs/experiments/README.md","order-lab/README.md",
 }
@@ -250,6 +252,7 @@ class Experiment:
             self.command([sys.executable,"-B",str(HERE/"test_runtime.py")],timeout=120)
             self.command([sys.executable,"-B",str(HERE/"test_verify.py")],timeout=120)
             self.command([sys.executable,"-B",str(HERE/"test_history.py")],timeout=120)
+            self.command([sys.executable,"-B",str(HERE/"test_integration.py")],timeout=120)
         with self.timing.stage("historical-reference-review"):
             from history import INDEX, audit
             raw=INDEX.read_bytes()
@@ -369,6 +372,7 @@ class Experiment:
         p,r,path=self.live[name]
         start=time.monotonic()
         done=[]
+        durations={}
         offset=0
         pending=b""
         while True:
@@ -384,18 +388,30 @@ class Experiment:
                 lines=(pending+raw).split(b"\n")
                 pending=lines.pop()
                 for line in lines:
+                    if line.startswith(b"EXP12\tEXP14_ACTION_TIMING\t"):
+                        parts=line.split(b"\t")
+                        need(len(parts)==8,"Reader ACTION_TIMING shape")
+                        key,storage,started,finished,ns,status=[base64.b64decode(p,validate=True).decode("utf-8") for p in parts[2:]]
+                        need(key not in durations and storage in S and int(ns)>=0,"Reader action timing")
+                        timing=dict(key=key,storage=storage,startedAtUtc=started,finishedAtUtc=finished,durationNs=int(ns),status=status,process=name)
+                        durations[key]=timing
+                        append(self.out/"reader-timing.jsonl",timing)
                     prefix=b"EXP12\tEXP14_ACTION_DONE\t"
                     if line.startswith(prefix):
                         parts=line.split(b"\t")
                         need(len(parts)==3,"Reader ACTION_DONE shape")
                         key=base64.b64decode(parts[2],validate=True).decode("utf-8")
                         need(len(done)<len(reader_keys) and key==reader_keys[len(done)],"Reader actual completion order")
+                        need(key in durations and durations[key]["status"]=="SUCCESS","Reader action completion missing timing")
                         done.append(key)
                         append(self.out/"reader-completed.jsonl",dict(key=key,process=name,observedAtUtc=utc()))
             if p.poll() is not None:
                 self.exited(name,(0,))
                 if reader_keys is not None:
-                    need(done==reader_keys,"Reader completion coverage")
+                    need(done==reader_keys and set(durations)==set(reader_keys),"Reader completion coverage")
+                    for storage in S:
+                        group=[d for d in durations.values() if d["storage"]==storage]
+                        append(self.out/"reader-storage-timing.jsonl",dict(process=name,storage=storage,actions=len(group),durationNs=sum(d["durationNs"] for d in group),clock="JVM System.nanoTime; sum of action durations; excludes bootstrap"))
                 return
             need(time.monotonic()-start<timeout,"JVM timeout "+name)
             suffix=f" {len(done)}/{len(reader_keys)} actions" if reader_keys is not None else ""
@@ -422,15 +438,15 @@ class Experiment:
                     raw=ex
                 with raw:
                     r.update(status=raw.status,responseHeaders=list(raw.headers.items()),responseBody=raw.read().decode("utf-8"))
-                need((r["status"],json.loads(r["responseBody"]))==http_expected(self.run_id,e),"HTTP result "+e["key"])
                 append(self.out/"http.jsonl",r)
+                need((r["status"],json.loads(r["responseBody"]))==http_expected(self.run_id,e),"HTTP result "+e["key"])
             elif e["op"]=="cli":
                 q=cli_query(self.run_id,e)
                 r.update(query=q)
                 p=self.sql(q)
                 r.update(stdout=p.stdout,stderr=p.stderr,exitCode=p.returncode)
-                check_cli(p.stdout,self.run_id,e,self.uuid,env["globalZone"])
                 append(self.out/"cli.jsonl",r)
+                check_cli(p.stdout,self.run_id,e,self.uuid,env["globalZone"])
             elif e["op"]=="negative-writer":
                 name=self.java(env,"NEGATIVE_WRITER",NEG_MAIN,[physical_id(self.run_id,e["group"],e["order"]),e["key"]])
                 r.update(process=name)
@@ -514,7 +530,7 @@ class Experiment:
         archive_start=time.monotonic_ns()
         archive_utc=utc()
         try:
-            with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+            with heartbeat("archive"), zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
                 for p in sorted(self.out.rglob("*")):
                     if p.is_file():
                         z.write(p,str(p.relative_to(self.out)))
@@ -525,7 +541,7 @@ class Experiment:
                         finishedAtUtc=utc(),durationNs=time.monotonic_ns()-self.timing.start,archiveSha256=None,formalAcceptance=False))
             raise
         elapsed=time.monotonic_ns()-self.timing.start
-        execution=dict(status=status,startedAtUtc=core["startedAtUtc"],finishedAtUtc=utc(),durationNs=elapsed,
+        execution=dict(status=status,mode=self.mode,head=self.head,startedAtUtc=core["startedAtUtc"],finishedAtUtc=utc(),durationNs=elapsed,
                        durationSeconds=elapsed/1e9,archive=archive.name,archiveSha256=digest,
                        stages=[*core["stages"],dict(name="archive",startedAtUtc=archive_utc,finishedAtUtc=utc(),
                                     durationNs=time.monotonic_ns()-archive_start,status="SUCCESS")],
@@ -535,17 +551,141 @@ class Experiment:
               "\nElapsed:",f"{elapsed/1e9:.3f}s",flush=True)
         return archive,digest
 
+@contextmanager
+def heartbeat(label):
+    start=time.monotonic()
+    stop=threading.Event()
+    def tick():
+        while not stop.wait(HEARTBEAT):
+            print(f"[{utc()}] RUNNING {label} elapsed={time.monotonic()-start:.1f}s",flush=True)
+    t=threading.Thread(target=tick,daemon=True)
+    t.start()
+    try:yield
+    finally:
+        stop.set()
+        t.join()
+
+def sidecar(path,suffix):
+    return path.with_name(path.stem+suffix)
+
+def external_stage(execution,path,name,fn):
+    start=time.monotonic_ns()
+    record=dict(name=name,startedAtUtc=utc(),finishedAtUtc=None,durationNs=None,status="RUNNING")
+    execution["stages"].append(record)
+    atomic(path,execution)
+    try:
+        print("START",name,flush=True)
+        with heartbeat(name): result=fn()
+        record["status"]="SUCCESS"
+        return result
+    except BaseException as ex:
+        record.update(status="FAIL",error=repr(ex))
+        raise
+    finally:
+        record.update(finishedAtUtc=utc(),durationNs=time.monotonic_ns()-start)
+        record["durationSeconds"]=record["durationNs"]/1e9
+        atomic(path,execution)
+        print(record["status"],name,f"{record['durationSeconds']:.3f}s",flush=True)
+
+def write_companion(path,value):
+    with path.open("xb") as f:f.write(canonical(value))
+    return dict(file=path.name,sha256=hash_file(path))
+
+def postprocess(x,archive,digest,m,h,prepare_sha):
+    from verify import verify,read_archive
+    from fault_suite import suite
+    from report import make_report
+    ep=sidecar(archive,"-execution.json")
+    execution=json.loads(ep.read_text())
+    execution.update(status="POSTPROCESS_RUNNING",manifestSha256=sha(m),historySha256=sha(h),
+                     prepareSha256=prepare_sha,companions={})
+    replay={};fi={};status="FAIL"
+    try:
+        replay=external_stage(execution,ep,"offline-verification",lambda:verify(read_archive(archive,digest),m,h,x.head))
+        execution["offlineVerification"]=replay["status"]
+        execution["companions"]["verify"]=write_companion(sidecar(archive,".verify.json"),replay)
+        if replay["status"]=="REPLAY_CANDIDATE_PASS":
+            fi=external_stage(execution,ep,"fault-injection",lambda:suite(archive,digest,m,h,x.head,sidecar(archive,"-faults")))
+            execution["faultInjection"]=fi["status"]
+            execution["companions"]["faultSuite"]=write_companion(sidecar(archive,"-fault-suite.json"),fi)
+        def reports():
+            result,evidence,md=make_report(x.mode,json.loads(m),json.loads(h),replay,fi,
+                         json.loads((x.out/"cleanup.json").read_text()),x.head,digest,
+                         json.loads((x.out/"timing.json").read_text()),x.run_id)
+            execution["companions"]["result"]=write_companion(sidecar(archive,"-result.json"),result)
+            execution["companions"]["objectiveEvidence"]=write_companion(sidecar(archive,"-objective-evidence.json"),evidence)
+            p=sidecar(archive,"-report.md")
+            with p.open("x",encoding="utf-8") as f:f.write(md)
+            execution["companions"]["report"]=dict(file=p.name,sha256=hash_file(p))
+            return result["status"]
+        status=external_stage(execution,ep,"report-generation",reports)
+        execution["reportGeneration"]="SUCCESS"
+    except BaseException:
+        execution["error"]=x.redact(traceback.format_exc())
+        print(execution["error"],flush=True)
+    finally:
+        elapsed=time.monotonic_ns()-x.timing.start
+        execution.update(status=status,finishedAtUtc=utc(),durationNs=elapsed,durationSeconds=elapsed/1e9,
+                         formalAcceptance=False)
+        atomic(ep,execution)
+        print(status,"\nExecution:",ep,"\nSHA-256:",hash_file(ep),"\nEnd-to-end:",f"{elapsed/1e9:.3f}s",flush=True)
+    return status
+
+def standalone(a):
+    from gate import checked_bytes
+    from verify import verify,read_archive
+    from fault_suite import suite
+    from report import make_report
+    need(a.archive and a.archive_sha256 and a.manifest and a.sha256 and a.history and a.history_sha256
+         and a.head and a.output,"standalone inputs required")
+    a.output.mkdir(parents=True,exist_ok=False)
+    t=Timing(a.output,a.mode)
+    status="FAIL"
+    try:
+        with t.stage("input-check"):
+            m=checked_bytes(a.manifest,a.sha256)
+            h=checked_bytes(a.history,a.history_sha256)
+            with heartbeat("archive-read"):files=read_archive(a.archive,a.archive_sha256)
+        with t.stage("offline-verification"),heartbeat("offline-verification"):
+            result=verify(files,m,h,a.head)
+            atomic(a.output/"verify.json",result)
+        if a.mode=="verify":
+            status=result["status"]
+        else:
+            fi={}
+            if result["status"]=="REPLAY_CANDIDATE_PASS":
+                with t.stage("fault-injection"),heartbeat("fault-injection"):
+                    fi=suite(a.archive,a.archive_sha256,m,h,a.head,a.output/"faults")
+            with t.stage("report-generation"):
+                run=json.loads(files["run.json"])
+                out,evidence,md=make_report(run["mode"],json.loads(m),json.loads(h),result,fi,
+                               json.loads(files["cleanup.json"]),a.head,a.archive_sha256,
+                               json.loads(files["timing.json"]),run["runId"])
+                atomic(a.output/"result.json",out)
+                atomic(a.output/"objective-evidence.json",evidence)
+                (a.output/"report.md").write_text(md,encoding="utf-8")
+                status=out["status"]
+    except BaseException:
+        t.message(traceback.format_exc())
+    finally:
+        t.finish_core(status)
+    return 0 if status.endswith("CANDIDATE_PASS") else 1
+
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("mode",choices=("prepare","pilot","matrix"))
-    p.add_argument("--manifest",type=Path)
-    p.add_argument("--sha256")
+    p.add_argument("mode",choices=("prepare","pilot","matrix","verify","report"))
+    for name in ("manifest","history","review","prepare-archive","pilot-execution","archive","output"):
+        p.add_argument("--"+name,type=Path)
+    for name in ("sha256","history-sha256","review-sha256","prepare-sha256","pilot-execution-sha256","archive-sha256","head"):
+        p.add_argument("--"+name)
     a=p.parse_args()
+    if a.mode in ("verify","report"):return standalone(a)
     if a.mode!="prepare":
-        if not RUNTIME_ENABLED:
-            p.error("pilot/matrix disabled: independent verifier and reviewed freeze gate not implemented")
-        if not a.manifest or not a.sha256:
-            p.error("reviewed manifest and SHA required")
+        if not RUNTIME_ENABLED:p.error("real runtime disabled")
+        if not all((a.manifest,a.sha256,a.history,a.history_sha256,a.review,a.review_sha256,a.prepare_archive,a.prepare_sha256)):
+            p.error("external manifest/history/prepare/review and their hashes required")
+        if a.mode=="matrix" and not (a.pilot_execution and a.pilot_execution_sha256):
+            p.error("reviewed Pilot execution and hash required")
     x=Experiment(a.mode)
     status="PREPARE_FAIL" if a.mode=="prepare" else "RUNTIME_FAIL"
     error=None
@@ -555,17 +695,37 @@ def main():
         if a.mode=="prepare":
             status="PREPARE_CANDIDATE"
         else:
-            x.manifest,x.manifest_hash=load_candidate(a.manifest,a.mode)
-            need(x.manifest_hash==a.sha256.lower(),"reviewed manifest hash mismatch")
-            # A manifest hash alone is not approval. Runtime stays locked in this stage.
-            raise RuntimeError("runtime integration gate not yet implemented")
+            from gate import authorize
+            from verify import verify
+            with x.timing.stage("external-review"):
+                m,h,review_raw,review=authorize(a,x.head)
+                x.manifest=json.loads(m);x.manifest_hash=sha(m)
+                (x.out/"manifest.json").write_bytes(m)
+                (x.out/"historical-evidence.json").write_bytes(h)
+                (x.out/"inputs"/"external-review.json").write_bytes(review_raw)
+                run=json.loads((x.out/"run.json").read_text())
+                run.update(manifestSha256=sha(m),historySha256=sha(h),reviewSha256=sha(review_raw),
+                           prepareSha256=a.prepare_sha256)
+                atomic(x.out/"run.json",run)
+            with x.timing.stage("mysql-startup"):x.setup()
+            with x.timing.stage("business-matrix"):x.execute()
+            x.check_inputs()
+            with x.timing.stage("runtime-verification"),heartbeat("runtime-verification"):
+                files={str(f.relative_to(x.out)):f.read_bytes() for f in x.out.rglob("*") if f.is_file()}
+                preliminary=verify(files,m,h,x.head,provisional=True)
+                atomic(x.out/"runtime-verification.json",preliminary)
+                need(preliminary["status"]=="REPLAY_CANDIDATE_PASS","runtime verification failed")
+            with x.timing.stage("cleanup"):cleanup=x.cleanup()
+            status="RUNTIME_COMPLETE"
     except BaseException:
         error=x.redact(traceback.format_exc())
         x.timing.message(error)
-        if x.started:
+        if x.started and cleanup.get("status")!="OK":
             cleanup=dict(status="PRESERVED_FAILURE",owned=x.owned,reason="inspect before cleanup")
-    x.archive(status,error,cleanup)
-    return 0 if status=="PREPARE_CANDIDATE" else 1
+    archive,digest=x.archive(status,error,cleanup)
+    if status=="RUNTIME_COMPLETE":
+        status=postprocess(x,archive,digest,m,h,a.prepare_sha256)
+    return 0 if status=="PREPARE_CANDIDATE" or status.endswith("_CANDIDATE_PASS") else 1
 
 if __name__=="__main__":
     raise SystemExit(main())

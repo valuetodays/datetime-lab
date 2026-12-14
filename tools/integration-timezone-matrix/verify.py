@@ -257,7 +257,10 @@ def verify(files, trusted_manifest, trusted_history, expected_head, provisional=
            and run["formalAcceptance"] is False,"HEAD","run.json")
         ck(E,run.get("manifestSha256")==sha(trusted_manifest) and files["manifest.json"]==trusted_manifest,"MANIFEST_HASH","manifest.json")
         ck(E,files["historical-evidence.json"]==trusted_history,"HISTORICAL_REFERENCE","historical-evidence.json")
-        history=json.loads(trusted_history)
+        from history import validate_index
+        history=validate_index(trusted_history)
+        hr=load("historical-review.json")
+        ck(E,hr["head"]==expected_head and hr["indexSha256"]==sha(trusted_history) and hr["status"]=="REFERENCE_AND_SOURCE_CONTINUITY_VERIFIED" and hr["continuity"]["sourceContinuous"] is True and hr["rawEvidenceReverified"] is False,"HISTORICAL_REFERENCE","actual history review")
         ck(E,sorted(r["reportId"] for r in history["reports"])==[f"RPT-{i:02}" for i in range(5,14)],
            "HISTORICAL_REFERENCE","trusted index coverage")
         ck(E,load("inputs-before.json")==load("inputs-after.json") and bool(load("inputs-before.json")),"INPUT_HASH","inputs")
@@ -340,6 +343,15 @@ def verify(files, trusted_manifest, trusted_history, expected_head, provisional=
     try:
         http=rows(files["http.jsonl"]);cli=rows(files["cli.jsonl"]);events=rows(files["events.jsonl"])
         completed=rows(files["reader-completed.jsonl"])
+        reader_timing=rows(files["reader-timing.jsonl"])
+        coverage(ch,[r["key"] for r in reader_timing],[a["key"] for a in planned if a["op"]=="reader"],"READER_TIMING")
+        timing_map={r["key"]:r for r in reader_timing}
+        aggregates=rows(files["reader-storage-timing.jsonl"])
+        expected_agg={(env["id"]+"-READER",s) for env in envs.values() for s in ("ts","dt","us")}
+        ck(E,len(aggregates)==len(expected_agg) and {(x["process"],x["storage"]) for x in aggregates}==expected_agg,"READER_TIMING","storage coverage")
+        for x in aggregates:
+            group=[d for d in reader_timing if d["process"]==x["process"] and d["storage"]==x["storage"]]
+            ck(E,x["actions"]==len(group) and x["durationNs"]==sum(d["durationNs"] for d in group),"READER_TIMING","storage aggregate")
         for label,records,op in (("HTTP",http,"http"),("CLI",cli,"cli"),("READER",completed,"reader")):
             coverage(ch,[r["key"] for r in records],[a["key"] for a in planned if a["op"]==op],label)
         coverage(ch,[r["key"] for r in events],[a["key"] for a in planned if a["op"]!="reader"],"events")
@@ -409,6 +421,11 @@ def verify(files, trusted_manifest, trusted_history, expected_head, provisional=
                 ck(E,one(t,"EXP14_ACTION")[:3]==[a["operation"],a["storage"],scope(rid,a["group"])] and one(t,"EXP14_ACTION")[3]=="|".join(ss),
                    "READER_ACTION_LINK",key)
                 ck(C,one(t,"EXP14_ACTION_DONE")==[],"READER_DONE",key)
+                storage,start_time,end_time,duration,success=one(t,"EXP14_ACTION_TIMING")
+                tm=timing_map[key]
+                ck(E,storage==a["storage"] and int(duration)>=0 and success=="SUCCESS" and start_time.endswith("Z") and end_time.endswith("Z")
+                   and tm==dict(key=key,storage=storage,startedAtUtc=start_time,finishedAtUtc=end_time,durationNs=int(duration),status=success,process=role),
+                   "READER_TIMING",key)
                 ck(K,rec(t,"TX")==[["ROLLBACK",key]],"WRONG_TRANSACTION",key)
                 actual=reader_value(rid,a,t)
                 code="WRONG_BUCKET" if a.get("category")=="bucket" else "WRONG_MEMBER" if "members" in actual and actual["members"]!=a["expected"]["members"] else "WRONG_VALUE"

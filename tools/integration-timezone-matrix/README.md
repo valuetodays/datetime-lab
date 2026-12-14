@@ -36,3 +36,7 @@ fault_suite.py 实现十类原始归档副本变异；FI04/05 同时改变客户
 ## 第五阶段：历史证据索引
 
 已核实九报告、十二正式 ZIP 引用、十被测 HEAD；[审查记录](history-review.md)。historical-evidence.json 是待最终冻结的可信候选索引；history.py 校验 Git blob/提交/报告引用和 EXP-05 57项源码连续性，Prepare 接入，4项新增自测未实际运行。AC-B01 未验收，历史原始ZIP未重验。仍锁定真实运行入口，下一步完整报告/计时/审查授权。
+
+## 第六阶段：完整入口候选
+
+[集成说明](integration-review.md)。五入口已接通，实际运行须外部审核授权；目前仅可进入无DB Prepare，尚无真实测试结果。未签发 Pilot/Matrix 授权。

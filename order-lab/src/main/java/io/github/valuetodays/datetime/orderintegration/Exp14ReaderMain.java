@@ -196,6 +196,9 @@ public final class Exp14ReaderMain {
             var factory=new MybatisSqlSessionFactoryBuilder().build(configuration(Exp13TraceDataSource.wrap(pool)));
             for(var in:actions) {
                 Exp12Evidence.begin(in.key());
+                var startedAt=Instant.now();
+                long startedNs=System.nanoTime();
+                boolean succeeded=false;
                 try(var session=factory.openSession(false)) {
                     // guard on the actual checkout; additionally record Global as an experiment assertion.
                     var state=Evidence.state(session.getConnection());
@@ -203,11 +206,17 @@ public final class Exp14ReaderMain {
                     emit("ACTION",in.op(),in.storage(),in.scope(),String.join("|",state));
                     execute(session,in);
                     session.rollback(true); // explicitly close the read-only transaction
-                    emit("ACTION_DONE");
+                    succeeded=true;
                 } catch(Exception failure) {
+                    succeeded=false;
                     emit("ACTION_ERROR",Evidence.diagnostics(failure));
                     throw failure;
-                } finally { Exp12Evidence.end(); }
+                } finally {
+                    emit("ACTION_TIMING",in.storage(),startedAt.toString(),Instant.now().toString(),
+                            Long.toString(System.nanoTime()-startedNs),succeeded?"SUCCESS":"FAIL");
+                    if(succeeded) emit("ACTION_DONE");
+                    Exp12Evidence.end();
+                }
             }
             emit("END",Integer.toString(actions.size()));
         }
