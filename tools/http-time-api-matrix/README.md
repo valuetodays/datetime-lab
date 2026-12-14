@@ -24,7 +24,7 @@ git rev-parse HEAD
 python3 tools/http-time-api-matrix/matrix_run.py matrix
 ~~~
 
-复用一次新建且独占的 m01 容器。五种 JVM 默认时区×三种 MySQL Global＝15 个顺序启动并停止的独立 Java 进程，每个环境运行三种存储，共45订单、135正向 HTTP、2反例、90次支付后 CLI；另45次不存在检查及3次反例前后检查。每次切换 Global 前先停止上一个 JVM，核对 Global 后启动下一进程。保留每进程日志、生命周期、客户端HTTP、CLI原始输出、命令日志、输入前后哈希、测试XML和归档哈希。成功清理后自动调用 verify.py 进行离线四维验证与5种逻辑归档副本故障注入；原归档不改。MATRIX_PASS 与 VERIFY_PASS 均不是正式验收，需 AI 独立核验。新增工具尚未在真实环境运行。
+复用一次新建且独占的 m01 容器。五种 JVM 默认时区×三种 MySQL Global＝15 个顺序启动并停止的独立 Java 进程，每个环境运行三种存储，共45订单、135正向 HTTP、2反例、90次支付后 CLI；另45次不存在检查及3次反例前后检查。每次切换 Global 前先停止上一个 JVM，核对 Global 后启动下一进程。保留每进程日志、生命周期、客户端HTTP、CLI原始输出、命令日志、输入前后哈希、测试XML和归档哈希。成功清理后自动调用 verify.py 进行离线四维验证与5种逻辑归档副本故障注入；原归档不改。MATRIX_PASS 与 VERIFY_PASS 均不是正式验收，需 AI 独立核验。正式矩阵在4eaae01e3888a2ff466f7e9b8f924764ffb90ae4实际执行并经独立审查通过，详见 [RPT-12](../../docs/reports/RPT-12-http-time-api.md)。复验历史归档使用该被测提交。
 
 离线重放（无需数据库）：python3 tools/http-time-api-matrix/verify.py <ZIP路径> --sha256 <ZIP的SHA-256>。报告写入同目录 .verify.json。
 

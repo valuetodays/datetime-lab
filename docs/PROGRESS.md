@@ -8,7 +8,7 @@
 
 - [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：验证中，整体未通过。
 - [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：已通过，A01～A34 全部完成指定时区矩阵验收；详见 [RPT-05](reports/RPT-05-java-timezone-automation.md)。
-- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：部分通过，B01～B38 已验收（38/49），详见 [RPT-06](reports/RPT-06-mysql-native-time.md)、[RPT-07](reports/RPT-07-mysql-field-types.md)、[RPT-08](reports/RPT-08-jdbc-native-time.md)、[RPT-09](reports/RPT-09-persistence-framework-time.md)、[RPT-10](reports/RPT-10-order-time-persistence.md)、[RPT-11](reports/RPT-11-order-time-query-statistics.md)；B39～B49 待验证。
+- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：部分通过，B01～B40 已验收（40/49），详见 [RPT-06](reports/RPT-06-mysql-native-time.md)、[RPT-07](reports/RPT-07-mysql-field-types.md)、[RPT-08](reports/RPT-08-jdbc-native-time.md)、[RPT-09](reports/RPT-09-persistence-framework-time.md)、[RPT-10](reports/RPT-10-order-time-persistence.md)、[RPT-11](reports/RPT-11-order-time-query-statistics.md)、[RPT-12](reports/RPT-12-http-time-api.md)；B41～B49 待验证。
 - Docker、其他操作系统及语言：后续按目标逐步立项。
 
 核心目标不是强制 JVM 使用 UTC，而是在相同输入、真实时间点及业务规则下，不因环境默认时区改变而得到错误业务结果。
@@ -28,7 +28,7 @@
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
 | [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab | 已验收 | [RPT-10](reports/RPT-10-order-time-persistence.md) |
 | [EXP-11](experiments/EXP-11-order-time-query-statistics.md) | B36～B38 | order-lab | 已验收 | [RPT-11](reports/RPT-11-order-time-query-statistics.md)：16/16 AC、45组合、29/29注入 |
-| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 精简契约回归预演通过；完整矩阵待执行 | [精简预演审查](../tools/http-time-api-matrix/pilot-review-02.md) |
+| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 已验收 | [RPT-12](reports/RPT-12-http-time-api.md)：11/11 AC、45组合、5/5注入 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -97,7 +97,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 用户已确认方案及独立预期。第一阶段1dc1200查询层/独立模型，第二阶段41c2e15完整正向矩阵及方案B，第三阶段fbc370f APP/精度/连接保护/真实反例及Java报表，第四阶段5dcfdeb清单/故障注入/恢复/prepare；4cbeefe、ec9a9e0修复语法和测试层级。无数据库prepare在ec9a9e0通过32 Python/12 Java，独立审查[preparation-review](../tools/order-query-timezone-matrix/preparation-review.md)。预演被测f79f9bd，ZIP 20261213T133708Z-5221bd2e.zip SHA-256 7071799b10b260a922fd3f363bc892926266cad77c74e97046ba5588f1925e25，PILOT_PASS/cleanup OK；独立复核14封存哈希、196受控输入、67,788全行、45,894 A/J及45,894 CLI查询、1,728 B报表、22,959 Java桶、18拒绝及28专项查询。单环境转录520,552,610字节、执行256.39秒、重放25.12秒。详见[pilot-review及冻结](../tools/order-query-timezone-matrix/pilot-review.md)。冻结manifest SHA-256 2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a，5,169,846语义键。正式候选被测d82986e，ZIP 20261213T135508Z-937df9b0.zip，SHA-256 cf065301a84598c29bb2c7101dec88c72143337bb5fcf2e773405e413f86ce56；POSITIVE_PASS、cleanup OK。独立审查41封存哈希、197受控输入、全部15环境实际成员/物理行/COUNT及报表，并补7,042,500条主查询MAP/SQL/EXEC/BIND/RAW_SQL/RAW_BIND全量审查无差异。28项冻结故障全部PASS，72命中，JSON SHA-256 92418d451c8c01ef8b182468015a190b54f94ee27899e235d76f8476f9c45da6，四维全符合预期。最终审查确认原独立预期仍有差集种子、fold保留ID、相邻桶及SINGLE_BUCKET明确证据缺口，新增独立收尾，不改历史代码和清单、不重跑全矩阵。详见[candidate-review](../tools/order-query-timezone-matrix/candidate-review.md)。收尾被测8249a6a，ZIP 20261213T170501Z-cb9903d7.zip SHA-256 35e7360c81ce3dce7460b1f0f05754db5a88b8c3fdfd896a35e514302585909d，CLOSURE_PASS/cleanup OK；11封存哈希、202受控输入、42范围、18fold、9相邻桶、3 TS保护及54绑定核查通过。SINGLE_BUCKET历史离线变异报告SHA-256 c83d24fa70cbfe4b095762f5961bbf1ec62c67f17786371f7cdbe12e48ded034，命中1、四维符合预期、原档不变。合计29/29注入、73处命中。16/16 AC满足，正式签发[RPT-11](reports/RPT-11-order-time-query-statistics.md)，B36～38已验收，OBJ-01-B累计38/49（77.55%），AC-B11指定范围通过。
 
-## 5.5 当前阶段：EXP-12 / B39～B40
+## 5.5 EXP-12 已正式验收 / B39～B40
 
 用户最后确认：当前账户时区决定客户端显示，订单业务时区独立保存；不开发账户系统或浏览器页面、不保存 paid_at_original；仅研究时间数据类型和 Docker/Linux/JVM/Driver 配置。原确认方案提交 3b4e4b14c2a81e3217fc6ecb6c835f81a5241573。
 
@@ -105,7 +105,11 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 本次恢复确认的 [EXP-12 方案](experiments/EXP-12-http-time-api.md) 及 [独立预期](experiments/EXP-12-http-time-api-expectations.md)：OffsetDateTime 请求 DTO，Instant 领域/响应，LocalDate，ZoneId；三种存储不增加原始字符串列；五种 JVM×三种 Global×三存储=45 案例，135 正向请求，另2反例。原时间样本不变。四种等价格式保留在单元测试。
 
-精简版在 81a082f765c4bc64e99680cf5c1bea84a06403aa 真实回归预演 PILOT_PASS：3订单、9正向HTTP、2反例、6支付后CLI、12 SQL、33 BIND、54 READ、9 COMMIT/1 ROLLBACK、22 Java/11 Python；归档与14文件哈希重算一致，cleanup OK。详见 [精简预演审查](../tools/http-time-api-matrix/pilot-review-02.md)。已提交 matrix_run.py 与 verify.py，复用原 m01，15独立JVM、45订单、135正向HTTP+2反例、90支付后CLI；离线四维复核及5项归档变异。Java及冻结manifest不变。下一步用户在固定VMware Ubuntu执行 python3 tools/http-time-api-matrix/matrix_run.py matrix，自动离线复核后提供ZIP、cleanup、verify JSON及完整终端。新增工具尚未在真实环境执行，B39/B40未验收，B仍38/49。B41～49留后续。
+精简版在 81a082f765c4bc64e99680cf5c1bea84a06403aa 真实回归预演 PILOT_PASS：3订单、9正向HTTP、2反例、6支付后CLI、12 SQL、33 BIND、54 READ、9 COMMIT/1 ROLLBACK、22 Java/11 Python；归档与14文件哈希重算一致，cleanup OK。详见 [精简预演审查](../tools/http-time-api-matrix/pilot-review-02.md)。已提交 matrix_run.py 与 verify.py，复用原 m01，15独立JVM、45订单、135正向HTTP+2反例、90支付后CLI；离线四维复核及5项归档变异。Java及冻结manifest不变。正式被测4eaae01e3888a2ff466f7e9b8f924764ffb90ae4，归档matrix-20261214T125728Z-9b7f6c03.zip，SHA-256 1641b931b3a331f8ff39f96917bd5dfc96940c7d4cfc9427a81d5d44f184fd98。MATRIX_PASS/VERIFY_PASS、cleanup OK。AI独立重算32封存哈希、核对67输入前后映射，复核15 JVM、45案例、137 HTTP、138 CLI、180 SQL/MAP、495 BIND、810 READ、136 STATE、135 COMMIT/1 ROLLBACK、22 Java/11 Python、5/5注入报告；71历史Git blob不变。11/11 AC通过，B39/B40正式验收，B累计40/49（81.63%），AC-B12指定范围通过。详见[RPT-12](reports/RPT-12-http-time-api.md)。
+
+## 5.6 下一阶段：EXP-13 / B41～B42
+
+仅共同讨论不同环境交叉写读和多应用共享MySQL实例的Session隔离方案及独立预期；未经用户确认不实施。不重跑历史，不扩大到B43～B49，不提前确定最终生产规范。
 
 ## 6. 重要历史代码及报告提交
 
@@ -146,7 +150,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～11、EXP-12 方案/独立预期及 order-lab 实际代码。A01～34、B01～38及EXP-01～11已正式验收；OBJ-01-B仍未整体通过。EXP-12（B39～40）精简版回归预演通过；下一步执行完整45案例矩阵及离线四维复核，依据实际证据验收。B41～49留后续，不重跑历史，不提前制定最终规范。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～12、EXP-12 方案/独立预期及 order-lab 实际代码。A01～34、B01～40及EXP-01～12已正式验收；OBJ-01-B仍未整体通过。下一步仅讨论EXP-13（B41～42）跨环境交叉写读及多应用Session隔离方案，用户确认后实现。B43～49留后续，不重跑历史，不提前制定最终规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
 

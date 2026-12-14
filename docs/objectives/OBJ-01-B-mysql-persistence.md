@@ -9,7 +9,7 @@
 | 英文名称 | MySQL Persistence Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | [OBJ-01-A](OBJ-01-A-java-application.md) |
-| 当前状态 | 部分通过（B01～B38，38/49；[RPT-06](../reports/RPT-06-mysql-native-time.md)、[RPT-07](../reports/RPT-07-mysql-field-types.md)、[RPT-08](../reports/RPT-08-jdbc-native-time.md)、[RPT-09](../reports/RPT-09-persistence-framework-time.md)、[RPT-10](../reports/RPT-10-order-time-persistence.md)、[RPT-11](../reports/RPT-11-order-time-query-statistics.md)） |
+| 当前状态 | 部分通过（B01～B40，40/49；[RPT-06](../reports/RPT-06-mysql-native-time.md)、[RPT-07](../reports/RPT-07-mysql-field-types.md)、[RPT-08](../reports/RPT-08-jdbc-native-time.md)、[RPT-09](../reports/RPT-09-persistence-framework-time.md)、[RPT-10](../reports/RPT-10-order-time-persistence.md)、[RPT-11](../reports/RPT-11-order-time-query-statistics.md)、[RPT-12](../reports/RPT-12-http-time-api.md)） |
 | 建议实验工程 | mysql-lab、jdbc-lab、spring-boot-lab |
 
 ## 2. 研究背景
@@ -203,7 +203,7 @@ MySQL System Time Zone 作为补充实验变量进行研究。
 
 ### 9.1 MySQL 原生时间机制（已验收）
 
-B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B15 已由 EXP-07 验收，B16～B24 已由 EXP-08 验收，B25～B31 已由 EXP-09 验收，B32～B35 已由 EXP-10 验收，B36～B38 已由 EXP-11 验收，B39～B49 待验证。
+B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B15 已由 EXP-07 验收，B16～B24 已由 EXP-08 验收，B25～B31 已由 EXP-09 验收，B32～B35 已由 EXP-10 验收，B36～B38 已由 EXP-11 验收，B39～B40 已由 EXP-12 验收，B41～B49 待验证。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -250,7 +250,7 @@ B16～B24 在 EXP-08 指定范围通过，详见 [RPT-08](../reports/RPT-08-jdbc
 
 B25～B31 在 EXP-09 指定范围正式通过，18项 AC 全部满足，详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md)。15环境持久化框架矩阵通过，不等于完整业务15组矩阵通过。
 
-B32～B35 在 EXP-10 指定范围正式通过，13项 AC 全部满足，15环境×3存储契约、1551检查点、19类注入通过，见 [RPT-10](../reports/RPT-10-order-time-persistence.md)。B36～38 已由 EXP-11 验收，B39～49及综合验收仍待完成。
+B32～B35 在 EXP-10 指定范围正式通过，13项 AC 全部满足，15环境×3存储契约、1551检查点、19类注入通过，见 [RPT-10](../reports/RPT-10-order-time-persistence.md)。B36～38 已由 EXP-11 验收，B39～40 已由 EXP-12 验收，B41～49及综合验收仍待完成。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -264,7 +264,7 @@ B32～B35 在 EXP-10 指定范围正式通过，13项 AC 全部满足，15环境
 
 ### 9.5 完整业务链路
 
-B32～B38 已验收，EXP-10 覆盖生命周期，EXP-11 覆盖数据库时间范围、日报、月报及年报，详见 [RPT-11](../reports/RPT-11-order-time-query-statistics.md)。B39～42 待验证。
+B32～B38 已验收，EXP-10 覆盖生命周期，EXP-11 覆盖数据库时间范围、日报、月报及年报，详见 [RPT-11](../reports/RPT-11-order-time-query-statistics.md)。B39～40 已由 [RPT-12](../reports/RPT-12-http-time-api.md) 验收，B41～42 待验证。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -456,7 +456,7 @@ MySQL System Time Zone、Docker 容器时区及其他环境变量作为后续扩
 | AC-B09 | 不同环境下的数据存储语义一致 |
 | AC-B10 | 不同环境写入的数据能够相互正确读取 |
 | AC-B11 | 数据库时间范围查询及业务统计结果一致（EXP-11 指定范围通过） |
-| AC-B12 | API 业务响应结果一致 |
+| AC-B12 | API 业务响应结果一致（EXP-12 指定范围通过） |
 | AC-B13 | 15 种基础环境组合下的业务结果均正确且一致 |
 | AC-B14 | 反面实验能够识别错误的时间处理方式 |
 | AC-B15 | 实验能够自动化重复执行 |
