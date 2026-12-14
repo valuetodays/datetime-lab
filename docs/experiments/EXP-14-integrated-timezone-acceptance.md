@@ -1,6 +1,6 @@
 # EXP-14：订单综合业务运行环境时区无关性最终验收
 
-状态：正式方案设计稿，2026-12-14 用户逐项确认 D01～D09；本文及独立预期待用户整体审阅确认，尚未授权实现、尚未执行、尚未验收。
+状态：正式方案设计稿，2026-12-14 用户逐项确认 D01～D09；用户已整体确认本文及独立预期并授权实现；Java 第一阶段候选已新增，尚未执行、尚未验收。
 研究基线：4ead3fa485f21421d8b2206c8902b66b51206b8d。
 关联：[OBJ-01](../objectives/OBJ-01-timezone-independence.md)、[OBJ-01-A](../objectives/OBJ-01-A-java-application.md)、[OBJ-01-B](../objectives/OBJ-01-B-mysql-persistence.md)、[独立预期](EXP-14-integrated-timezone-acceptance-expectations.md)。
 
@@ -131,4 +131,4 @@ OBJ-01-B 49/49 且 AC-B01～16 全部满足才指定范围通过。OBJ-01-A 34/3
 
 ## 10. 当前交接
 
-D01～09 用户已确认；本文及独立预期为正式设计稿，待整体审阅确认后实现。未创建 Java/Python 实现或机器 manifest，未运行实验，不签发 RPT-14。用户当前无需执行命令。
+D01～09、本文及独立预期用户已确认；新增 Java 第一阶段候选，详见 [Java 集成候选](../../order-lab/exp14-java-integration.md)。未编译或运行；Python 工具及机器 manifest 待实现，不签发 RPT-14。用户当前无需执行命令。

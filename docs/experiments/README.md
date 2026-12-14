@@ -15,4 +15,4 @@
 | EXP-11 | [数据库时间查询与业务统计](EXP-11-order-time-query-statistics.md)（[独立预期](EXP-11-order-time-query-statistics-expectations.md)） | OBJ-01-B / B36～B38 | 已验收，详见 [RPT-11](../reports/RPT-11-order-time-query-statistics.md) |
 | EXP-12 | [HTTP API 时间传输与运行环境时区配置](EXP-12-http-time-api.md)（[独立预期](EXP-12-http-time-api-expectations.md)） | OBJ-01-B / B39～B40 | 已验收，详见 [RPT-12](../reports/RPT-12-http-time-api.md) |
 | EXP-13 | [跨运行环境数据写读与多应用 MySQL Session 隔离](EXP-13-cross-environment.md)（[独立预期](EXP-13-cross-environment-expectations.md)） | OBJ-01-B / B41～B42 | 已验收，详见 [RPT-13](../reports/RPT-13-cross-environment.md) |
-| EXP-14 | [订单综合业务运行环境时区无关性最终验收](EXP-14-integrated-timezone-acceptance.md)（[独立预期](EXP-14-integrated-timezone-acceptance-expectations.md)） | OBJ-01-B / B43～B49 | D01～D09 已确认，正式方案待整体审阅，未实现 | 
+| EXP-14 | [订单综合业务运行环境时区无关性最终验收](EXP-14-integrated-timezone-acceptance.md)（[独立预期](EXP-14-integrated-timezone-acceptance-expectations.md)） | OBJ-01-B / B43～B49 | 正式方案已确认，实现中（Java 候选） | 

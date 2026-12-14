@@ -1,6 +1,6 @@
 # EXP-14 独立预期：订单综合业务时区无关性
 
-状态：运行前设计级预期，待用户整体审阅；非实测数据。[正式方案](EXP-14-integrated-timezone-acceptance.md)。实现阶段以独立模型生成精确有序 manifest，prepare 审查冻结，Pilot 审查后进入 Matrix。禁止调用被测 Java/SQL 或使用首次实际输出生成预期。Python datetime/zoneinfo、整数微秒及固定锚点独立交叉核对；不使用 float epoch。设计级计数与实测统计分开。
+状态：运行前设计级预期，用户已整体确认；非实测数据。[正式方案](EXP-14-integrated-timezone-acceptance.md)。实现阶段以独立模型生成精确有序 manifest，prepare 审查冻结，Pilot 审查后进入 Matrix。禁止调用被测 Java/SQL 或使用首次实际输出生成预期。Python datetime/zoneinfo、整数微秒及固定锚点独立交叉核对；不使用 float epoch。设计级计数与实测统计分开。
 
 ## 1. 固定模型及环境
 
