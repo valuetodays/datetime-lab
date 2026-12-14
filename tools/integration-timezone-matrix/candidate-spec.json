@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "experiment": "EXP-14",
+  "status": "CANDIDATE_NOT_FROZEN",
+  "generator": "model.manifest",
+  "matrix": {
+    "environments": 15,
+    "storageGroups": 45,
+    "orders": 270,
+    "http": 1035,
+    "paid": 180,
+    "rejected": 45,
+    "expiry": 810,
+    "ranges": 495,
+    "totals": 1260,
+    "buckets": 15480,
+    "positiveReader": 17280,
+    "negativeReader": 24,
+    "negativeWriter": 1,
+    "cli": 1803,
+    "reader": 17304,
+    "actions": 20143,
+    "negativeCoverage": 12,
+    "faults": 10
+  },
+  "pilot": {
+    "environments": 1,
+    "storageGroups": 3,
+    "orders": 18,
+    "buckets": 1032,
+    "negativeCoverage": 8
+  },
+  "note": "Compact candidate contract, not an expanded manifest or accepted hash. prepare must generate and independently review canonical full bytes."
+}

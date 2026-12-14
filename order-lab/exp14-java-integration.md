@@ -1,6 +1,6 @@
 # EXP-14 Java 集成层（第一阶段候选实现）
 
-状态：D01～D09、正式方案及独立预期经用户确认，新增 Java 层候选；未在固定 VM 编译或运行，非验收。Python 模型、编排、manifest、独立验证和报告仍待实现。历史 Java、XML、DDL、POM 不变。
+状态：D01～D09、正式方案及独立预期经用户确认，新增 Java 层候选；未在固定 VM 编译或运行，非验收。Python 独立模型及候选清单生成器已新增，详见 [工具README](../tools/integration-timezone-matrix/README.md)；编排、冻结、独立验证和报告仍待实现。历史 Java、XML、DDL、POM 不变。
 
 - HTTP：复用 Exp13Main 正常模式及原 EXP-12 业务，启动参数/请求头按历史工具。
 - Reader：独立 MyBatis-Plus Configuration + SqlSessionFactory、Hikari K3、原 Exp13 guard/trace 和 Exp12 MAP；无 Spring Web 启动、无新 HTTP 接口。只读事务逐动作 rollback。实际结果通过 EXP12 base64 事件线（带 case），新增 EXP14_* 事件。全部范围/周期从实际 SQL 独立 SELECT 成员和 COUNT；没有 Python 预计算结果作为实际数据。Reader 完整 cohort SELECT 不按预期 ID 列表或业务区过滤，避免隐藏错行；C02 DATE 独立。
