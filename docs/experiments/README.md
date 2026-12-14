@@ -14,3 +14,4 @@
 | EXP-10 | [订单业务生命周期与时间持久化](EXP-10-order-time-persistence.md)（[独立预期](EXP-10-order-time-persistence-expectations.md)） | OBJ-01-B / B32～B35 | 已验收，详见 [RPT-10](../reports/RPT-10-order-time-persistence.md) |
 | EXP-11 | [数据库时间查询与业务统计](EXP-11-order-time-query-statistics.md)（[独立预期](EXP-11-order-time-query-statistics-expectations.md)） | OBJ-01-B / B36～B38 | 已验收，详见 [RPT-11](../reports/RPT-11-order-time-query-statistics.md) |
 | EXP-12 | [HTTP API 时间传输与运行环境时区配置](EXP-12-http-time-api.md)（[独立预期](EXP-12-http-time-api-expectations.md)） | OBJ-01-B / B39～B40 | 已验收，详见 [RPT-12](../reports/RPT-12-http-time-api.md) |
+| EXP-13 | [跨运行环境数据写读与多应用 MySQL Session 隔离](EXP-13-cross-environment.md)（[独立预期](EXP-13-cross-environment-expectations.md)） | OBJ-01-B / B41～B42 | D01～D07已确认，方案及独立预期待审阅，尚未实施 |
