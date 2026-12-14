@@ -12,7 +12,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-from model import build_manifest, validate_manifest
+from model import validate_manifest
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL_DIR = Path(__file__).resolve().parent
@@ -35,16 +35,32 @@ def load_manifest() -> dict:
     return manifest
 
 
-def selftest() -> int:
+def selftest(log_path: Path | None = None) -> int:
     manifest = load_manifest()
     manifest_bytes = MANIFEST_PATH.read_bytes()
-    print(f"EXP12_MANIFEST cases={len(manifest['cases'])} requests={manifest['httpRequestCount']}")
-    print(f"EXP12_MANIFEST_SHA256 {hashlib.sha256(manifest_bytes).hexdigest()}")
+    summary = (
+        f"EXP12_MANIFEST cases={len(manifest['cases'])} requests={manifest['httpRequestCount']}\n"
+        f"EXP12_MANIFEST_SHA256 {hashlib.sha256(manifest_bytes).hexdigest()}\n"
+    )
+    print(summary, end="")
     command = [
         sys.executable, "-m", "unittest", "discover",
         "-s", "tests", "-t", ".", "-v",
     ]
-    result = subprocess.run(command, cwd=TOOL_DIR, text=True)
+    result = subprocess.run(
+        command, cwd=TOOL_DIR, text=True,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
+    )
+    output = result.stdout or ""
+    print(output, end="" if output.endswith("\n") else "\n")
+    if log_path is not None:
+        with log_path.open("a", encoding="utf-8") as log:
+            log.write(summary)
+            log.write("$ " + " ".join(command) + "\n")
+            log.write(output)
+            if not output.endswith("\n"):
+                log.write("\n")
+            log.write(f"[exit={result.returncode}]\n\n")
     if result.returncode != 0:
         print("EXP12_SELFTEST FAIL")
         return result.returncode
@@ -88,7 +104,7 @@ def prepare() -> int:
         "failures": [],
     }
 
-    if selftest() != 0:
+    if selftest(log_path) != 0:
         report["failures"].append("independent model/self-tests failed")
         report["status"] = "PREPARE_FAIL"
         report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
