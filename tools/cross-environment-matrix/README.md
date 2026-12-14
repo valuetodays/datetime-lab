@@ -2,7 +2,7 @@
 
 [方案](../../docs/experiments/EXP-13-cross-environment.md) / [独立预期](../../docs/experiments/EXP-13-cross-environment-expectations.md)
 
-当前：无数据库Prepare已通过独立审查，[审查与冻结记录](prepare-review.md)。尚无真实MySQL业务运行证据；B41/B42未验收。manifest.json 为正式冻结清单：652有序动作（G01 45启动/180正向HTTP/225业务SQL/225 CLI，G02 2启动/30正向HTTP/3拒绝/36业务SQL/36 CLI，NEG01另计）。动作含进程、状态控制，不等于业务检查点。
+当前：无数据库Prepare已通过独立审查，[审查与冻结记录](prepare-review.md)。[Pilot原始证据审查](pilot-review.md)已通过，完整矩阵待执行；B41/B42未验收。manifest.json 为正式冻结清单：652有序动作（G01 45启动/180正向HTTP/225业务SQL/225 CLI，G02 2启动/30正向HTTP/3拒绝/36业务SQL/36 CLI，NEG01另计）。动作含进程、状态控制，不等于业务检查点。
 
 ## 第一阶段：无数据库准备（已完成，历史入口）
 
@@ -14,7 +14,7 @@ python3 tools/cross-environment-matrix/run.py prepare
 ```
 prepare仅执行8项模型自测、7项验证器自测、Maven编译/历史及新guard回归、依赖/版本及输入哈希检查，不启动MySQL。提交完整输出、prepare ZIP、cleanup JSON。AI审查实际HEAD、manifest SHA及依赖/测试后，才共同确认冻结并开始预演。
 
-## 第二阶段：真实环境预演（当前执行）
+## 第二阶段：真实环境预演（已完成，历史入口）
 
 ```bash
 git pull --ff-only origin main
@@ -22,9 +22,19 @@ git rev-parse HEAD
 python3 tools/cross-environment-matrix/run.py pilot --sha256 682fec689d7f5d2533df1fcfaa8638310ba64fe49b3f3921bcdf38644f54ae89
 ```
 
-回传完整终端、pilot ZIP、cleanup JSON及.verify.json（若存在）。不提前运行matrix。
+Pilot已通过审查。
 
-## 后续入口（当前不要求执行）
+## 第三阶段：完整正式矩阵（当前执行）
+
+```bash
+git pull --ff-only origin main
+git rev-parse HEAD
+python3 tools/cross-environment-matrix/run.py matrix --sha256 682fec689d7f5d2533df1fcfaa8638310ba64fe49b3f3921bcdf38644f54ae89
+```
+
+预期652动作、49 JVM、215 HTTP、264 CLI、263业务SQL、23控制HTTP。回传完整终端、matrix ZIP、cleanup JSON及.verify.json（若存在）。
+
+## 其他入口
 
 - pilot --sha256 <共同预审的manifest SHA>：X02单路径（三存储）+完整G02+NEG01。
 - matrix --sha256 <同一冻结manifest SHA>：15路径+G02+NEG01。
