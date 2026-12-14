@@ -108,10 +108,10 @@ public final class Exp12TraceDataSource {
                 ResultSet.class.getClassLoader(),
                 new Class<?>[]{ResultSet.class},
                 (proxy, method, args) -> {
+                    String name = method.getName();
                     if (name.equals("equals")) return proxy == args[0];
                     if (name.equals("hashCode")) return System.identityHashCode(proxy);
                     Object result = invoke(target, method, args);
-                    String name = method.getName();
                     if (name.equals("next")) {
                         Exp12Evidence.emit("READ", "next", String.valueOf(result));
                     } else if (name.equals("wasNull")) {
