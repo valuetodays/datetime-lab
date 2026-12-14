@@ -115,7 +115,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.7 下一阶段：EXP-14 / B43～B49
 
-2026-12-14 用户逐项确认 D01～D09。已编写[正式方案设计稿](experiments/EXP-14-integrated-timezone-acceptance.md)及[独立预期](experiments/EXP-14-integrated-timezone-acceptance-expectations.md)，用户已整体确认方案与独立预期并授权实现。历史证据复用+轻量真实综合实验；15环境×3存储=45组，同批订单贯穿 HTTP、持久化、独立读取、过期及统计；每组6订单，共270；4类真实反例/12覆盖组合、10类归档注入；三层语义比较、四维独立验收；自动化进度、UTC/monotonic_ns 耗时、历史索引及原始归档；逐项综合 B43～49、AC-B01～16、OBJ-01 AC-01～08。保护历史代码和清单，不重跑历史、不提前确定工程规范。第一阶段新增独立 Java Reader、EXP-12 同表查询适配（24 原 SQL 语义+3 cohort SELECT+6 BETWEEN SELECT）、专用 NEG02 错写入口、5项契约测试；原 HTTP 复用、历史 Java/XML/DDL/POM 不改。详见[Java 集成候选](../order-lab/exp14-java-integration.md)。AI 环境无 Maven/Docker，仅静态审查，未编译/测试。第二阶段新增独立 Python 业务模型、候选清单生成器、紧凑计数契约及11项模型自测，设计20,143业务/观察动作（1,035 HTTP、1,803 CLI、17,304 Reader、1 writer）；详见[工具README](../tools/integration-timezone-matrix/README.md)。未运行Python自测，未生成或冻结展开manifest；下一步真实编排、验证器、历史索引、计时/报告；未冻结清单、未执行，无需用户运行命令；B仍42/49，OBJ-01仍未通过。
+2026-12-14 用户逐项确认 D01～D09。已编写[正式方案设计稿](experiments/EXP-14-integrated-timezone-acceptance.md)及[独立预期](experiments/EXP-14-integrated-timezone-acceptance-expectations.md)，用户已整体确认方案与独立预期并授权实现。历史证据复用+轻量真实综合实验；15环境×3存储=45组，同批订单贯穿 HTTP、持久化、独立读取、过期及统计；每组6订单，共270；4类真实反例/12覆盖组合、10类归档注入；三层语义比较、四维独立验收；自动化进度、UTC/monotonic_ns 耗时、历史索引及原始归档；逐项综合 B43～49、AC-B01～16、OBJ-01 AC-01～08。保护历史代码和清单，不重跑历史、不提前确定工程规范。第一阶段新增独立 Java Reader、EXP-12 同表查询适配（24 原 SQL 语义+3 cohort SELECT+6 BETWEEN SELECT）、专用 NEG02 错写入口、5项契约测试；原 HTTP 复用、历史 Java/XML/DDL/POM 不改。详见[Java 集成候选](../order-lab/exp14-java-integration.md)。AI 环境无 Maven/Docker，仅静态审查，未编译/测试。第二阶段新增独立 Python 业务模型、候选清单生成器、紧凑计数契约及11项模型自测，设计20,143业务/观察动作（1,035 HTTP、1,803 CLI、17,304 Reader、1 writer）；详见[工具README](../tools/integration-timezone-matrix/README.md)。未运行Python自测，未生成或冻结展开manifest；第三阶段新增真实编排候选 run.py、阶段计时 timing.py、6项编排契约自测：固定 m01 独占、Global切换、HTTP/CLI/Reader/NEG Writer、实际Reader完成键、资源保护及失败封存。真实 pilot/matrix 明确锁定，尚未接通独立验证、故障注入、历史索引、审查授权及最终报告；所有新测试未运行，无真实执行结果。下一步独立验证及故障注入、历史索引、报告和完整入口；未冻结清单、未执行，无需用户运行命令；B仍42/49，OBJ-01仍未通过。
 
 ## 6. 重要历史代码及报告提交
 
@@ -156,7 +156,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～13、EXP-13 方案/独立预期及实际代码。A01～34、B01～42及EXP-01～13已正式验收；OBJ-01-B仍未整体通过。EXP-14（B43～49）D01～D09已确认，正式方案与独立预期已写入仓库，用户已确认方案及独立预期并授权实现，第一阶段 Java 候选已提交、未编译，第二阶段 Python 独立模型及候选清单生成器已提交、未运行自测，继续真实编排、验证器、历史索引、计时及报告；不重跑历史、不提前制定最终规范。遵循EXP-14起的执行耗时规范。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～13、EXP-13 方案/独立预期及实际代码。A01～34、B01～42及EXP-01～13已正式验收；OBJ-01-B仍未整体通过。EXP-14（B43～49）D01～D09已确认，正式方案与独立预期已写入仓库，用户已确认方案及独立预期并授权实现，第一阶段 Java 候选已提交、未编译，第二阶段 Python 独立模型及候选清单生成器已提交、未运行自测，第三阶段真实编排及计时候选已新增，pilot/matrix仍锁定；继续独立四维验证、故障注入、历史索引及报告；不重跑历史、不提前制定最终规范。遵循EXP-14起的执行耗时规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
 
