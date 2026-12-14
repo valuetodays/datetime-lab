@@ -105,7 +105,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 首版实现已提交：代码提交 [884ab4a](https://github.com/valuetodays/datetime-lab/commit/884ab4ab289d977d6c325a3d24d7c7f0d0921696)，包含独立 orderapi HTTP 入口、EXP-12 专用 Mapper/DDL/证据链、paid_at_original 无损回显、四种等价输入及独立 Python 模型/180 案例 manifest、无数据库准备工具。EXP-10/11 入口、Mapper、DDL、工具及历史报告保持隔离。用户在 c92223f64473ff05c272fc9e8ef0b4173409026c 完成无数据库准备，11 Python、15 Java（6 EXP-10 + 9 EXP-12）测试通过，8 项命令退出码 0；尚无真实 HTTP/MySQL 证据，B39/B40 未验收。
 
-下一步单环境预演：JVM Asia/Shanghai、Global +08:00、三种存储和四种文本输入。先补跑显式 QueryContractChecks（默认 Maven test 未发现），再进行真实 HTTP/CLI；不得使用历史或生产数据库。B41～42 留 EXP-13，B43～49 留 EXP-14；不提前验收总体或制定最终规范。
+下一步单环境预演：JVM Asia/Shanghai、Global +08:00、三种存储和四种文本输入。执行 python3 tools/http-time-api-matrix/pilot_run.py pilot；先补跑显式 QueryContractChecks（默认 Maven test 未发现），再进行真实 HTTP/CLI；不得使用历史或生产数据库。预演实现已提交，未实际执行。B41～42 留 EXP-13，B43～49 留 EXP-14；不提前验收总体或制定最终规范。
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |

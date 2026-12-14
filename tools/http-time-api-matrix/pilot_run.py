@@ -16,7 +16,7 @@ import sys
 import time
 import traceback
 from datetime import datetime, timezone
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, ProxyHandler
 from urllib.error import HTTPError
 
 from model import expected_physical_row, expected_http_response, validate_manifest
@@ -119,7 +119,7 @@ def main():
             headers["Content-Type"] = "application/json"
         req = Request("http://127.0.0.1:19012" + path, data=body, headers=headers, method=method)
         try:
-            response = urlopen(req, timeout=15)
+            response = build_opener(ProxyHandler({})).open(req, timeout=15)
         except HTTPError as e:
             response = e
         with response:
@@ -191,7 +191,7 @@ def main():
         port_free(19001)
         port_free(19012)
         image = json.loads(command(["docker", "image", "inspect", IMAGE]).stdout)[0]
-        need(IMAGE in image["RepoDigests"] and image["Architecture"] == "amd64", "fixed image not present")
+        need(any(x.endswith("@" + IMAGE.split("@", 1)[1]) for x in image["RepoDigests"]) and image["Architecture"] == "amd64", "fixed image not present")
         started = True
         command(COMPOSE + ["up", "-d", "--pull", "never"], timeout=180)
         owned = resources()
