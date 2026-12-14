@@ -21,6 +21,8 @@ public final class Exp12TraceDataSource {
                 DataSource.class.getClassLoader(),
                 new Class<?>[]{DataSource.class},
                 (proxy, method, args) -> {
+                    if (method.getName().equals("equals")) return proxy == args[0];
+                    if (method.getName().equals("hashCode")) return System.identityHashCode(proxy);
                     Object result = invoke(delegate, method, args);
                     if (result instanceof Connection connection && method.getName().equals("getConnection")) {
                         try {
@@ -43,6 +45,8 @@ public final class Exp12TraceDataSource {
                 new Class<?>[]{Connection.class},
                 (proxy, method, args) -> {
                     String name = method.getName();
+                    if (name.equals("equals")) return proxy == args[0];
+                    if (name.equals("hashCode")) return System.identityHashCode(proxy);
                     Object result = invoke(target, method, args);
                     if (name.equals("commit") || name.equals("rollback")) {
                         Exp12Evidence.emit("TX", name.toUpperCase(), Exp12Evidence.currentCase());
@@ -61,6 +65,8 @@ public final class Exp12TraceDataSource {
                 new Class<?>[]{PreparedStatement.class},
                 (proxy, method, args) -> {
                     String name = method.getName();
+                    if (name.equals("equals")) return proxy == args[0];
+                    if (name.equals("hashCode")) return System.identityHashCode(proxy);
                     Object result = invoke(target, method, args);
                     if (name.startsWith("set") && args != null && args.length >= 2
                             && args[0] instanceof Integer index) {
@@ -102,6 +108,8 @@ public final class Exp12TraceDataSource {
                 ResultSet.class.getClassLoader(),
                 new Class<?>[]{ResultSet.class},
                 (proxy, method, args) -> {
+                    if (name.equals("equals")) return proxy == args[0];
+                    if (name.equals("hashCode")) return System.identityHashCode(proxy);
                     Object result = invoke(target, method, args);
                     String name = method.getName();
                     if (name.equals("next")) {

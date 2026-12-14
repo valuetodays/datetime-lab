@@ -21,7 +21,7 @@ public class Exp12HttpEvidenceFilter extends OncePerRequestFilter {
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain chain) throws ServletException, IOException {
-        ContentCachingRequestWrapper cachedRequest = new ContentCachingRequestWrapper(request);
+        ContentCachingRequestWrapper cachedRequest = new ContentCachingRequestWrapper(request, 16 * 1024);
         ContentCachingResponseWrapper cachedResponse = new ContentCachingResponseWrapper(response);
         String caseId = request.getHeader("X-Exp12-Case");
         if (caseId == null || caseId.isBlank()) {

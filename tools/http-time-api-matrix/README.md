@@ -34,3 +34,7 @@ prepare 只运行构建和单元测试，不启动 MySQL、不修改 MySQL Globa
 - 尚未实现 m01 建表、Global 切换、HTTP/CLI 矩阵执行器。
 - 无数据库准备已通过，见 preparation-review.md；尚未执行真实 HTTP/MySQL。
 - PREPARE_PASS 仅代表无数据库准备通过，不代表 B39/B40 验收。
+
+## 单环境预演（prepare 已通过）
+
+在固定 VMware Ubuntu 中执行 `python3 tools/http-time-api-matrix/pilot_run.py pilot`。它先重建并执行默认 Java 测试及显式 EXP-11 QueryContractChecks，随后仅在本地固定 m01 镜像、容器/卷/网络及端口都未被占用时启动数据库，选 Asia/Shanghai JVM、Global +08:00，执行 12 案例（36 正向 HTTP、2 反例及 24 次支付后 CLI 物理观察）。保存实际 HTTP、CLI、应用 trace、构建和 JAR 证据及 ZIP；成功才清理本次创建的资源，失败保留归属信息和日志，不要自行强制清理。PILOT_PASS 不是 B39/B40 正式验收；完整矩阵及四维离线重放仍待实现。
