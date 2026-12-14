@@ -13,4 +13,4 @@
 | EXP-09 | [持久化框架时间处理机制及连接池时区一致性](EXP-09-persistence-framework-time.md)（[独立预期](EXP-09-persistence-framework-time-expectations.md)） | OBJ-01-B / B25～B31 | 已验收，详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md) |
 | EXP-10 | [订单业务生命周期与时间持久化](EXP-10-order-time-persistence.md)（[独立预期](EXP-10-order-time-persistence-expectations.md)） | OBJ-01-B / B32～B35 | 已验收，详见 [RPT-10](../reports/RPT-10-order-time-persistence.md) |
 | EXP-11 | [数据库时间查询与业务统计](EXP-11-order-time-query-statistics.md)（[独立预期](EXP-11-order-time-query-statistics-expectations.md)） | OBJ-01-B / B36～B38 | 已验收，详见 [RPT-11](../reports/RPT-11-order-time-query-statistics.md) |
-| EXP-12 | [HTTP API 时间传输与运行环境时区配置](EXP-12-http-time-api.md)（[独立预期](EXP-12-http-time-api-expectations.md)） | OBJ-01-B / B39～B40 | 方案已确认；HTTP 入口及无数据库准备工具实现中，尚未执行 |
+| EXP-12 | [HTTP API 时间传输与运行环境时区配置](EXP-12-http-time-api.md)（[独立预期](EXP-12-http-time-api-expectations.md)） | OBJ-01-B / B39～B40 | 首版 HTTP 入口及无数据库准备工具已提交；等待用户执行 prepare |

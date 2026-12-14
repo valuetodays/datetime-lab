@@ -28,7 +28,7 @@
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
 | [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab | 已验收 | [RPT-10](reports/RPT-10-order-time-persistence.md) |
 | [EXP-11](experiments/EXP-11-order-time-query-statistics.md) | B36～B38 | order-lab | 已验收 | [RPT-11](reports/RPT-11-order-time-query-statistics.md)：16/16 AC、45组合、29/29注入 |
-| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 方案已确认；HTTP 入口及无数据库准备工具实现中 | 尚未执行 |
+| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | HTTP 入口、DDL/Mapper、独立模型及无数据库准备工具已提交；等待用户执行 prepare | 尚未执行 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -103,9 +103,9 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 [EXP-12 方案](experiments/EXP-12-http-time-api.md)及[独立预期](experiments/EXP-12-http-time-api-expectations.md)已确认。实现时遵循用户此前选择的方案 B：支付请求的原始时间字符串完整保留，包括小数位数和 offset 表示；数据库同时保存规范化时间点和 paid_at_original，GET 的 paidAt 原样回显，paidAtInstant 独立返回规范化 UTC Instant。四种等价原始表示纳入冻结预期。
 
-当前已新增 orderapi 独立 HTTP 入口、EXP-12 专用 Mapper/DDL/证据链及独立 Python 模型/180 案例 manifest；正在补齐无数据库准备测试工具。EXP-10/11 入口、Mapper、DDL、工具及历史报告保持隔离。尚未执行 Maven、Python 自测或真实 HTTP/MySQL；不能标记 PREPARE_PASS。
+首版实现已提交：代码提交 [884ab4a](https://github.com/valuetodays/datetime-lab/commit/884ab4ab289d977d6c325a3d24d7c7f0d0921696)，包含独立 orderapi HTTP 入口、EXP-12 专用 Mapper/DDL/证据链、paid_at_original 无损回显、四种等价输入及独立 Python 模型/180 案例 manifest、无数据库准备工具。EXP-10/11 入口、Mapper、DDL、工具及历史报告保持隔离。当前尚未执行 Maven、Python 自测或真实 HTTP/MySQL；不能标记 PREPARE_PASS。
 
-下一步完成静态审查并提交实现，然后由用户在固定 VMware Ubuntu 环境运行：
+下一步由用户在固定 VMware Ubuntu 环境拉取最新提交并运行：
 - python3 tools/http-time-api-matrix/run.py selftest
 - python3 tools/http-time-api-matrix/run.py prepare
 
@@ -141,6 +141,7 @@ prepare 只构建/测试和检查依赖，不启动数据库。通过后再进�
 
 | [d82986e](https://github.com/valuetodays/datetime-lab/commit/d82986edaad87822c1a068686f0af3143457f918) | EXP-11 完整候选被测代码 |
 | [8249a6a](https://github.com/valuetodays/datetime-lab/commit/8249a6a92011f9bd2c965218c5835d98233b0e8c) | EXP-11 独立收尾被测代码 |
+| [884ab4a](https://github.com/valuetodays/datetime-lab/commit/884ab4ab289d977d6c325a3d24d7c7f0d0921696) | EXP-12 首版 HTTP API 入口及无数据库准备工具 |
 
 最新仓库 HEAD 以 Git 为准；后续纯文档提交不等于实验代码发生变化。
 
@@ -148,7 +149,7 @@ prepare 只构建/测试和检查依赖，不启动数据库。通过后再进�
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～11及order-lab实际代码。A01～34、B01～38及EXP-01～11已正式验收；OBJ-01-B仍未整体通过。现在仅启动EXP-12（B39～40），先讨论HTTP接口时间传输契约、研究边界和独立预期，用户确认后才实施。B41～49留后续，不重跑历史，不提前制定最终规范。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～11、EXP-12 方案/独立预期及 order-lab 实际代码。A01～34、B01～38及EXP-01～11已正式验收；OBJ-01-B仍未整体通过。EXP-12（B39～40）方案已确认，首版 HTTP API 入口及无数据库准备工具已提交；先让用户执行 tools/http-time-api-matrix/run.py selftest 和 prepare，依据实际结果修复，再进入单环境 MySQL 预演。B41～49留后续，不重跑历史，不提前制定最终规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
 

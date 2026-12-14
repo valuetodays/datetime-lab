@@ -1,6 +1,6 @@
 # EXP-12：HTTP API 时间传输与运行环境时区配置实验
 
-状态：方案草案，待用户审阅确认；尚未实现、执行或验收。
+状态：方案及独立预期已确认；首版 HTTP 入口及无数据库准备工具已提交，等待环境验证；尚未完成真实执行或验收。
 研究目标：OBJ-01-B / B39、B40。
 设计基线：datetime-lab main，提交 `8c4dcfc16481113c8e28955e3ec911a532d34457`。
 前置正式报告：[RPT-05](../reports/RPT-05-java-timezone-automation.md)～[RPT-11](../reports/RPT-11-order-time-query-statistics.md)。
