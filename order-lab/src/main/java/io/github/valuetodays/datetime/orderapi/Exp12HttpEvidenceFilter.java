@@ -38,11 +38,14 @@ public class Exp12HttpEvidenceFilter extends OncePerRequestFilter {
                         request.getMethod(),
                         request.getRequestURI(),
                         String.valueOf(request.getQueryString()),
+                        String.valueOf(request.getHeader("X-Exp12-Case")),
                         String.valueOf(request.getContentType()),
                         String.valueOf(request.getHeader("Accept")),
                         requestBody,
                         Integer.toString(cachedResponse.getStatus()),
                         String.valueOf(cachedResponse.getContentType()),
+                        String.valueOf(cachedResponse.getHeader("Location")),
+                        String.valueOf(cachedResponse.getHeader("Cache-Control")),
                         responseBody);
                 cachedResponse.copyBodyToResponse();
             } finally {
