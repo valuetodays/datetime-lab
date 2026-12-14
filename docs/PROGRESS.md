@@ -28,7 +28,7 @@
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
 | [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab | 已验收 | [RPT-10](reports/RPT-10-order-time-persistence.md) |
 | [EXP-11](experiments/EXP-11-order-time-query-statistics.md) | B36～B38 | order-lab | 已验收 | [RPT-11](reports/RPT-11-order-time-query-statistics.md)：16/16 AC、45组合、29/29注入 |
-| EXP-12 | B39～B40 | order-lab（拟复用） | 待共同讨论方案 | 尚未执行 |
+| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 方案及独立预期草案待用户审阅 | 尚未执行 |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -97,10 +97,15 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 用户已确认方案及独立预期。第一阶段1dc1200查询层/独立模型，第二阶段41c2e15完整正向矩阵及方案B，第三阶段fbc370f APP/精度/连接保护/真实反例及Java报表，第四阶段5dcfdeb清单/故障注入/恢复/prepare；4cbeefe、ec9a9e0修复语法和测试层级。无数据库prepare在ec9a9e0通过32 Python/12 Java，独立审查[preparation-review](../tools/order-query-timezone-matrix/preparation-review.md)。预演被测f79f9bd，ZIP 20261213T133708Z-5221bd2e.zip SHA-256 7071799b10b260a922fd3f363bc892926266cad77c74e97046ba5588f1925e25，PILOT_PASS/cleanup OK；独立复核14封存哈希、196受控输入、67,788全行、45,894 A/J及45,894 CLI查询、1,728 B报表、22,959 Java桶、18拒绝及28专项查询。单环境转录520,552,610字节、执行256.39秒、重放25.12秒。详见[pilot-review及冻结](../tools/order-query-timezone-matrix/pilot-review.md)。冻结manifest SHA-256 2ecb4f4274e270c53243eea66fd4c88fe8272140b1b41a9610f4578ab177be1a，5,169,846语义键。正式候选被测d82986e，ZIP 20261213T135508Z-937df9b0.zip，SHA-256 cf065301a84598c29bb2c7101dec88c72143337bb5fcf2e773405e413f86ce56；POSITIVE_PASS、cleanup OK。独立审查41封存哈希、197受控输入、全部15环境实际成员/物理行/COUNT及报表，并补7,042,500条主查询MAP/SQL/EXEC/BIND/RAW_SQL/RAW_BIND全量审查无差异。28项冻结故障全部PASS，72命中，JSON SHA-256 92418d451c8c01ef8b182468015a190b54f94ee27899e235d76f8476f9c45da6，四维全符合预期。最终审查确认原独立预期仍有差集种子、fold保留ID、相邻桶及SINGLE_BUCKET明确证据缺口，新增独立收尾，不改历史代码和清单、不重跑全矩阵。详见[candidate-review](../tools/order-query-timezone-matrix/candidate-review.md)。收尾被测8249a6a，ZIP 20261213T170501Z-cb9903d7.zip SHA-256 35e7360c81ce3dce7460b1f0f05754db5a88b8c3fdfd896a35e514302585909d，CLOSURE_PASS/cleanup OK；11封存哈希、202受控输入、42范围、18fold、9相邻桶、3 TS保护及54绑定核查通过。SINGLE_BUCKET历史离线变异报告SHA-256 c83d24fa70cbfe4b095762f5961bbf1ec62c67f17786371f7cdbe12e48ded034，命中1、四维符合预期、原档不变。合计29/29注入、73处命中。16/16 AC满足，正式签发[RPT-11](reports/RPT-11-order-time-query-statistics.md)，B36～38已验收，OBJ-01-B累计38/49（77.55%），AC-B11指定范围通过。
 
-## 5.5 当前下一步：EXP-12 / B39～B40
+## 5.5 当前阶段：EXP-12 / B39～B40
 
-仅研究HTTP API请求至数据库和数据库至API响应的时间传输契约。复用order-lab及RPT-05～11已验收范围；先共同讨论时间点/业务日期/当地时间的JSON语义、精度、偏移、歧义输入、错误响应及真实请求/数据库/响应证据，再确定范围与独立预期。尚无正式EXP-12方案或实现。B41～42留EXP-13，B43～49留EXP-14，不提前验收总体或定最终工程规范。
+已与用户确认本轮只研究业务时间数据类型，以及 Docker、Linux、JVM、JDBC Driver 的时区配置；不开发账户系统或浏览器页面，不保存原始时间字符串。用户账户时区用于客户端显示，订单业务时区独立保存；历史订单展示跟随当前账户时区。
 
+已形成[EXP-12 方案草案](experiments/EXP-12-http-time-api.md)及[独立预期草案](experiments/EXP-12-http-time-api-expectations.md)，待用户审阅确认。候选 Java 类型为事件时间 Instant、HTTP 带 offset 请求 DTO OffsetDateTime、业务日期 LocalDate、订单业务时区 ZoneId；数据库继续比较 TS6、UTC DT6、BIGINT 微秒三种既有契约。
+
+环境设计固定 Linux 宿主机 UTC、Docker MySQL 容器 TZ=UTC、MySQL System UTC、K3 Driver/Session UTC；变化维度为五种独立 JVM 默认时区与三种 MySQL Global 时区，合计 45 个 J/G/S 组合。每组合只执行最小 HTTP 创建、支付、GET 和独立 CLI 核对，不扩大 DST 或统计场景。HTTP JVM 运行在 Linux 宿主机，本轮不构建应用 Docker 镜像。
+
+当前没有新增代码或真实执行。下一步由用户审阅方案及独立预期；确认后再实现独立 HTTP 入口和自动化工具。B41～42 留 EXP-13，B43～49 留 EXP-14；不提前验收总体或制定最终规范。
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |
