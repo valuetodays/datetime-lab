@@ -30,7 +30,7 @@ prepare 只运行构建和单元测试，不启动 MySQL、不修改 MySQL Globa
 
 ## 当前未实现/未执行
 
-- 尚未实现 15 个 JVM/Global 组合的真实启动编排。
+- 尚未实现 15 个 JVM/Global 组合的正式启动编排。
 - 尚未实现 m01 建表、Global 切换、HTTP/CLI 矩阵执行器。
-- 尚未执行 Maven 构建、单元测试、真实 HTTP 或 MySQL。
+- 无数据库准备已通过，见 preparation-review.md；尚未执行真实 HTTP/MySQL。
 - PREPARE_PASS 仅代表无数据库准备通过，不代表 B39/B40 验收。
