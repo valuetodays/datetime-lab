@@ -2,7 +2,7 @@
 
 [方案](../../docs/experiments/EXP-13-cross-environment.md) / [独立预期](../../docs/experiments/EXP-13-cross-environment-expectations.md)
 
-当前：无数据库Prepare已通过独立审查，[审查与冻结记录](prepare-review.md)。[Pilot原始证据审查](pilot-review.md)已通过，完整矩阵待执行；B41/B42未验收。manifest.json 为正式冻结清单：652有序动作（G01 45启动/180正向HTTP/225业务SQL/225 CLI，G02 2启动/30正向HTTP/3拒绝/36业务SQL/36 CLI，NEG01另计）。动作含进程、状态控制，不等于业务检查点。
+当前：无数据库Prepare已通过独立审查，[审查与冻结记录](prepare-review.md)。[Pilot原始证据审查](pilot-review.md)已通过，完整矩阵已正式验收，B41/B42通过，详见 [RPT-13](../../docs/reports/RPT-13-cross-environment.md)。manifest.json 为正式冻结清单：652有序动作（G01 45启动/180正向HTTP/225业务SQL/225 CLI，G02 2启动/30正向HTTP/3拒绝/36业务SQL/36 CLI，NEG01另计）。动作含进程、状态控制，不等于业务检查点。
 
 ## 第一阶段：无数据库准备（已完成，历史入口）
 
@@ -24,7 +24,7 @@ python3 tools/cross-environment-matrix/run.py pilot --sha256 682fec689d7f5d2533d
 
 Pilot已通过审查。
 
-## 第三阶段：完整正式矩阵（当前执行）
+## 第三阶段：完整正式矩阵（已完成，历史入口）
 
 ```bash
 git pull --ff-only origin main

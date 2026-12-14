@@ -14,5 +14,6 @@
 | RPT-10 | [订单业务生命周期与时间持久化](RPT-10-order-time-persistence.md) | 13/13 AC、45组合、1551检查点、3230 MAP、19注入，B32～B35通过 |
 | RPT-11 | [数据库时间查询与业务统计](RPT-11-order-time-query-statistics.md) | 16/16 AC、15环境/45存储/225业务区、29/29注入，B36～B38通过 |
 | RPT-12 | [HTTP API 时间传输与运行环境时区配置](RPT-12-http-time-api.md) | 11/11 AC、45组合、137 HTTP、5/5注入，B39～B40通过 |
+| RPT-13 | [跨运行环境数据写读与多应用 MySQL Session 隔离](RPT-13-cross-environment.md) | 12/12 AC、652动作、49 JVM、6/6注入，B41～B42通过 |
 
 实验结果以实际运行记录为依据，保留限制及待验证内容。

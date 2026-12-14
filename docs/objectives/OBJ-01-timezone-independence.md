@@ -116,7 +116,7 @@
 | 编号 | 目标名称 | 依赖目标 | 状态 |
 |---|---|---|---|
 | [OBJ-01-A](OBJ-01-A-java-application.md) | Java 应用级时区无关性 | 无 | 已通过（A01～A34，指定范围） |
-| [OBJ-01-B](OBJ-01-B-mysql-persistence.md) | MySQL 持久化级时区无关性 | OBJ-01-A | 部分通过（B01～B40，40/49；其余待验证） |
+| [OBJ-01-B](OBJ-01-B-mysql-persistence.md) | MySQL 持久化级时区无关性 | OBJ-01-A | 部分通过（B01～B42，42/49；其余待验证） |
 
 ### 5.1 第一阶段：Java 应用级验证
 
