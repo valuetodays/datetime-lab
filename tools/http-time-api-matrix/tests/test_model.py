@@ -23,11 +23,11 @@ class Exp12ModelTests(unittest.TestCase):
             (Path(__file__).resolve().parents[1] / "manifest.json").read_text(encoding="utf-8")
         )
 
-    def test_manifest_matches_independent_model_and_has_180_cases(self):
+    def test_manifest_matches_independent_model_and_has_45_cases(self):
         validate_manifest(self.manifest)
-        self.assertEqual(180, len(self.manifest["cases"]))
-        self.assertEqual(540, self.manifest["httpRequestCount"])
-        self.assertEqual(180, len({case["orderId"] for case in self.manifest["cases"]}))
+        self.assertEqual(45, len(self.manifest["cases"]))
+        self.assertEqual(135, self.manifest["httpRequestCount"])
+        self.assertEqual(45, len({case["orderId"] for case in self.manifest["cases"]}))
 
     def test_four_original_forms_represent_the_same_instant(self):
         expected = parse_iso_instant("2026-12-31T17:45:00.654321Z")
@@ -59,16 +59,16 @@ class Exp12ModelTests(unittest.TestCase):
         self.assertEqual(1798739100654321, epoch_micros(parse_iso_instant("2026-12-31T17:45:00.654321Z")))
         self.assertEqual(1798740000123456, epoch_micros(parse_iso_instant("2026-12-31T18:00:00.123456Z")))
 
-    def test_response_requires_original_text_and_normalized_instant(self):
+    def test_response_requires_normalized_instant(self):
         case = self.manifest["cases"][0]
         expected = expected_http_response(case)
         self.assertEqual([], validate_http_response(case, expected))
         mutated = dict(expected)
-        mutated["paidAt"] = expected["paidAtInstant"]
+        mutated["paidAt"] = case["paidAtInput"]
         errors = validate_http_response(case, mutated)
         self.assertTrue(any(error.startswith("paidAt:") for error in errors))
 
-    def test_response_missing_original_field_fails(self):
+    def test_response_missing_paid_at_fails(self):
         case = self.manifest["cases"][0]
         actual = expected_http_response(case)
         del actual["paidAt"]
@@ -77,17 +77,17 @@ class Exp12ModelTests(unittest.TestCase):
 
     def test_timestamp_cli_value_changes_with_session_but_instant_does_not(self):
         case = next(case for case in self.manifest["cases"]
-                    if case["storage"] == "ts" and case["variant"] == "V01")
+                    if case["storage"] == "ts")
         utc = expected_physical_row(case, "+00:00")
         shanghai = expected_physical_row(case, "+08:00")
         self.assertNotEqual(utc["paid_at"], shanghai["paid_at"])
-        self.assertEqual(case["paidAtOriginal"], utc["paid_at_original"])
-        self.assertEqual(case["paidAtOriginal"], shanghai["paid_at_original"])
+        self.assertNotIn("paid_at_original", utc)
+        self.assertNotIn("paid_at_original", shanghai)
 
     def test_datetime_and_bigint_physical_values_do_not_depend_on_cli_zone(self):
         for storage in ("dt", "us"):
             case = next(case for case in self.manifest["cases"]
-                        if case["storage"] == storage and case["variant"] == "V02")
+                        if case["storage"] == storage)
             self.assertEqual(
                 expected_physical_row(case, "+00:00"),
                 expected_physical_row(case, "+08:00"),

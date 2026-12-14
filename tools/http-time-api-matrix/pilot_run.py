@@ -32,9 +32,9 @@ COMPOSE = ["docker", "compose", "-f", str(ROOT / "mysql-lab/environments/m01/doc
 JVM = "Asia/Shanghai"
 GLOBAL = "+08:00"
 ROOT_PASSWORD = "lab-root-test-only"
-FIELDS = ("order_id", "created_at", "expired_at", "paid_at", "paid_at_original", "settlement_date", "business_time_zone")
+FIELDS = ("order_id", "created_at", "expired_at", "paid_at", "settlement_date", "business_time_zone")
 DRIVER_SHA = "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e"
-MANIFEST_SHA = "301d26b0c279707883056e82808a1b84e749b18257950cac67e7d79020ba9a96"
+MANIFEST_SHA = "82ca16da27f3db3cf27706d61adab781f6a63b597df14ccbd5065e31dabce868"
 
 
 def need(ok, message):
@@ -163,7 +163,7 @@ def main():
         manifest = json.loads(manifest_path.read_text())
         validate_manifest(manifest)
         cases = [c for c in manifest["cases"] if c["jvmZone"] == JVM and c["mysqlGlobal"] == GLOBAL]
-        need(len(cases) == 12, "pilot case count")
+        need(len(cases) == 3, "pilot case count")
         shutil.copyfile(manifest_path, out / "manifest.json")
         write(out / "run.json", {"head": head, "jvm": JVM, "global": GLOBAL, "formalAcceptance": False,
                                  "caseIds": [c["caseId"] for c in cases]})
@@ -237,15 +237,15 @@ def main():
             counts["positiveHttp"] += 1
             if i == 0:
                 _, before = physical(case, "+00:00")
-                need(before and before["paid_at"] == "NULL" and before["paid_at_original"] == "NULL", "unpaid baseline mismatch")
+                need(before and before["paid_at"] == "NULL", "unpaid baseline mismatch")
                 for suffix, value in (("missing-offset", manifest["fixed"]["missingOffsetNegative"]),
                                       ("sub-microsecond", manifest["fixed"]["subMicrosecondNegative"])):
                     code, body = request("POST", path + "/" + oid + "/payment", key + "/" + suffix, {"paidAt": value})
-                    need(code == 400 and body.get("code") == "INVALID_ARGUMENT", "negative request not rejected as expected")
+                    need(code == 400 and body.get("code") == ("INVALID_REQUEST" if suffix == "missing-offset" else "INVALID_ARGUMENT"), "negative request not rejected as expected")
                     _, after = physical(case, "+00:00")
                     need(before == after, "negative request changed physical row")
                     counts["negativeHttp"] += 1
-            code, body = request("POST", path + "/" + oid + "/payment", key + "/pay", {"paidAt": case["paidAtOriginal"]})
+            code, body = request("POST", path + "/" + oid + "/payment", key + "/pay", {"paidAt": case["paidAtInput"]})
             need((code, body) == (200, {"orderId": oid, "status": "PAID"}), "payment response mismatch")
             counts["positiveHttp"] += 1
             readers = []
@@ -292,7 +292,7 @@ def main():
             records = events.get(first + "/" + suffix, [])
             need(any(k == "HTTP" for k, _ in records), "missing negative HTTP event")
             need(not any(k in ("SQL", "DML", "MAP") for k, _ in records), "negative request reached business SQL")
-        need(counts == {"orders": 12, "positiveHttp": 36, "negativeHttp": 2, "postPaymentCliRows": 24}, "pilot count mismatch")
+        need(counts == {"orders": 3, "positiveHttp": 9, "negativeHttp": 2, "postPaymentCliRows": 6}, "pilot count mismatch")
         need(head == command(["git", "rev-parse", "HEAD"]).stdout.strip(), "HEAD changed")
         need(not command(["git", "status", "--porcelain"]).stdout.strip(), "working tree changed")
         need(resources() == owned, "resource ownership changed; cleanup refused")

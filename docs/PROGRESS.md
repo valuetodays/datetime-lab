@@ -28,7 +28,7 @@
 | [EXP-09](experiments/EXP-09-persistence-framework-time.md) | B25～B31 | persistence-lab | 已验收 | [RPT-09](reports/RPT-09-persistence-framework-time.md) |
 | [EXP-10](experiments/EXP-10-order-time-persistence.md) | B32～B35 | order-lab | 已验收 | [RPT-10](reports/RPT-10-order-time-persistence.md) |
 | [EXP-11](experiments/EXP-11-order-time-query-statistics.md) | B36～B38 | order-lab | 已验收 | [RPT-11](reports/RPT-11-order-time-query-statistics.md)：16/16 AC、45组合、29/29注入 |
-| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 无数据库准备通过；待单环境预演 | [准备审查](../tools/http-time-api-matrix/preparation-review.md) |
+| [EXP-12](experiments/EXP-12-http-time-api.md) | B39～B40 | order-lab | 探索版单环境预演通过；恢复精简契约，待回归预演 | [预演审查](../tools/http-time-api-matrix/pilot-review.md) |
 
 OBJ-01-A 已正式验收 34/34 项，AC-A01～AC-A11 全部通过（指定范围）。EXP-05 的 300 次执行是 60 个独立 Java 方法各运行五次，不与前序执行次数相加。EXP-01 的 70 次测试包含环境校验；EXP-02 的 150 次包含 70 次旧测试回归与 80 次新增测试，不应作为独立测试数相加。EXP-04 的 225 次包含 150 次旧测试回归和 75 次新增测试。
 
@@ -99,13 +99,14 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 ## 5.5 当前阶段：EXP-12 / B39～B40
 
-用户已确认本轮只研究业务时间数据类型，以及 Docker、Linux、JVM、JDBC Driver 的时区配置；不开发账户系统或浏览器页面。用户账户时区用于客户端显示，订单业务时区独立保存；历史订单展示跟随当前账户时区。
+用户最后确认：当前账户时区决定客户端显示，订单业务时区独立保存；不开发账户系统或浏览器页面、不保存 paid_at_original；仅研究时间数据类型和 Docker/Linux/JVM/Driver 配置。原确认方案提交 3b4e4b14c2a81e3217fc6ecb6c835f81a5241573。
 
-[EXP-12 方案](experiments/EXP-12-http-time-api.md)及[独立预期](experiments/EXP-12-http-time-api-expectations.md)已确认。实现时遵循用户此前选择的方案 B：支付请求的原始时间字符串完整保留，包括小数位数和 offset 表示；数据库同时保存规范化时间点和 paid_at_original，GET 的 paidAt 原样回显，paidAtInstant 独立返回规范化 UTC Instant。四种等价原始表示纳入冻结预期。
+此前 AI 实现误恢复原始字符串回显，扩展为 180 案例。该探索版在 47ccec1bc11f03c6abbc0ffb1ff70fcbd2c376cc 真实单环境预演通过：12 案例、36 正向 HTTP、2 反例、24 双 CLI、48 SQL、21 Java/11 Python 测试，cleanup OK；详见 [pilot-review](../tools/http-time-api-matrix/pilot-review.md)。证据保留，但不替代最终精简契约验收。失败编译记录亦保留。
 
-首版实现已提交：代码提交 [884ab4a](https://github.com/valuetodays/datetime-lab/commit/884ab4ab289d977d6c325a3d24d7c7f0d0921696)，包含独立 orderapi HTTP 入口、EXP-12 专用 Mapper/DDL/证据链、paid_at_original 无损回显、四种等价输入及独立 Python 模型/180 案例 manifest、无数据库准备工具。EXP-10/11 入口、Mapper、DDL、工具及历史报告保持隔离。用户在 c92223f64473ff05c272fc9e8ef0b4173409026c 完成无数据库准备，11 Python、15 Java（6 EXP-10 + 9 EXP-12）测试通过，8 项命令退出码 0；尚无真实 HTTP/MySQL 证据，B39/B40 未验收。
+本次恢复确认的 [EXP-12 方案](experiments/EXP-12-http-time-api.md) 及 [独立预期](experiments/EXP-12-http-time-api-expectations.md)：OffsetDateTime 请求 DTO，Instant 领域/响应，LocalDate，ZoneId；三种存储不增加原始字符串列；五种 JVM×三种 Global×三存储=45 案例，135 正向请求，另2反例。原时间样本不变。四种等价格式保留在单元测试。
 
-下一步单环境预演：JVM Asia/Shanghai、Global +08:00、三种存储和四种文本输入。执行 python3 tools/http-time-api-matrix/pilot_run.py pilot；先补跑显式 QueryContractChecks（默认 Maven test 未发现），再进行真实 HTTP/CLI；不得使用历史或生产数据库。预演实现已提交，未实际执行。B41～42 留 EXP-13，B43～49 留 EXP-14；不提前验收总体或制定最终规范。
+下一步在固定 VMware Ubuntu 拉取新版本执行 python3 tools/http-time-api-matrix/pilot_run.py pilot；先验证3案例/9正向/2反例，之后才进入完整矩阵和四维离线核验。新版尚未编译或运行；B39/B40 未验收，B仍38/49。B41～49留后续。
+
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |
@@ -145,7 +146,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～11、EXP-12 方案/独立预期及 order-lab 实际代码。A01～34、B01～38及EXP-01～11已正式验收；OBJ-01-B仍未整体通过。EXP-12（B39～40）方案已确认，首版 HTTP API 入口及无数据库准备工具已提交；无数据库准备已通过；下一步执行单环境 MySQL 预演，依据实际证据修复，再开展正式矩阵。B41～49留后续，不重跑历史，不提前制定最终规范。
+> 继续 https://github.com/valuetodays/datetime-lab 的研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01-A/B、RPT-05～11、EXP-12 方案/独立预期及 order-lab 实际代码。A01～34、B01～38及EXP-01～11已正式验收；OBJ-01-B仍未整体通过。EXP-12（B39～40）探索版预演通过；已恢复最后确认的45案例/UTC响应/无原始字符串方案，下一步执行精简回归预演。B41～49留后续，不重跑历史，不提前制定最终规范。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
 

@@ -7,7 +7,6 @@ public record OrderApiResponse(
         String orderId,
         Instant createdAt,
         Instant expiredAt,
-        String paidAt,
-        Instant paidAtInstant,
+        Instant paidAt,
         LocalDate settlementDate,
         String businessTimeZone) {}

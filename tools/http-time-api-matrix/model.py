@@ -109,7 +109,7 @@ def _build_cases() -> list[dict[str, Any]]:
     for j_index, jvm_zone in enumerate(JVM_ZONES):
         for g_index, global_zone in enumerate(MYSQL_GLOBAL_ZONES):
             for storage in STORAGE_CONTRACTS:
-                for variant_id, original in PAYMENT_FORMS:
+                for variant_id, original in PAYMENT_FORMS[:1]:
                     case_id = f"j{j_index:02d}-g{g_index:02d}-{storage}-{variant_id.lower()}"
                     cases.append({
                         "caseId": case_id,
@@ -117,8 +117,7 @@ def _build_cases() -> list[dict[str, Any]]:
                         "jvmZone": jvm_zone,
                         "mysqlGlobal": global_zone,
                         "storage": storage,
-                        "variant": variant_id,
-                        "paidAtOriginal": original,
+                        "paidAtInput": original,
                         "expected": {
                             "createdAt": format_utc(t0),
                             "expiredAt": format_utc(e0),
@@ -135,17 +134,13 @@ def _build_cases() -> list[dict[str, Any]]:
 
 def build_manifest() -> dict[str, Any]:
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "experiment": "EXP-12",
         "scope": ["B39", "B40"],
         "axes": {
             "jvmZones": list(JVM_ZONES),
             "mysqlGlobalZones": list(MYSQL_GLOBAL_ZONES),
             "storageContracts": list(STORAGE_CONTRACTS),
-            "originalTimestampForms": [
-                {"id": variant_id, "value": value}
-                for variant_id, value in PAYMENT_FORMS
-            ],
         },
         "fixed": {
             "businessTimeZone": BUSINESS_ZONE,
@@ -155,9 +150,10 @@ def build_manifest() -> dict[str, Any]:
             "validitySeconds": 1800,
             "missingOffsetNegative": MISSING_OFFSET,
             "subMicrosecondNegative": SUB_MICROSECOND,
+            "paidAtInput": PAYMENT_FORMS[0][1],
         },
-        "caseCount": 180,
-        "httpRequestCount": 540,
+        "caseCount": 45,
+        "httpRequestCount": 135,
         "cases": _build_cases(),
     }
 
@@ -168,8 +164,7 @@ def expected_http_response(case: dict[str, Any]) -> dict[str, Any]:
         "orderId": case["orderId"],
         "createdAt": expected["createdAt"],
         "expiredAt": expected["expiredAt"],
-        "paidAt": case["paidAtOriginal"],
-        "paidAtInstant": expected["paidAtInstant"],
+        "paidAt": expected["paidAtInstant"],
         "settlementDate": expected["settlementDate"],
         "businessTimeZone": expected["businessTimeZone"],
     }
@@ -185,9 +180,11 @@ def validate_http_response(case: dict[str, Any], actual: dict[str, Any]) -> list
             errors.append(f"missing response field: {key}")
         elif actual[key] != value:
             errors.append(f"{key}: expected {value!r}, got {actual[key]!r}")
-    for key in ("createdAt", "expiredAt", "paidAtInstant", "paidAt"):
+    for key in ("createdAt", "expiredAt", "paidAt"):
         if key in actual and not isinstance(actual[key], str):
             errors.append(f"{key} must be a JSON string")
+    if set(actual) != set(expected):
+        errors.append("response field set mismatch")
     return errors
 
 
@@ -212,7 +209,6 @@ def expected_physical_row(case: dict[str, Any], session_zone: str) -> dict[str, 
         "created_at": created,
         "expired_at": expired,
         "paid_at": paid,
-        "paid_at_original": case["paidAtOriginal"],
         "settlement_date": expected["settlementDate"],
         "business_time_zone": expected["businessTimeZone"],
     }
@@ -221,8 +217,8 @@ def expected_physical_row(case: dict[str, Any], session_zone: str) -> dict[str, 
 def validate_manifest(manifest: dict[str, Any]) -> None:
     if manifest != build_manifest():
         raise ValueError("committed manifest differs from the independent model")
-    if len(manifest["cases"]) != 180:
-        raise ValueError("manifest case count is not 180")
+    if len(manifest["cases"]) != 45:
+        raise ValueError("manifest case count is not 45")
     keys = [case["caseId"] for case in manifest["cases"]]
     if len(keys) != len(set(keys)):
         raise ValueError("duplicate caseId")

@@ -1,6 +1,6 @@
 # EXP-12：HTTP API 时间传输与运行环境时区配置实验
 
-状态：方案及独立预期已确认；首版无数据库准备阶段 PREPARE_PASS，等待单环境真实 HTTP/MySQL 预演；尚未完成真实执行或验收。
+状态：恢复用户最后确认的精简方案；原始文本回显探索预演已通过，精简实现待重新预演；尚未验收。
 研究目标：OBJ-01-B / B39、B40。
 设计基线：datetime-lab main，提交 `8c4dcfc16481113c8e28955e3ec911a532d34457`。
 前置正式报告：[RPT-05](../reports/RPT-05-java-timezone-automation.md)～[RPT-11](../reports/RPT-11-order-time-query-statistics.md)。
@@ -27,7 +27,7 @@
 - 不建立真实用户、账号或认证系统。
 - 不开发浏览器页面或时间选择器。
 - 不实现账户时区设置功能；账户时区只作为客户端显示规则的既定设计背景。
-- 本实验按已实现且已测试的候选契约，额外保存 paid_at_original；它仅用于无损回显，不参与领域计算。是否生产采用该列不属于本实验最终结论。
+- 不保存 paid_at_original 或其他原始时间字符串。
 - 不增加复杂的时间格式兼容层。
 - 不重复开展完整 DST、日历统计或跨环境交叉读取矩阵。
 - 不开展性能基准、并发、分布式时钟或多应用 Session 隔离。
@@ -56,7 +56,7 @@ EXP-10 已验收订单创建、支付、过期、结算日期及三种存储契�
 | 业务含义 | 候选 Java 类型 | 说明 |
 |---|---|---|
 | 创建、支付、过期等真实事件时间 | Instant | 领域层统一表示真实时间点 |
-| HTTP 支付时间请求字段 | String | 保留 JSON 解码后的原始文本；边界解析为 OffsetDateTime，再转换为 Instant |
+| HTTP 支付时间请求字段 | OffsetDateTime | 传输边界要求携带 offset；进入领域层立即转换为 Instant |
 | 结算日期 | LocalDate | 纯业务日历日期，不解释为 UTC 午夜 |
 | 订单业务地区 | ZoneId | 参与结算日期计算，持久化为 IANA ZoneId 字符串 |
 | 用户账户显示时区 | ZoneId | 客户端显示偏好；本实验不建立账户表、不持久化到订单 |
@@ -65,11 +65,11 @@ LocalDateTime 不用于表达已经确定的真实事件时间。用户在时间
 
 ### 3.2 HTTP 传输约定
 
-支付请求 DTO 采用 String，保留 JSON 解码后的原始文本。服务层解析 OffsetDateTime 后转换为 Instant；四种等价输入见独立预期与冻结 manifest。
+支付请求字段采用 JSON 字符串，映射到 OffsetDateTime。正式正向样本固定为带 +08:00 的输入；Z、+00:00、等价小数位数仅作单元测试，不扩展正式矩阵。DTO 使用限定 JSON 字符串的 Jackson 反序列化器，拒绝数值 epoch。
 
 进入业务层后执行 OffsetDateTime.toInstant()，后续只使用 Instant。响应中的真实事件时间使用 Instant，由 Jackson 输出 ISO-8601 UTC 字符串；业务日期使用 LocalDate；业务时区使用 ZoneId 字符串。
 
-请求不得使用无 offset 的当地日期时间或 Epoch 数值。原始文本与规范化时间在同一事务保存。GET 的 paidAt 返回原始文本，paidAtInstant 返回 UTC Instant；不得以规范化值替代原始文本。Jackson 必须使用字符串日期时间表示，不允许将 Instant 输出为 JSON 数值时间戳。
+请求不得使用无 offset 的当地日期时间或 Epoch 数值。原始 offset 不作为业务字段保存，也不要求响应保留请求字符串的字面形式。Jackson 必须使用字符串日期时间表示，不允许将 Instant 输出为 JSON 数值时间戳。
 
 ### 3.3 精度
 
@@ -79,7 +79,7 @@ LocalDateTime 不用于表达已经确定的真实事件时间。用户在时间
 - HTTP 输入可被精确表示为微秒时才允许写入。
 - 纳秒字段不满足 nano % 1000 == 0 时，在任何业务 DML 前拒绝。
 - 不截断、不四舍五入、不依赖 MySQL 隐式量化。
-- 小数位超过六位但多余位全为零时允许无损保存（如 .654321000）；非零亚微秒输入拒绝。
+- 本实验使用精确微秒正向样本；仅安排一个超微秒反例检查 HTTP 层拒绝位置。
 
 ## 4. 数据库存储契约
 
@@ -90,11 +90,10 @@ LocalDateTime 不用于表达已经确定的真实事件时间。用户在时间
 | S01 | TIMESTAMP(6) | Instant / TimestampInstant | MySQL 按 Session 时区显示转换，代表真实时间点 |
 | S02 | DATETIME(6) | Instant / UtcDatetime | 字段内容明确按 UTC 编码，不依赖 Session 转换 |
 | S03 | BIGINT | Instant / EpochMicros | 有符号整数 epoch 微秒，禁止浮点换算 |
-| 共用 | paid_at_original VARCHAR(64) ASCII ascii_bin | String | 原始时间文本 |
 | 共用 | settlement_date DATE | LocalDate | 业务结算日期 |
 | 共用 | business_time_zone VARCHAR(64) | ZoneId | 订单业务地区 |
 
-EXP-12 新建独立 exp12 表，不复用或修改 exp10、exp11 历史表。三种表的逻辑列相同：order_id、created_at、expired_at、paid_at、paid_at_original、settlement_date、business_time_zone。时间列不使用数据库自动时间默认值或 ON UPDATE。
+EXP-12 新建独立 exp12 表，不复用或修改 exp10、exp11 历史表。三种表的逻辑列相同：order_id、created_at、expired_at、paid_at、settlement_date、business_time_zone。时间列不使用数据库自动时间默认值或 ON UPDATE。
 
 ## 5. 固定环境与时区配置
 
@@ -154,7 +153,7 @@ storage 仅用于实验中选择 ts、dt、us 三种独立表，不代表生产 
 }
 ~~~
 
-支付请求 DTO 使用 String；边界解析为 OffsetDateTime 并转换为 Instant。业务时区在本轮固定为 Asia/Shanghai，由实验配置提供，不从用户显示时区推导。
+支付请求 DTO 使用 OffsetDateTime；业务层转换为 Instant。业务时区在本轮固定为 Asia/Shanghai，由实验配置提供，不从用户显示时区推导。
 
 GET 响应候选：
 
@@ -163,8 +162,7 @@ GET 响应候选：
   "orderId": "EXP12-ORDER-001",
   "createdAt": "2026-12-31T17:30:00.123456Z",
   "expiredAt": "2026-12-31T18:00:00.123456Z",
-  "paidAt": "2027-01-01T01:45:00.654321+08:00",
-  "paidAtInstant": "2026-12-31T17:45:00.654321Z",
+  "paidAt": "2026-12-31T17:45:00.654321Z",
   "settlementDate": "2027-01-01",
   "businessTimeZone": "Asia/Shanghai"
 }
@@ -182,9 +180,9 @@ GET 必须在先前事务提交后通过新的 HTTP 请求执行实际 SELECT，
 | Linux / Docker / MySQL System | UTC 固定 | 1 组固定基线 |
 | JDBC K3 / MySQL Session | UTC 固定 | 1 组固定契约 |
 
-正式环境/存储组合：5 × 3 × 3 = 45；每组合四种原始文本，共 180 个订单案例。
+正式组合：5 × 3 × 3 = 45。
 
-每个 J/G 组合启动一个独立 JVM HTTP 进程，在该进程中分别执行三种存储契约；共 15 个 JVM 进程、180 个订单。
+每个 J/G 组合启动一个独立 JVM HTTP 进程，在该进程中分别执行三种存储契约；共 15 个 JVM 进程、45 个订单。
 
 每个订单执行：
 1. HTTP POST 创建订单。
@@ -193,7 +191,7 @@ GET 必须在先前事务提交后通过新的 HTTP 请求执行实际 SELECT，
 4. 使用独立 MySQL CLI UTC Session 和 +08:00 Session 检查物理值。
 5. 发起新的 HTTP GET，核对原始 JSON 响应。
 
-设计基数为 180 次创建请求、180 次支付请求、180 次 GET，共 540 次正式 HTTP 请求；另有两个代表环境下的非法请求控制。环境健康检查及连接状态查询不计入业务请求数。
+设计基数为 45 次创建请求、45 次支付请求、45 次 GET，共 135 次正式 HTTP 请求；另有两个代表环境下的非法请求控制。环境健康检查及连接状态查询不计入业务请求数。
 
 ## 8. 固定独立业务样本
 
@@ -206,7 +204,7 @@ GET 必须在先前事务提交后通过新的 HTTP 请求执行实际 SELECT，
 | 过期 E0 | 2026-12-31T18:00:00.123456Z | 1798740000123456 |
 
 独立预期：
-- V01～V04 均转换为 P0，原始文本见独立预期，必须独立保存并逐字符回显。
+- 支付请求中的 2027-01-01T01:45:00.654321+08:00 必须转换为 P0。
 - E0 = T0 + 1800 秒。
 - 支付位于 [T0,E0) 内，订单支付成功。
 - P0 在 Asia/Shanghai 的结算日期为 2027-01-01。
@@ -249,11 +247,11 @@ Coverage、Correctness、Consistency、Evidence Valid 必须独立判断。
 | AC-EXP12-02 | 五种 JVM 时区均由独立进程运行；MySQL Global 三种取值均实际生效 |
 | AC-EXP12-03 | K3 驱动属性及每个物理连接的 Session UTC 均实际核实 |
 | AC-EXP12-04 | HTTP 请求真实经过 Spring MVC/Jackson，OffsetDateTime 正确转换为 Instant |
-| AC-EXP12-05 | 严格微秒契约生效；原始文本无损写读及回显；非法输入在业务 DML 前拒绝 |
+| AC-EXP12-05 | 严格微秒契约生效；非法输入在业务 DML 前拒绝 |
 | AC-EXP12-06 | 三种数据库存储契约的真实物理值、DATE 和业务 Zone 均符合独立预期 |
 | AC-EXP12-07 | B39 的 HTTP 请求、业务对象、SQL/绑定、提交和数据库实际值形成完整证据链 |
 | AC-EXP12-08 | B40 的新 HTTP GET 实际读取数据库，Instant、LocalDate、业务 Zone 的 JSON 响应正确 |
-| AC-EXP12-09 | 180 个 J/G/S/原始表示案例全部符合独立预期，等价业务值跨环境一致 |
+| AC-EXP12-09 | 45 个组合全部符合独立预期，等价业务值跨环境一致 |
 | AC-EXP12-10 | 反例、归档自测、原始证据哈希、四维验证及资源清理符合预期 |
 | AC-EXP12-11 | EXP-10/11 历史实现及归档保持不变；不扩大到 B41～B49 或最终规范 |
 
@@ -267,11 +265,11 @@ Coverage、Correctness、Consistency、Evidence Valid 必须独立判断。
 4. 用户在固定 VMware Ubuntu 环境执行无数据库准备验证并提供完整日志。
 5. AI 修复问题并完成独立静态覆盖审查。
 6. 用户执行单环境真实 MySQL 预演，覆盖三种存储契约。
-7. AI 审查预演及容量，确认后执行完整 45 组合、180 案例。
+7. AI 审查预演及容量，确认后执行完整 45 组合。
 8. 用户执行正式矩阵并提供原始 HTTP/SQL/CLI 日志、ZIP 和独立清理结果。
 9. AI 独立复核四维、编写 RPT-12 并同步进度。
 
-方案及独立预期已于 2026-12-14 确认。无数据库准备已通过；单环境预演选 JVM Asia/Shanghai、Global +08:00，三种存储×四种输入，覆盖 12 订单、36 正式路径请求；此预演不替代完整矩阵。
+2026-12-14：按用户已确认方案恢复 45 案例、135 正向请求、2 反例；新版 manifest schemaVersion=2。单环境预演选 JVM Asia/Shanghai、Global +08:00，覆盖三种存储、3 案例、9 正向 HTTP、2 反例、6 次支付后 CLI 核对。历史 180 案例版保留在 Git 及本地证据中，只作探索，不作为本实验最终契约。
 
 ## 13. 明确限制
 

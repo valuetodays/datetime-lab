@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -47,13 +48,12 @@ class Exp12OrderServiceTest {
         assertEquals(T0, row.created);
         assertEquals(E0, row.expired);
         assertNull(row.paid);
-        assertNull(row.paidAtOriginal);
         assertNull(row.settlement);
         assertEquals("Asia/Shanghai", row.zone);
     }
 
     @Test
-    void eachEquivalentTextFormIsPersistedWithoutNormalization() {
+    void eachEquivalentTextFormProducesSameInstant() {
         String[] inputs = {
                 "2027-01-01T01:45:00.654321+08:00",
                 "2027-01-01T01:45:00.654321000+08:00",
@@ -64,48 +64,45 @@ class Exp12OrderServiceTest {
             reset(mapper);
             when(mapper.selectTs(ORDER_ID))
                     .thenReturn(new Exp12OrderRow(
-                            new Order(ORDER_ID, T0, E0, null, BUSINESS_ZONE), null, null));
+                            new Order(ORDER_ID, T0, E0, null, BUSINESS_ZONE), null));
             when(mapper.payTs(any())).thenReturn(1);
 
             assertEquals(new OrderMutationResponse(ORDER_ID, "PAID"),
-                    service.pay("ts", ORDER_ID, input));
+                    service.pay("ts", ORDER_ID, OffsetDateTime.parse(input)));
 
             ArgumentCaptor<Exp12OrderRow> captor = ArgumentCaptor.forClass(Exp12OrderRow.class);
             verify(mapper).payTs(captor.capture());
             Exp12OrderRow row = captor.getValue();
-            assertEquals(input, row.paidAtOriginal);
             assertEquals(P0, row.paid);
             assertEquals(LocalDate.of(2027, 1, 1), row.settlement);
         }
     }
 
     @Test
-    void getReturnsOriginalTextAndSeparatelyReturnsNormalizedInstant() {
-        String original = "2027-01-01T01:45:00.654321000+08:00";
+    void getReturnsNormalizedInstant() {
         Order paid = new Order(ORDER_ID, T0, E0, P0, BUSINESS_ZONE);
         when(mapper.selectDt(ORDER_ID)).thenReturn(new Exp12OrderRow(
-                paid, LocalDate.of(2027, 1, 1), original));
+                paid, LocalDate.of(2027, 1, 1)));
 
         OrderApiResponse response = service.get("dt", ORDER_ID);
 
-        assertEquals(original, response.paidAt());
-        assertEquals(P0, response.paidAtInstant());
+        assertEquals(P0, response.paidAt());
         assertEquals(T0, response.createdAt());
         assertEquals(E0, response.expiredAt());
         assertEquals(LocalDate.of(2027, 1, 1), response.settlementDate());
     }
 
     @Test
-    void missingOffsetIsRejectedBeforeAnyMapperCall() {
+    void nullPaymentIsRejectedBeforeAnyMapperCall() {
         assertThrows(IllegalArgumentException.class,
-                () -> service.pay("ts", ORDER_ID, "2027-01-01T01:45:00.654321"));
+                () -> service.pay("ts", ORDER_ID, null));
         verifyNoInteractions(mapper);
     }
 
     @Test
     void subMicrosecondValueIsRejectedBeforeAnyMapperCall() {
         assertThrows(IllegalArgumentException.class,
-                () -> service.pay("ts", ORDER_ID, "2027-01-01T01:45:00.654321001+08:00"));
+                () -> service.pay("ts", ORDER_ID, OffsetDateTime.parse("2027-01-01T01:45:00.654321001+08:00")));
         verifyNoInteractions(mapper);
     }
 

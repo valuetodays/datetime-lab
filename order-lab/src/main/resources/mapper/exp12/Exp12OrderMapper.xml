@@ -6,31 +6,28 @@
     <result property="created" column="created_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant"/>
     <result property="expired" column="expired_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant"/>
     <result property="paid" column="paid_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant"/>
-    <result property="paidAtOriginal" column="paid_at_original" javaType="java.lang.String" jdbcType="VARCHAR"/>
     <result property="settlement" column="settlement_date" javaType="java.time.LocalDate" jdbcType="DATE" typeHandler="org.apache.ibatis.type.LocalDateTypeHandler"/>
     <result property="zone" column="business_time_zone"/>
   </resultMap>
   <insert id="insertTs">
     INSERT INTO exp12_order_ts
-      (order_id, created_at, expired_at, paid_at, paid_at_original, settlement_date, business_time_zone)
+      (order_id, created_at, expired_at, paid_at, settlement_date, business_time_zone)
     VALUES
       (#{id},
        #{created,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant},
        #{expired,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant},
        #{paid,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant},
-       #{paidAtOriginal,jdbcType=VARCHAR},
        #{settlement,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler},
        #{zone})
   </insert>
   <update id="payTs">
     UPDATE exp12_order_ts
        SET paid_at = #{paid,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$TimestampInstant},
-           paid_at_original = #{paidAtOriginal,jdbcType=VARCHAR},
            settlement_date = #{settlement,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
      WHERE order_id = #{id} AND paid_at IS NULL
   </update>
   <select id="selectTs" resultMap="mapTs">
-    SELECT order_id, created_at, expired_at, paid_at, paid_at_original, settlement_date, business_time_zone
+    SELECT order_id, created_at, expired_at, paid_at, settlement_date, business_time_zone
       FROM exp12_order_ts WHERE order_id = #{id}
   </select>
 
@@ -39,31 +36,28 @@
     <result property="created" column="created_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime"/>
     <result property="expired" column="expired_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime"/>
     <result property="paid" column="paid_at" javaType="java.time.Instant" jdbcType="TIMESTAMP" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime"/>
-    <result property="paidAtOriginal" column="paid_at_original" javaType="java.lang.String" jdbcType="VARCHAR"/>
     <result property="settlement" column="settlement_date" javaType="java.time.LocalDate" jdbcType="DATE" typeHandler="org.apache.ibatis.type.LocalDateTypeHandler"/>
     <result property="zone" column="business_time_zone"/>
   </resultMap>
   <insert id="insertDt">
     INSERT INTO exp12_order_dt
-      (order_id, created_at, expired_at, paid_at, paid_at_original, settlement_date, business_time_zone)
+      (order_id, created_at, expired_at, paid_at, settlement_date, business_time_zone)
     VALUES
       (#{id},
        #{created,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime},
        #{expired,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime},
        #{paid,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime},
-       #{paidAtOriginal,jdbcType=VARCHAR},
        #{settlement,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler},
        #{zone})
   </insert>
   <update id="payDt">
     UPDATE exp12_order_dt
        SET paid_at = #{paid,javaType=java.time.Instant,jdbcType=TIMESTAMP,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$UtcDatetime},
-           paid_at_original = #{paidAtOriginal,jdbcType=VARCHAR},
            settlement_date = #{settlement,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
      WHERE order_id = #{id} AND paid_at IS NULL
   </update>
   <select id="selectDt" resultMap="mapDt">
-    SELECT order_id, created_at, expired_at, paid_at, paid_at_original, settlement_date, business_time_zone
+    SELECT order_id, created_at, expired_at, paid_at, settlement_date, business_time_zone
       FROM exp12_order_dt WHERE order_id = #{id}
   </select>
 
@@ -72,31 +66,28 @@
     <result property="created" column="created_at" javaType="java.time.Instant" jdbcType="BIGINT" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$EpochMicros"/>
     <result property="expired" column="expired_at" javaType="java.time.Instant" jdbcType="BIGINT" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$EpochMicros"/>
     <result property="paid" column="paid_at" javaType="java.time.Instant" jdbcType="BIGINT" typeHandler="io.github.valuetodays.datetime.persistence.Handlers$EpochMicros"/>
-    <result property="paidAtOriginal" column="paid_at_original" javaType="java.lang.String" jdbcType="VARCHAR"/>
     <result property="settlement" column="settlement_date" javaType="java.time.LocalDate" jdbcType="DATE" typeHandler="org.apache.ibatis.type.LocalDateTypeHandler"/>
     <result property="zone" column="business_time_zone"/>
   </resultMap>
   <insert id="insertUs">
     INSERT INTO exp12_order_us
-      (order_id, created_at, expired_at, paid_at, paid_at_original, settlement_date, business_time_zone)
+      (order_id, created_at, expired_at, paid_at, settlement_date, business_time_zone)
     VALUES
       (#{id},
        #{created,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros},
        #{expired,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros},
        #{paid,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros},
-       #{paidAtOriginal,jdbcType=VARCHAR},
        #{settlement,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler},
        #{zone})
   </insert>
   <update id="payUs">
     UPDATE exp12_order_us
        SET paid_at = #{paid,javaType=java.time.Instant,jdbcType=BIGINT,typeHandler=io.github.valuetodays.datetime.persistence.Handlers$EpochMicros},
-           paid_at_original = #{paidAtOriginal,jdbcType=VARCHAR},
            settlement_date = #{settlement,javaType=java.time.LocalDate,jdbcType=DATE,typeHandler=org.apache.ibatis.type.LocalDateTypeHandler}
      WHERE order_id = #{id} AND paid_at IS NULL
   </update>
   <select id="selectUs" resultMap="mapUs">
-    SELECT order_id, created_at, expired_at, paid_at, paid_at_original, settlement_date, business_time_zone
+    SELECT order_id, created_at, expired_at, paid_at, settlement_date, business_time_zone
       FROM exp12_order_us WHERE order_id = #{id}
   </select>
 </mapper>

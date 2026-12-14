@@ -11,18 +11,16 @@ public final class Exp12OrderRow {
     public Instant created;
     public Instant expired;
     public Instant paid;
-    public String paidAtOriginal;
     public LocalDate settlement;
     public String zone;
 
     public Exp12OrderRow() {}
 
-    public Exp12OrderRow(Order order, LocalDate settlement, String paidAtOriginal) {
+    public Exp12OrderRow(Order order, LocalDate settlement) {
         this.id = order.orderId();
         this.created = order.createdAt();
         this.expired = order.expiredAt();
         this.paid = order.paidAt();
-        this.paidAtOriginal = paidAtOriginal;
         this.settlement = settlement;
         this.zone = order.businessTimeZone().getId();
     }

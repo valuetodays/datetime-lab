@@ -3,8 +3,6 @@ package io.github.valuetodays.datetime.orderapi;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.time.format.DateTimeParseException;
-import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.Set;
 import io.github.valuetodays.datetime.lab.business.Order;
@@ -16,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class Exp12OrderService {
     private static final Set<String> STORAGE = Set.of("ts", "dt", "us");
     private static final String ID_PATTERN = "[A-Za-z0-9_-]{1,128}";
-    private static final int MAX_ORIGINAL_LENGTH = 64;
 
     private final Exp12OrderMapper mapper;
     private final OrderTimeService timeService;
@@ -36,7 +33,7 @@ public class Exp12OrderService {
         Exp12Evidence.emit("DOMAIN", "CREATE", order.orderId(), order.createdAt().toString(),
                 order.expiredAt().toString(), "<NULL>", order.businessTimeZone().getId());
 
-        Exp12OrderRow row = new Exp12OrderRow(order, null, null);
+        Exp12OrderRow row = new Exp12OrderRow(order, null);
         int count = switch (storage) {
             case "ts" -> mapper.insertTs(row);
             case "dt" -> mapper.insertDt(row);
@@ -49,13 +46,13 @@ public class Exp12OrderService {
     }
 
     @Transactional
-    public OrderMutationResponse pay(String storage, String orderId, String originalPaidAt) {
+    public OrderMutationResponse pay(String storage, String orderId, OffsetDateTime parsed) {
         requireStorage(storage);
         requireOrderId(orderId);
-        OffsetDateTime parsed = parseOriginal(originalPaidAt);
+        if (parsed == null) throw new IllegalArgumentException("paidAt is required");
         Instant payment = parsed.toInstant();
         requireMicrosecond(payment);
-        Exp12Evidence.emit("DTO", String.class.getName(), originalPaidAt,
+        Exp12Evidence.emit("DTO", OffsetDateTime.class.getName(), parsed.toString(),
                 parsed.getOffset().toString(), payment.toString());
 
         Exp12OrderRow stored = select(storage, orderId);
@@ -65,11 +62,10 @@ public class Exp12OrderService {
         Order paid = timeService.markPaid(unpaid, payment);
         LocalDate settlementDate = timeService.settlementDate(paid)
                 .orElseThrow(() -> new IllegalStateException("missing settlement date"));
-        Exp12OrderRow update = new Exp12OrderRow(paid, settlementDate, originalPaidAt);
+        Exp12OrderRow update = new Exp12OrderRow(paid, settlementDate);
         Exp12Evidence.emit("DOMAIN", "PAY", paid.orderId(), paid.createdAt().toString(),
                 paid.expiredAt().toString(), paid.paidAt().toString(),
-                settlementDate.toString(), paid.businessTimeZone().getId(),
-                originalPaidAt);
+                settlementDate.toString(), paid.businessTimeZone().getId());
 
         int count = switch (storage) {
             case "ts" -> mapper.payTs(update);
@@ -78,8 +74,7 @@ public class Exp12OrderService {
             default -> throw new IllegalArgumentException("unsupported storage");
         };
         if (count != 1) throw new IllegalStateException("EXP12_UPDATE_COUNT:" + count);
-        Exp12Evidence.emit("DML", "UPDATE", storage, orderId, Integer.toString(count),
-                originalPaidAt);
+        Exp12Evidence.emit("DML", "UPDATE", storage, orderId, Integer.toString(count));
         return new OrderMutationResponse(orderId, "PAID");
     }
 
@@ -95,23 +90,13 @@ public class Exp12OrderService {
         if (!Objects.equals(expectedSettlement, row.settlement)) {
             throw new IllegalStateException("EXP12_SETTLEMENT_MISMATCH");
         }
-        if (order.paidAt() == null) {
-            if (row.paidAtOriginal != null) throw new IllegalStateException("EXP12_UNEXPECTED_ORIGINAL_TIME");
-        } else {
-            if (row.paidAtOriginal == null) throw new IllegalStateException("EXP12_MISSING_ORIGINAL_TIME");
-            OffsetDateTime original = parseOriginal(row.paidAtOriginal);
-            if (!original.toInstant().equals(order.paidAt())) {
-                throw new IllegalStateException("EXP12_RAW_INSTANT_MISMATCH");
-            }
-        }
         Exp12Evidence.emit("DOMAIN", "GET", order.orderId(), order.createdAt().toString(),
                 order.expiredAt().toString(),
                 order.paidAt() == null ? "<NULL>" : order.paidAt().toString(),
-                row.paidAtOriginal == null ? "<NULL>" : row.paidAtOriginal,
                 row.settlement == null ? "<NULL>" : row.settlement.toString(),
                 order.businessTimeZone().getId());
         return new OrderApiResponse(order.orderId(), order.createdAt(), order.expiredAt(),
-                row.paidAtOriginal, order.paidAt(), row.settlement, order.businessTimeZone().getId());
+                order.paidAt(), row.settlement, order.businessTimeZone().getId());
     }
 
     private Exp12OrderRow select(String storage, String orderId) {
@@ -121,17 +106,6 @@ public class Exp12OrderService {
             case "us" -> mapper.selectUs(orderId);
             default -> throw new IllegalArgumentException("unsupported storage");
         };
-    }
-
-    private static OffsetDateTime parseOriginal(String original) {
-        if (original == null || original.isEmpty() || original.length() > MAX_ORIGINAL_LENGTH) {
-            throw new IllegalArgumentException("paidAt must be a non-empty ISO-8601 string of at most 64 characters");
-        }
-        try {
-            return OffsetDateTime.parse(original, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-        } catch (DateTimeParseException exception) {
-            throw new IllegalArgumentException("paidAt must be an ISO-8601 date-time with an explicit offset", exception);
-        }
     }
 
     private static void requireStorage(String storage) {
