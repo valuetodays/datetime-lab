@@ -9,7 +9,7 @@
 | 英文名称 | MySQL Persistence Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | [OBJ-01-A](OBJ-01-A-java-application.md) |
-| 当前状态 | B01～B49 子项全部通过（49/49）；[RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md) 已签发，AC-B01执行条件适用性及目标整体综合验收待完成 |
+| 当前状态 | 已通过（指定范围，B01～B49 49/49，AC-B01～16 16/16；[综合验收记录](OBJ-01-B-acceptance.md)） |
 | 建议实验工程 | mysql-lab、jdbc-lab、spring-boot-lab |
 
 ## 2. 研究背景
@@ -250,7 +250,7 @@ B16～B24 在 EXP-08 指定范围通过，详见 [RPT-08](../reports/RPT-08-jdbc
 
 B25～B31 在 EXP-09 指定范围正式通过，18项 AC 全部满足，详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md)。15环境持久化框架矩阵通过，不等于完整业务15组矩阵通过。
 
-B32～B35 在 EXP-10 指定范围正式通过，13项 AC 全部满足，15环境×3存储契约、1551检查点、19类注入通过，见 [RPT-10](../reports/RPT-10-order-time-persistence.md)。B36～38 已由 EXP-11 验收，B39～40 已由 EXP-12 验收，B41～42 已由 EXP-13 验收，B43～49 已由 [RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md) 验收，整体综合验收待完成。
+B32～B35 在 EXP-10 指定范围正式通过，13项 AC 全部满足，15环境×3存储契约、1551检查点、19类注入通过，见 [RPT-10](../reports/RPT-10-order-time-persistence.md)。B36～38 已由 EXP-11 验收，B39～40 已由 EXP-12 验收，B41～42 已由 EXP-13 验收，B43～49 已由 [RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md) 验收，整体综合验收已通过，见[综合验收记录](OBJ-01-B-acceptance.md)。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -294,7 +294,7 @@ B41～B42 已在 EXP-13 指定范围通过：15条跨环境路径×3存储、双
 | B48 | 跨环境业务结果比较 |
 | B49 | 自动化实验报告生成 |
 
-B43～49 在 EXP-14 指定范围正式通过（[RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md)），15环境×3存储、20143动作、10/10 AC14、10/10注入；不等同各级目标综合AC已签发。
+B43～49 在 EXP-14 指定范围正式通过（[RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md)），15环境×3存储、20143动作、10/10 AC14、10/10注入；目标综合AC已单独签发，见[综合验收记录](OBJ-01-B-acceptance.md)。
 
 ## 10. 正式验收实验矩阵
 
@@ -484,6 +484,6 @@ MySQL System Time Zone、Docker 容器时区及其他环境变量作为后续扩
 应用无需修改 MySQL 服务端的全局时区，即可保证核心业务结果正确且一致。
 
 本目标通过后，可以根据研究进度继续扩展 Docker、操作系统及其他中间件的时区无关性验证。
-## 15. 当前综合验收交接（2026-12-15）
+## 15. 综合验收结论（2026-12-15）
 
-子项49/49，RPT-14已签发。AC-B01～16 逐项证据映射见 [RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md) §9；特别保留AC-B01执行条件适用性判断。正式矩阵已完成，无须重跑。整体通过状态只在最终综合AC审查后更新。
+B01～B49（49/49）、AC-B01～16（16/16）在指定范围全部通过。详见[OBJ-01-B 综合验收记录](OBJ-01-B-acceptance.md)。AC-B01在历史A正式范围内持续有效，未在Ubuntu重跑A矩阵，OS/Docker专项未纳入本次验收。OBJ-01整体仍需AC-01～08独立签发；不再重复已验收实验。

@@ -6,9 +6,9 @@
 
 ## 1. 当前目标
 
-- [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：验证中，整体未通过。
+- [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：A、B均通过（83/83），整体AC-01～08待综合签发。
 - [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：已通过，A01～A34 全部完成指定时区矩阵验收；详见 [RPT-05](reports/RPT-05-java-timezone-automation.md)。
-- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：B01～B49 子项全部通过（49/49），详见 [RPT-14](reports/RPT-14-integrated-timezone-acceptance.md) 及 RPT-06～13；AC-B01执行条件适用性及总体综合签发待完成。
+- [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：已通过（49/49子项、16/16 AC，指定范围），见[综合验收记录](objectives/OBJ-01-B-acceptance.md)。
 - Docker、其他操作系统及语言：后续按目标逐步立项。
 
 核心目标不是强制 JVM 使用 UTC，而是在相同输入、真实时间点及业务规则下，不因环境默认时区改变而得到错误业务结果。
@@ -117,6 +117,10 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 2026-12-14 用户逐项确认 D01～D09。已编写[正式方案设计稿](experiments/EXP-14-integrated-timezone-acceptance.md)及[独立预期](experiments/EXP-14-integrated-timezone-acceptance-expectations.md)，用户已整体确认方案与独立预期并授权实现。历史证据复用+轻量真实综合实验；15环境×3存储=45组，同批订单贯穿 HTTP、持久化、独立读取、过期及统计；每组6订单，共270；4类真实反例/12覆盖组合、10类归档注入；三层语义比较、四维独立验收；自动化进度、UTC/monotonic_ns 耗时、历史索引及原始归档；逐项综合 B43～49、AC-B01～16、OBJ-01 AC-01～08。保护历史代码和清单，不重跑历史、不提前确定工程规范。第一阶段新增独立 Java Reader、EXP-12 同表查询适配（24 原 SQL 语义+3 cohort SELECT+6 BETWEEN SELECT）、专用 NEG02 错写入口、5项契约测试；原 HTTP 复用、历史 Java/XML/DDL/POM 不改。详见[Java 集成候选](../order-lab/exp14-java-integration.md)。AI 环境无 Maven/Docker，仅静态审查，未编译/测试。第二阶段新增独立 Python 业务模型、候选清单生成器、紧凑计数契约及11项模型自测，设计20,143业务/观察动作（1,035 HTTP、1,803 CLI、17,304 Reader、1 writer）；详见[工具README](../tools/integration-timezone-matrix/README.md)。未运行Python自测，未生成或冻结展开manifest；第三阶段新增真实编排候选 run.py、阶段计时 timing.py、6项编排契约自测：固定 m01 独占、Global切换、HTTP/CLI/Reader/NEG Writer、实际Reader完成键、资源保护及失败封存。真实 pilot/matrix 明确锁定，尚未接通独立验证、故障注入、历史索引、审查授权及最终报告；所有新测试未运行，无真实执行结果。第四阶段新增 verify.py、fault_suite.py、9项局部验证自测：四维原始证据复验、真实SQL成员/COUNT、桶分区、跨环境/跨存储比较、十类原档副本注入；尚未实际运行，历史可信索引及运行入口尚未接通，待固定VM验证真实协议。第五阶段核对RPT-05～13九报告、十二正式ZIP引用、十正式被测HEAD，新增历史证据索引、AC映射、57文件连续性基线及4项自测；56相同仅工具README差异，根.gitignore只增加归档忽略。原始ZIP未重验，AC-B01仍待执行条件适用性审查。详见[历史证据审查](../tools/integration-timezone-matrix/history-review.md)。第六阶段接通prepare/pilot/matrix/verify/report、外部阶段审查授权、原始复验与FI/报告、外部端到端计时和3项集成自测；详见[集成说明](../tools/integration-timezone-matrix/integration-review.md)。2026-12-15 在固定VM Prepare实际通过（33 Python、31 Java、12.941s）；Pilot-01 已授权并完成1365业务/观察动作，34.395s后RUNTIME_FAIL（runtime-verification: Counter(mapping) 错误）。原始ZIP及40个文件哈希匹配，独立业务证据抽取未发现与冻结预期不符；本次修复计数并新增回归测试及只读失败诊断入口，尚未运行修正版完整验证器。当时保留MySQL资源待审查。之后修正版只读诊断四维PASS，资源恢复清理PASS（1.785s）；Prepare-02 34 Python/31 Java、10.513s；Pilot-02四维、10FI、cleanup通过（38.987s）；同HEAD 363712770fbd4d165d4af7870b10d84f47fd0d7e 完整Matrix，原始ZIP SHA caec5f94a90ecf3e78522d40647aacd2fd1341e422a2d3273d3f86ffef778dd1，execution SHA a52490c63bf2fa645a5c376d4998f083d3633f67e30d067dcf6825a9374a2ff1，276.880s，AI独立核对83封存/5伴随哈希、371输入前后映射、20143键、1035HTTP/1803CLI/17304Reader、17258实际成员/COUNT/边界绑定、31JVM、十FI报告与清理。10/10 AC14，B43～49正式通过，详见[RPT-14](reports/RPT-14-integrated-timezone-acceptance.md)。B49/49，整体子项83/83；AC-B01执行条件适用性及目标整体签发仍待完成。
 
+## 5.8 OBJ-01-B 综合验收（2026-12-15）
+
+在 RPT-14 签发后，重新读取 OBJ-01/A/B、RPT-05～14、EXP-14 D01/D09 及实际Git树。AC-B01：原A正式范围历史证据持续有效，三版本57项输入56相同仅工具README不同，两工程tree、POM、测试、冻结预期不变；Windows/Python3.12.7与B Ubuntu/Python3.12.3是各自阶段固定条件，不宣称A在Ubuntu重新通过，不改变原标准。AC-B02～16逐项通过，B49/49、16/16 AC正式验收。见[综合验收记录](objectives/OBJ-01-B-acceptance.md)。A34/34及11/11保持原结论；OBJ-01整体83/83，下一步审查AC-01～08、签发OBJ-01及研究发现整理。无须重跑实验，规范后续共同确认。
+
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |
@@ -156,7 +160,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 datetime-lab 研究。先读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01/A/B、RPT-05～14及EXP-14正式方案。正式Matrix被测 363712770fbd4d165d4af7870b10d84f47fd0d7e，RPT-14已签发，A34/34、B49/49、83/83子项全部验收；下一步仅综合审查AC-B01～16及OBJ-01 AC-01～08，尤其历史Windows范围与本轮Ubuntu的适用性，不宣称本轮A复测、不重跑历史。工程规范另行共同确认。
+> 继续 datetime-lab 研究。读取实际 HEAD、README、AGENTS、PROGRESS、OBJ-01/A/B、[OBJ-01-B 综合验收](objectives/OBJ-01-B-acceptance.md)及RPT-05～14。A34/34、11/11 AC，B49/49、16/16 AC均已正式通过（各自指定范围），83/83子项全部验收；下一步仅审查OBJ-01 AC-01～08并签发总体结论，明确研究发现和限制，不重跑历史、不提前选择唯一生产存储。工程规范另行共同确认。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
 

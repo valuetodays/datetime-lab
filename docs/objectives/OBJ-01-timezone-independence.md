@@ -9,7 +9,7 @@
 | 目标名称 | 运行环境时区无关性 |
 | 英文名称 | Runtime Environment Time Zone Independence |
 | 目标类型 | 总体研究目标 |
-| 当前状态 | A34/34、B49/49，83/83子项已验收；整体AC综合验收待完成 |
+| 当前状态 | A、B均已通过（83/83子项）；OBJ-01 AC-01～08 综合验收待完成 |
 
 ## 2. 研究背景
 
@@ -116,7 +116,7 @@
 | 编号 | 目标名称 | 依赖目标 | 状态 |
 |---|---|---|---|
 | [OBJ-01-A](OBJ-01-A-java-application.md) | Java 应用级时区无关性 | 无 | 已通过（A01～A34，指定范围） |
-| [OBJ-01-B](OBJ-01-B-mysql-persistence.md) | MySQL 持久化级时区无关性 | OBJ-01-A | B01～B49 子项全部通过（49/49）；综合AC验收待完成 |
+| [OBJ-01-B](OBJ-01-B-mysql-persistence.md) | MySQL 持久化级时区无关性 | OBJ-01-A | 已通过（B01～B49，49/49；AC-B01～16，16/16；[综合验收记录](OBJ-01-B-acceptance.md)） |
 
 ### 5.1 第一阶段：Java 应用级验证
 
