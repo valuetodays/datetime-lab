@@ -6,7 +6,7 @@
 
 ## 1. 当前目标
 
-- [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：已通过（83/83子项，8/8总体AC，当前正式范围），见[最终综合验收](objectives/OBJ-01-acceptance.md)；工程规范待共同制定。
+- [OBJ-01：运行环境时区无关性](objectives/OBJ-01-timezone-independence.md)：已通过（83/83子项，8/8总体AC，当前正式范围），见[最终综合验收](objectives/OBJ-01-acceptance.md)；[工程规范 V1.0](standards/README.md) 已编制。
 - [OBJ-01-A：Java 应用级时区无关性](objectives/OBJ-01-A-java-application.md)：已通过，A01～A34 全部完成指定时区矩阵验收；详见 [RPT-05](reports/RPT-05-java-timezone-automation.md)。
 - [OBJ-01-B：MySQL 持久化级时区无关性](objectives/OBJ-01-B-mysql-persistence.md)：已通过（49/49子项、16/16 AC，指定范围），见[综合验收记录](objectives/OBJ-01-B-acceptance.md)。
 - Docker、其他操作系统及语言：后续按目标逐步立项。
@@ -125,6 +125,10 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 重新核对总体目标、A/B验收、RPT-01～14、EXP-14 D01/D09及研究发现。AC-01～08逐项通过；A34/34、B49/49、14/14实验、83/83子项、总体8/8 AC，见[最终综合验收](objectives/OBJ-01-acceptance.md)。AC-04限定已研究JVM/Global范围，MySQL System原生补充不等于完整业务矩阵；OS/Docker专项未立项。AC-08为可形成规范的证据充分性，不是规范已发布。新增[FND-02](findings/FND-02-mysql-persistence-timezone-independence.md)，16项持久化发现与FND-01共同作为规范决策依据。保留原报告、冻结输入和限制，不重跑历史。下一阶段共同确定工程规范的目标、范围、结构及逐项决策；不提前指定唯一生产存储方案，不新增实验目标。
 
+## 5.10 工程规范 V1.0（2026-12-15）
+
+用户确认规范定位、时间语义及Clock等决策后，要求直接给出总体结论并编写文档。已建立[STD-00～STD-10](standards/README.md)（73条规则），包含MUST/SHOULD/MAY、默认UTC DATETIME(6)+微秒+Instant+K3、允许TS6/BIGINT微秒替代、正确/错误示例、证据及项目验收清单。默认存储属于工程推荐，不是实验唯一优选；保留各版本和未验证范围，代码片段未在本次文档提交重新编译。后续可将规范用于实际项目设计与代码审查，或经用户确认开展新研究；无须重跑既有实验。
+
 ## 6. 重要历史代码及报告提交
 
 | 提交 | 用途 |
@@ -164,7 +168,7 @@ EXP-07 指定范围15项标准通过，B09～B15验收；OBJ-01-B 累计15/49，
 
 在新对话发送：
 
-> 继续 datetime-lab。读取实际 HEAD、README、AGENTS、PROGRESS、[OBJ-01 最终验收](objectives/OBJ-01-acceptance.md)、[OBJ-01-B 综合验收](objectives/OBJ-01-B-acceptance.md)、FND-01/02及相关RPT。OBJ-01在当前正式范围已通过：A34/34、B49/49、83/83子项、14/14实验、8/8总体AC。下一步共同讨论日期与时间管理工程规范的目标、适用范围、结构及逐项决策，不重跑历史，不提前选定唯一存储方案，不把OS/Docker等未立项方向当成已验证。
+> 继续 datetime-lab。先读取实际 HEAD、README、AGENTS、PROGRESS、[OBJ-01最终验收](objectives/OBJ-01-acceptance.md)、FND-01/02和[工程规范V1.0](standards/README.md)。当前正式研究83/83子项、14/14实验、8/8总体AC已通过，STD-00～10已编制。默认UTC DATETIME(6)+Instant+微秒+K3，允许经验证替代；具体应用须按STD-10实际验收。后续按用户需求应用规范或共同立项新研究，不重跑历史、不扩大未验证范围。
 
 如旧对话原始日志不可访问，重新上传所需文件即可。不依赖聊天记忆恢复实验结果。
 

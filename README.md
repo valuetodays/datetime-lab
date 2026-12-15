@@ -20,7 +20,7 @@
 | OBJ-01-A | Java 应用级时区无关性 | 已通过（A01～A34，指定范围） |
 | OBJ-01-B | MySQL 持久化级时区无关性 | 已通过（49/49子项，16/16 AC，指定范围） |
 
-[OBJ-01 最终综合验收](docs/objectives/OBJ-01-acceptance.md) · [研究发现](docs/findings/README.md)。研究验收已完成，工程规范待共同制定；未正式立项的扩展范围不视为已验证。
+[OBJ-01 最终综合验收](docs/objectives/OBJ-01-acceptance.md) · [研究发现](docs/findings/README.md)。研究验收已完成，[日期与时间管理工程规范 V1.0](docs/standards/README.md) 已编制；未正式立项的扩展范围不视为已验证。
 
 ## 仓库结构
 
