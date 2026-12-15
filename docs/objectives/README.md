@@ -8,9 +8,9 @@
 
 | 编号 | 研究目标 | 状态 |
 |---|---|---|
-| [OBJ-01](OBJ-01-timezone-independence.md) | 运行环境时区无关性 | 验证中，整体未通过 |
+| [OBJ-01](OBJ-01-timezone-independence.md) | 运行环境时区无关性 | 83/83子项已验收；整体AC综合验收待完成 |
 | [OBJ-01-A](OBJ-01-A-java-application.md) | Java 应用级时区无关性 | 已通过（A01～A34，指定范围） |
-| [OBJ-01-B](OBJ-01-B-mysql-persistence.md) | MySQL 持久化级时区无关性 | 部分通过（B01～B42，42/49；其余待验证） |
+| [OBJ-01-B](OBJ-01-B-mysql-persistence.md) | MySQL 持久化级时区无关性 | 子项49/49已验收；综合AC验收待完成 |
 
 ## 2. 目标关系
 

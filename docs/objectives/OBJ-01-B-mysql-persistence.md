@@ -9,7 +9,7 @@
 | 英文名称 | MySQL Persistence Time Zone Independence |
 | 上级目标 | [OBJ-01](OBJ-01-timezone-independence.md) |
 | 前置依赖 | [OBJ-01-A](OBJ-01-A-java-application.md) |
-| 当前状态 | 部分通过（B01～B42，42/49；[RPT-06](../reports/RPT-06-mysql-native-time.md)、[RPT-07](../reports/RPT-07-mysql-field-types.md)、[RPT-08](../reports/RPT-08-jdbc-native-time.md)、[RPT-09](../reports/RPT-09-persistence-framework-time.md)、[RPT-10](../reports/RPT-10-order-time-persistence.md)、[RPT-11](../reports/RPT-11-order-time-query-statistics.md)、[RPT-12](../reports/RPT-12-http-time-api.md)、[RPT-13](../reports/RPT-13-cross-environment.md)） |
+| 当前状态 | B01～B49 子项全部通过（49/49）；[RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md) 已签发，AC-B01执行条件适用性及目标整体综合验收待完成 |
 | 建议实验工程 | mysql-lab、jdbc-lab、spring-boot-lab |
 
 ## 2. 研究背景
@@ -203,7 +203,7 @@ MySQL System Time Zone 作为补充实验变量进行研究。
 
 ### 9.1 MySQL 原生时间机制（已验收）
 
-B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B15 已由 EXP-07 验收，B16～B24 已由 EXP-08 验收，B25～B31 已由 EXP-09 验收，B32～B35 已由 EXP-10 验收，B36～B38 已由 EXP-11 验收，B39～B40 已由 EXP-12 验收，B41～B42 已由 EXP-13 验收，B43～B49 待验证。
+B01～B08 在 EXP-06 指定范围通过，详见 [RPT-06](../reports/RPT-06-mysql-native-time.md)。B09～B15 已由 EXP-07 验收，B16～B24 已由 EXP-08 验收，B25～B31 已由 EXP-09 验收，B32～B35 已由 EXP-10 验收，B36～B38 已由 EXP-11 验收，B39～B40 已由 EXP-12 验收，B41～B42 已由 EXP-13 验收，B43～B49 已由 [RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md) 验收。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -250,7 +250,7 @@ B16～B24 在 EXP-08 指定范围通过，详见 [RPT-08](../reports/RPT-08-jdbc
 
 B25～B31 在 EXP-09 指定范围正式通过，18项 AC 全部满足，详见 [RPT-09](../reports/RPT-09-persistence-framework-time.md)。15环境持久化框架矩阵通过，不等于完整业务15组矩阵通过。
 
-B32～B35 在 EXP-10 指定范围正式通过，13项 AC 全部满足，15环境×3存储契约、1551检查点、19类注入通过，见 [RPT-10](../reports/RPT-10-order-time-persistence.md)。B36～38 已由 EXP-11 验收，B39～40 已由 EXP-12 验收，B41～42 已由 EXP-13 验收，B43～49及综合验收仍待完成。
+B32～B35 在 EXP-10 指定范围正式通过，13项 AC 全部满足，15环境×3存储契约、1551检查点、19类注入通过，见 [RPT-10](../reports/RPT-10-order-time-persistence.md)。B36～38 已由 EXP-11 验收，B39～40 已由 EXP-12 验收，B41～42 已由 EXP-13 验收，B43～49 已由 [RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md) 验收，整体综合验收待完成。
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -280,9 +280,9 @@ B32～B38 已验收，EXP-10 覆盖生命周期，EXP-11 覆盖数据库时间�
 | B41 | 不同环境写入数据的交叉读取 |
 | B42 | 多应用共享 MySQL 实例时的 Session 隔离 |
 
-B41～B42 已在 EXP-13 指定范围通过：15条跨环境路径×3存储、双应用五阶段Session隔离、12/12 AC、6/6注入，详见 [RPT-13](../reports/RPT-13-cross-environment.md)。最终综合矩阵仍待 EXP-14。
+B41～B42 已在 EXP-13 指定范围通过：15条跨环境路径×3存储、双应用五阶段Session隔离、12/12 AC、6/6注入，详见 [RPT-13](../reports/RPT-13-cross-environment.md)。EXP-14 最终综合矩阵已通过，见 [RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md)。
 
-### 9.6 自动化验证
+### 9.6 自动化验证（已验收）
 
 | 实验编号 | 实验内容 |
 |---|---|
@@ -294,7 +294,7 @@ B41～B42 已在 EXP-13 指定范围通过：15条跨环境路径×3存储、双
 | B48 | 跨环境业务结果比较 |
 | B49 | 自动化实验报告生成 |
 
-具体实验步骤将在后续实验方案中定义。
+B43～49 在 EXP-14 指定范围正式通过（[RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md)），15环境×3存储、20143动作、10/10 AC14、10/10注入；不等同各级目标综合AC已签发。
 
 ## 10. 正式验收实验矩阵
 
@@ -320,11 +320,11 @@ B41～B42 已在 EXP-13 指定范围通过：15条跨环境路径×3存储、双
 
 | JVM 默认时区 | MySQL +00:00 | MySQL +08:00 | MySQL -05:00 |
 |---|---|---|---|
-| UTC | 待验证 | 待验证 | 待验证 |
-| Asia/Shanghai | 待验证 | 待验证 | 待验证 |
-| America/New_York | 待验证 | 待验证 | 待验证 |
-| Europe/London | 待验证 | 待验证 | 待验证 |
-| Asia/Kolkata | 待验证 | 待验证 | 待验证 |
+| UTC | 通过（3/3） | 通过（3/3） | 通过（3/3） |
+| Asia/Shanghai | 通过（3/3） | 通过（3/3） | 通过（3/3） |
+| America/New_York | 通过（3/3） | 通过（3/3） | 通过（3/3） |
+| Europe/London | 通过（3/3） | 通过（3/3） | 通过（3/3） |
+| Asia/Kolkata | 通过（3/3） | 通过（3/3） | 通过（3/3） |
 
 正式验收实验共包含 15 种基础环境组合。
 
@@ -484,3 +484,6 @@ MySQL System Time Zone、Docker 容器时区及其他环境变量作为后续扩
 应用无需修改 MySQL 服务端的全局时区，即可保证核心业务结果正确且一致。
 
 本目标通过后，可以根据研究进度继续扩展 Docker、操作系统及其他中间件的时区无关性验证。
+## 15. 当前综合验收交接（2026-12-15）
+
+子项49/49，RPT-14已签发。AC-B01～16 逐项证据映射见 [RPT-14](../reports/RPT-14-integrated-timezone-acceptance.md) §9；特别保留AC-B01执行条件适用性判断。正式矩阵已完成，无须重跑。整体通过状态只在最终综合AC审查后更新。
