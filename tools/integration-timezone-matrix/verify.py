@@ -225,7 +225,9 @@ class Checks:
                     dimensions=states,errors=self.errors,counts=self.metrics,formalAcceptance=False)
 
 def coverage(ch,actual,expected,label):
-    ac=Counter(actual);ex=Counter(expected)
+    # Inputs are iterables of keys, including mappings keyed by process/environment.
+    # Counter(mapping) treats VALUES as counts; explicitly iterate to count keys.
+    ac=Counter(iter(actual));ex=Counter(iter(expected))
     for k in sorted(ex.keys()-ac.keys()):ch.fail(C,"MISSING_KEY",label+":"+k)
     for k in sorted(ac.keys()-ex.keys()):ch.fail(C,"EXTRA_KEY",label+":"+k)
     for k,n in ac.items():

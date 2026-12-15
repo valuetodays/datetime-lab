@@ -21,6 +21,18 @@ class VerifyTest(unittest.TestCase):
         coverage(c,["a","a","z"],["a","b"],"test")
         self.assertEqual({x["code"] for x in c.errors[C]},{"MISSING_KEY","DUPLICATE_KEY","EXTRA_KEY"})
 
+    def test_coverage_mapping_keys_not_values(self):
+        expected={"J0G0-HTTP":({"id":"J0G0"},"HTTP"),"J0G0-READER":({"id":"J0G0"},"READER")}
+        c=Checks()
+        coverage(c,list(expected),expected,"process START")
+        self.assertEqual(c.errors[C],[])
+        c=Checks()
+        coverage(c,["J0G0-HTTP","J0G0-HTTP"],expected,"process START")
+        self.assertEqual({x["code"] for x in c.errors[C]},{"MISSING_KEY","DUPLICATE_KEY"})
+        c=Checks()
+        coverage(c,{"J0G0": {"jvm":"UTC"}},{"J0G0": {"jvm":"UTC"}},"global")
+        self.assertEqual(c.errors[C],[])
+
     def test_actual_equivalence(self):
         m=manifest("pilot");aa=[a for e in m["environments"] for a in e["events"] if a["key"].endswith("/HTTP/O02/final")]
         same,across=equivalence([(a,{"paid":P0+1}) for a in aa])

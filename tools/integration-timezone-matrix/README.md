@@ -40,3 +40,7 @@ fault_suite.py 实现十类原始归档副本变异；FI04/05 同时改变客户
 ## 第六阶段：完整入口候选
 
 [集成说明](integration-review.md)。五入口已接通，实际运行须外部审核授权；目前仅可进入无DB Prepare，尚无真实测试结果。未签发 Pilot/Matrix 授权。
+
+## 2026-12-15 Pilot-01 failure diagnostic
+
+Prepare passed at 1cc438308c89667414a3c109749c789dfbd7f84f. Pilot-01 business execution completed; runtime verifier failed because Counter(mapping) used tuple/dict values as counts rather than counting keys. Corrected iterable-key counting and added regression test. Original ZIP SHA dc6f22d69e4f6b34975209d04ecd201b7ab750ea6f920065b04d7323fe602086; all 40 sealed file hashes matched. Independent raw evidence inspection found matching 69 HTTP, 123 CLI, 1172 Reader actions and one negative writer, including 1168 queries' members/counts. Not a full four-dimensional verifier pass. diagnose_failure.py verifies sealed original archive and external input hashes then runs diagnostic replay excluding cleanup; never grants Pilot/Matrix approval, does not modify archive, does not access DB. Retain resources pending diagnosis; no new manifest or history index. New commit must be prepared and separately authorized for any new Pilot.
